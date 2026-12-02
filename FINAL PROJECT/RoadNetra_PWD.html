@@ -1,66 +1,66 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>RoadNetra AI · Municipal PWD &amp; NHAI Dashboard</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ROADNETRA AI · Municipal PWD &amp; NHAI Command</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/static/rr-theme.css" />
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mut:#6e6e73;--g:#0071e3;--grn:#30a14e;--gd:#000;--line:#d2d2d7;--soft:#f0f0f3;--red:#ff3b30;--org:#ff9f0a;--blue:#0071e3;--glass:rgba(255,255,255,.72)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#a1a1a6;--g:#2997ff;--grn:#30d158;--gd:#1c1c1e;--line:#38383a;--soft:#2c2c2e;--glass:rgba(28,28,30,.72)}}
-:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#a1a1a6;--g:#2997ff;--grn:#30d158;--gd:#1c1c1e;--line:#38383a;--soft:#2c2c2e;--glass:rgba(28,28,30,.72)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}[hidden]{display:none!important}p{margin:0 0 6px;color:var(--mut)}h1,h2,h3,h4{margin:0;letter-spacing:-.022em;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif}
-button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:var(--g);color:#fff;font-weight:400;font-size:14px;padding:8px 18px;border-radius:980px;cursor:pointer;transition:opacity .2s}.b:hover{opacity:.85}.b.g{background:transparent;color:var(--g);border:1px solid var(--g)}.b.sm{padding:4px 12px;font-size:12px}.b.dk{background:var(--ink);color:var(--bg)}.b.org{background:var(--org);color:#fff}.b:focus-visible,a:focus-visible,.lk:focus-visible{outline:3px solid #0071e366;outline-offset:2px}
-.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 12px;border-radius:980px;background:var(--soft);color:var(--mut);font-weight:500;font-size:12px}
-.pill.blue{background:#0071e322;color:var(--g)}.pill.green{background:#30a14e22;color:var(--grn)}.pill.orange{background:#ff9f0a22;color:var(--org)}.pill.red{background:#ff3b3022;color:var(--red)}
-.nav{position:sticky;top:0;margin:0;width:100%;z-index:20;display:flex;gap:2px;align-items:center;padding:0 max(16px,calc((100% - 1000px)/2));height:48px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);overflow:hidden}
-.logo{display:flex;gap:8px;align-items:center;font-weight:600;font-size:16px;margin-right:18px}.logo i{width:24px;height:24px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px}
-.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-.side{background:var(--glass);backdrop-filter:blur(20px);border-right:1px solid var(--line);padding:14px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.side .lk{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:10px;font-size:14px;cursor:pointer;color:var(--ink);font-weight:500}.side .lk.on{background:var(--g);color:#fff}.side .lk:hover:not(.on){background:var(--soft)}.side h5{margin:14px 12px 4px;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.05em}
-.prof{background:var(--card);border-radius:14px;padding:12px;font-size:13px;border:1px solid var(--line)}
-.stc{margin-top:auto;border-radius:14px;padding:12px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);margin-right:6px;animation:fy 2s infinite}
-.main{min-width:0;display:flex;flex-direction:column}
-.top{display:flex;gap:8px;align-items:center;padding:10px 24px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;flex-wrap:wrap}
-.top h3{margin-right:auto;font-size:17px;font-weight:600}.top input,.top select{padding:6px 14px;border-radius:980px;border:1px solid var(--line);background:var(--card);font-size:13px}
-.pgs{padding:24px 28px 60px;max-width:1200px;width:100%;margin:0 auto}
-.card{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line);margin-bottom:18px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
-.g4{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0}
-.g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:14px 0}
-.sc{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}.sc b{font-size:32px;font-weight:700;letter-spacing:-.03em;display:block;margin:4px 0}.sc h4{font-size:14px;font-weight:600;color:var(--mut)}.sc p{margin:0;font-size:12px;color:var(--mut)}
-.ic{display:flex;gap:16px;background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--line);transition:box-shadow .2s}.ic:hover{box-shadow:0 4px 18px rgba(0,0,0,.04)}
-.ic img,.ph{width:140px;height:96px;border-radius:12px;object-fit:cover;flex:none;background:#2c2c2e;color:#8e8e93;display:grid;place-items:center;font-size:11px}
-.ib{flex:1;min-width:0}.stp{display:flex;gap:4px;margin:6px 0 8px;flex-wrap:wrap}.stp i{font-style:normal;font-size:11px;padding:3px 9px;border-radius:980px;background:var(--soft);color:var(--mut)}.stp i.on{background:var(--grn);color:#fff}
-.bd{font-size:10px;padding:2px 8px;border-radius:980px;margin-left:8px;color:#fff;background:var(--mut);font-weight:600;text-transform:uppercase}
-.bd.HIGH,.bd.CRITICAL,.bd.Critical,.bd.High{background:var(--red)}.bd.MEDIUM,.bd.Medium{background:var(--org)}.bd.LOW,.bd.Low{background:var(--grn)}
-.bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--g)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:980px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none;max-width:90%}.toast.on{opacity:1}
-#map{height:480px;width:100%;border-radius:16px;border:1px solid var(--line)}
-.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.tbl th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--mut);font-weight:600}.tbl td{padding:12px;border-bottom:1px solid var(--line)}
-@keyframes fy{50%{transform:translateY(-6px)}}
-@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:6px;border:0}.side .lk{width:auto;white-space:nowrap}.side .prof,.side .stc,.side h5{display:none}}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .g4{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0}
+  .g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:14px 0}
+  #map{height:480px;width:100%;border-radius:16px;border:1px solid var(--line)}
+  .rn-hero-band{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(255,255,255,.95),var(--card))}
+  .rn-dept-badge{width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/config.js"></script>
 <script src="/static/rn-map.js"></script>
+<script src="/static/rn-global.js"></script>
 </head>
-<body>
+<body class="mf-gov">
 <div class="shell">
   <aside class="side">
-    <div class="logo"><i>◉</i>RoadNetra</div>
-    <a href="/" class="b g sm" style="text-align:center;text-decoration:none;display:block">← Main Platform</a>
+    <div class="logo">
+      <span class="rr-logo-cam" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
+          <path d="M16 56L28 34H36L48 56Z" fill="#2A3038"/>
+          <path d="M17 56L28.5 34M47 56L35.5 34" stroke="#E5E3DC" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M32 39V43.5M32 47.5V53" stroke="#D98218" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 34V16H34.5C40.5 16 44.5 19.6 44.5 25C44.5 29.8 41.2 33.2 36.2 33.8L44 43" stroke="#F4F2ED" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="33" cy="25" r="5.5" fill="#15171A" stroke="#D98218" stroke-width="2.2"/><circle cx="33" cy="25" r="2" fill="#F4F2ED"/>
+        </svg>
+      </span>
+      <span class="rr-brand-txt">ROADNETRA <span class="rr-ai-tag">AI</span></span>
+    </div>
+
+    <a href="/static/control-room.html" class="b g sm" style="text-align:center;text-decoration:none;display:flex;margin-top:4px">← Control Room</a>
+    <a href="/" class="b g sm" style="text-align:center;text-decoration:none;display:flex;margin-top:2px">Homepage</a>
+
     <div class="prof">
       <b>PWD &amp; NHAI Command</b>
-      <p style="margin:2px 0 0;font-size:12px;color:var(--mut)">Ministry of Road Transport</p>
-      <div style="margin-top:6px"><span class="pill blue" style="font-size:11px">Zone 4 Concessionaire</span></div>
+      <p style="margin:2px 0 0;font-size:12px">Ministry of Road Transport</p>
+      <div style="margin-top:6px"><span class="pill orange" style="font-size:11px">Zone 4 · Maintenance Relay</span></div>
     </div>
+
     <h5>INFRASTRUCTURE</h5>
-    <button class="lk on" data-pg="orders">📋 Work Orders</button>
-    <button class="lk" data-pg="estimator">🏗️ Asphalt &amp; Materials</button>
-    <button class="lk" data-pg="crews">🚚 Patching Crews</button>
-    <button class="lk" data-pg="map">🗺️ GIS Highway Map</button>
-    <button class="lk" data-pg="sla">⏱️ SLA Compliance</button>
+    <button class="lk on" data-pg="orders"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Work Orders</span></button>
+    <button class="lk" data-pg="estimator"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6a1.5 1.5 0 0 0 2.1 2.1l6-6a4 4 0 0 0 5.4-5.4z"/></svg><span>Asphalt &amp; Materials</span></button>
+    <button class="lk" data-pg="crews"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="13" height="10" rx="1.5"/><path d="M15 10h4l3 3v4h-7z"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></svg><span>Patching Crews</span></button>
+    <button class="lk" data-pg="map"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg><span>GIS Highway Map</span></button>
+    <button class="lk" data-pg="sla"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>SLA Compliance</span></button>
+
     <h5>AUTHORITY SWITCH</h5>
-    <a href="/hospital" class="lk" style="text-decoration:none">🏥 Hospital Command ↗</a>
-    <a href="/police" class="lk" style="text-decoration:none">🚔 Traffic Police ↗</a>
+    <a href="/static/nhai.html" class="lk"><span>NHAI Highways ↗</span></a>
+    <a href="/hospital" class="lk"><span>Hospital 108 ↗</span></a>
+    <a href="/police" class="lk"><span>Traffic Police ↗</span></a>
+    <a href="/static/live-map.html" class="lk"><span>Live City Map ↗</span></a>
+    <a href="/mobile/" target="_blank" class="lk"><span>Public Mobile Map ↗</span></a>
+
     <div class="stc">
-      <span class="dot"></span><b>YOLOv8 Edge: Online</b><br>
+      <span class="dot"></span><b>YOLO11s Edge: Online</b><br>
       Judge Verification: Active<br>
       <span class="rn-live" id="rnLive"><i></i> Connecting…</span>
     </div>
@@ -69,36 +69,47 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
   <div class="main">
     <div class="top">
       <h3 id="pgTitle">Work Orders &amp; Maintenance Queue</h3>
-      <input type="text" id="filterInput" placeholder="Filter defects or road km…" style="width:220px;" oninput="applyFilter()">
-      <button class="b sm" onclick="triggerManualSync()">↻ Refresh</button>
-      <button class="b g sm" id="thm" onclick="toggleTheme()">◐</button>
+      <input type="text" id="filterInput" placeholder="Filter defects, ID, road…" style="width:220px;" oninput="applyFilter()">
+      <button class="b sm" onclick="triggerManualSync()">↻ Sync</button>
+      <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+      <button class="b g sm" id="thm" onclick="toggleTheme()" aria-label="Toggle theme">◐</button>
     </div>
 
     <div class="pgs">
       <!-- SECTION 1: WORK ORDERS -->
       <section id="sec-orders">
-        <div class="card" style="background:linear-gradient(135deg,var(--card),var(--soft))">
-          <span class="pill orange">Operational Command</span>
-          <h2 style="font-size:30px;margin:10px 0 6px">Autonomous Highway Maintenance Dispatch</h2>
-          <p>Real-time queue of AI-detected, Judge-verified road surface cavities, damaged dividers, and eroded infrastructure requiring engineering attention.</p>
-          <div class="row" style="margin-top:12px">
-            <button class="b sm" onclick="filterBySeverity('all')">All Work Orders</button>
-            <button class="b g sm" onclick="filterBySeverity('High')">High / Critical Only</button>
-            <button class="b g sm" onclick="filterBySeverity('Medium')">Medium Priority</button>
+        <div class="card rn-hero-band">
+          <div style="flex:1;min-width:260px">
+            <span class="pill orange">Infrastructure Operations</span>
+            <h2 style="font-size:21px;margin:8px 0 4px;letter-spacing:-0.025em">Maintenance &amp; Defect Dispatch</h2>
+            <p style="margin:0;font-size:13px">Verified potholes, signs, dividers, and crossings with live SLA.</p>
+            <div class="row" style="margin-top:12px;margin-bottom:0">
+              <button class="b sm" onclick="filterBySeverity('all')">All Orders</button>
+              <button class="b g sm" onclick="filterBySeverity('High')">High / Critical</button>
+              <button class="b g sm" onclick="filterBySeverity('Medium')">Medium</button>
+            </div>
+          </div>
+          <!-- Maintenance Tool Reference Emblem -->
+          <div class="rn-dept-badge" aria-hidden="true" title="Road Maintenance Engineering">
+            <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+              <path d="M9 23l13-13M19 6l3 3-3 3-3-3z" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 9l14 14" stroke="#15171A" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M6 12a4 4 0 0 1 5-5l-2 2 2 2 2-2a4 4 0 0 1-5 5z" fill="#64748B"/>
+            </svg>
           </div>
         </div>
 
         <div class="g4">
           <div class="sc"><span class="pill orange">TICKETS</span><b id="kpiTotal">–</b><h4>Active Work Orders</h4><p id="kpiTotalSub">Pending field repair</p></div>
-          <div class="sc"><span class="pill blue">MATERIAL</span><b id="kpiAsphalt">–</b><h4>Est. Cold-Mix Asphalt</h4><p id="kpiAsphaltSub">For open pothole work orders</p></div>
+          <div class="sc"><span class="pill blue">MATERIAL</span><b id="kpiAsphalt">–</b><h4>Est. Cold-Mix Asphalt</h4><p id="kpiAsphaltSub">For open pothole orders</p></div>
           <div class="sc"><span class="pill green">BUDGET</span><b id="kpiCost">–</b><h4>Open Repair Allocation</h4><p id="kpiCostSub">Contractor tender est.</p></div>
-          <div class="sc"><span class="pill red">SLA CLOCK</span><b id="kpiSla">–</b><h4>On-Time SLA Rate</h4><p id="kpiSlaSub">All infrastructure work orders</p></div>
+          <div class="sc dark"><span class="pill red">SLA CLOCK</span><b id="kpiSla">–</b><h4>On-Time SLA Rate</h4><p id="kpiSlaSub">All infrastructure work orders</p></div>
         </div>
 
         <div class="card">
           <h3 style="margin-bottom:14px">Active Road Infrastructure Defects Queue</h3>
           <div id="incidentsContainer">
-            <p style="color:var(--mut)">Loading verified defects from RoadNetra server…</p>
+            <p>Loading verified defects from ROADNETRA AI server…</p>
           </div>
         </div>
       </section>
@@ -107,29 +118,29 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
       <section id="sec-estimator" hidden>
         <div class="card">
           <span class="pill blue">Engineering Toolkit</span>
-          <h2 style="margin:10px 0 6px">Automated Cold-Mix &amp; Material Estimator</h2>
-          <p>Calculates cold-mix asphalt tonnage, bitumen emulsion tack coat, and contractor tender budget from the pothole surface areas segmented by Model A. Inputs follow the live detections until you edit them.</p>
+          <h2 style="font-size:24px;margin:8px 0 6px">Cold-Mix Asphalt &amp; Material Estimator</h2>
+          <p>Calculates cold-mix tonnage, RS-1 tack coat, and contractor budget from Model A defect dimensions.</p>
           <div class="row"><span class="pill blue" id="estSource">Waiting for detections…</span><button class="b g sm" id="estAuto" onclick="useDetected()" hidden>↺ Use detected potholes</button></div>
 
           <div class="g3" style="margin-top:12px">
             <div class="sc">
               <h4>Cavity Geometry Parameters</h4>
               <label style="display:block;font-size:12px;margin:8px 0 4px;color:var(--mut)">Average Pothole Depth (cm)</label>
-              <input type="number" id="inpDepth" value="6.5" min="2" max="25" step="0.5" style="width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)" oninput="manualEstimate()">
-              <label style="display:block;font-size:12px;margin:12px 0 4px;color:var(--mut)">Number of Unrepaired Potholes</label>
-              <input type="number" id="inpCount" value="0" min="0" max="500" style="width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)" oninput="manualEstimate()">
-              <label style="display:block;font-size:12px;margin:12px 0 4px;color:var(--mut)">Average Pothole Surface Area (m²)</label>
-              <input type="number" id="inpArea" value="0.4" min="0.1" max="10" step="0.05" style="width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)" oninput="manualEstimate()">
+              <input type="number" id="inpDepth" value="6.5" min="2" max="25" step="0.5" style="width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--line-strong);background:var(--bg)" oninput="manualEstimate()">
+              <label style="display:block;font-size:12px;margin:10px 0 4px;color:var(--mut)">Number of Unrepaired Potholes</label>
+              <input type="number" id="inpCount" value="0" min="0" max="500" style="width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--line-strong);background:var(--bg)" oninput="manualEstimate()">
+              <label style="display:block;font-size:12px;margin:10px 0 4px;color:var(--mut)">Average Surface Area (m²)</label>
+              <input type="number" id="inpArea" value="0.4" min="0.1" max="10" step="0.05" style="width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--line-strong);background:var(--bg)" oninput="manualEstimate()">
             </div>
 
             <div class="sc">
-              <h4>Material Procurement Breakdown</h4>
+              <h4>Material Breakdown</h4>
               <p style="margin-top:10px">Cold-Mix Asphalt Tonnage:</p>
               <b id="outTons" style="font-size:24px;color:var(--g)">–</b>
               <p style="margin-top:10px">RS-1 Bitumen Emulsion Tack Coat:</p>
-              <b id="outBitumen" style="font-size:24px;color:var(--org)">–</b>
+              <b id="outBitumen" style="font-size:24px;color:var(--amber)">–</b>
               <p style="margin-top:10px">Compactor Roller Hours:</p>
-              <b id="outRoller" style="font-size:24px;color:var(--ink)">–</b>
+              <b id="outRoller" style="font-size:24px">–</b>
             </div>
 
             <div class="sc">
@@ -142,11 +153,11 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
                 <small style="color:var(--mut)">Total Allocated Tender:</small>
                 <b id="outTotalCost" style="font-size:26px;color:var(--grn);display:block">–</b>
               </div>
-              <button class="b sm" style="margin-top:12px;width:100%" onclick="tenderDocket()">📄 Generate Tender Docket</button>
+              <button class="b sm" style="margin-top:12px;width:100%" onclick="tenderDocket()">Generate Tender Docket</button>
             </div>
           </div>
           <div class="sc" style="margin-top:4px">
-            <h4>All open infrastructure work orders</h4>
+            <h4>Open Infrastructure Work Orders Summary</h4>
             <p id="budgetBreakdown">–</p>
           </div>
         </div>
@@ -156,10 +167,9 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
       <section id="sec-crews" hidden>
         <div class="card">
           <span class="pill green">Field Operations</span>
-          <h2 style="margin:10px 0 6px">Municipal Patching &amp; Infrastructure Vans</h2>
-          <p>Real-time status of asphalt maintenance vans, bitumen heating sprayers, and highway patrol units.</p>
-
-          <div class="g3" style="margin-top:18px" id="crewsContainer"><p>Loading crew assignments…</p></div>
+          <h2 style="font-size:24px;margin:8px 0 6px">Municipal Patching &amp; Infrastructure Crews</h2>
+          <p>Live crew allocation for asphalt repair vans and highway maintenance squads.</p>
+          <div class="g3" style="margin-top:16px" id="crewsContainer"><p>Loading crew assignments…</p></div>
         </div>
       </section>
 
@@ -169,16 +179,16 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
           <div class="row" style="justify-content:space-between">
             <div>
               <span class="pill blue">GIS Spatial Intelligence</span>
-              <h2 style="margin:10px 0 4px">City-Wide Road Asset &amp; Defect Map</h2>
-              <p>Geolocated inspection layer of every AI-detected pothole, divider breach, sign and road marking. New detections appear automatically.</p>
+              <h2 style="font-size:24px;margin:8px 0 4px">Highway Asset &amp; Defect Map</h2>
+              <p>Geolocated layer of confirmed potholes, damaged dividers, signs, and zebra crossings.</p>
             </div>
             <button class="b sm" onclick="refreshMapMarkers()">↻ Center Map</button>
           </div>
           <div id="map" style="margin-top:14px"></div>
           <div class="row" style="margin-top:12px">
-            <span class="pill red">● High / Critical</span>
-            <span class="pill orange">● Medium / Low</span>
-            <span class="pill green">● Repaired &amp; Closed</span>
+            <span class="pill red">High / Critical</span>
+            <span class="pill orange">Medium / Low</span>
+            <span class="pill green">Repaired &amp; Closed</span>
             <span class="pill blue" id="mapCount">–</span>
           </div>
         </div>
@@ -188,12 +198,12 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
       <section id="sec-sla" hidden>
         <div class="card">
           <span class="pill green">Contractor Performance</span>
-          <h2 style="margin:10px 0 6px">Maintenance Service Level Agreements (SLA)</h2>
-          <p>Computed from every detected work order: SLA clock starts at detection (Critical 1 h · High 24 h · Medium 72 h · Low 7 d).</p>
+          <h2 style="font-size:24px;margin:8px 0 6px">Maintenance Service Level Agreements</h2>
+          <p>SLA clock begins at verification (Critical 1 h · High 24 h · Medium 72 h · Low 7 d).</p>
           <div class="g4" id="slaKpis"></div>
           <table class="tbl">
             <thead>
-              <tr><th>Defect Category</th><th>Work Orders</th><th>SLA by Severity</th><th>Overdue / Late</th><th>On-Time Performance</th><th>Penalty Exposure</th></tr>
+              <tr><th>Defect Category</th><th>Work Orders</th><th>SLA Target</th><th>Overdue / Late</th><th>On-Time Rate</th><th>Penalty Exposure</th></tr>
             </thead>
             <tbody id="slaBody">
               <tr><td colspan="6">Loading…</td></tr>
@@ -209,7 +219,7 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
 
 <script src="/static/rn-portal.js"></script>
 <script>
-const {esc, inr, pct, ago} = RNPortal;
+const {esc, inr, pct, ago, time, sourceLabel, notifSummaryText, evidenceThumb} = RNPortal;
 const STAGES = ["Notified", "Acknowledged", "Under Repair", "Resolved"];
 const LABEL = {pothole: 'Pothole', damaged_sign: 'Damaged sign', damaged_divider: 'Damaged divider', faded_zebra_crossing: 'Faded zebra crossing'};
 let D = null, incidents = [], activeSeverity = 'all', mapInstance = null, mapLayer = null, estManual = false;
@@ -225,9 +235,9 @@ function toast(msg){
 }
 
 function toggleTheme(){
+  if (window.toggleRnTheme) return window.toggleRnTheme();
   const r = document.documentElement;
-  const isDark = r.dataset.theme === 'dark' || (!r.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
-  r.dataset.theme = isDark ? 'light' : 'dark';
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
 }
 
 function switchNav(pg){
@@ -262,7 +272,7 @@ function onData(d, {changed, fresh}){
     refreshMapMarkers(fresh[0]);
     if(!estManual) useDetected(true);
   }
-  fresh.forEach(i => toast(`🆕 New work order ${i.id}: ${LABEL[i.type] || i.type} · ${i.location_name}`));
+  fresh.forEach(i => toast(`New work order ${i.id}: ${LABEL[i.type] || i.type} · ${i.location_name}`));
 }
 const refresh = RNPortal.start('pwd', onData);
 
@@ -277,7 +287,7 @@ function updateKPIs(){
   $('kpiSla').textContent = pct(k.sla_rate);
   $('kpiSlaSub').textContent = k.penalty ? `${inr(k.penalty)} penalty exposure` : 'No SLA penalty exposure';
   $('budgetBreakdown').innerHTML = `Material <strong>${inr(b.open_material)}</strong> · Labour &amp; road closure <strong>${inr(b.open_labour)}</strong> · ` +
-    `Total open allocation <strong>${inr(b.open_total)}</strong> · Already spent <strong>${inr(b.spent)}</strong> (potholes, dividers, signs and crossings)`;
+    `Total open allocation <strong>${inr(b.open_total)}</strong> · Already spent <strong>${inr(b.spent)}</strong>`;
 }
 
 function renderIncidents(){
@@ -295,33 +305,38 @@ function renderIncidents(){
     return;
   }
   container.innerHTML = filtered.map(inc => {
-    const step = inc.ops.step, r = inc.ops.repair, done = step >= 3;
+    const step = inc.ops.step, r = inc.ops.repair, done = step >= 3 || inc.status === 'Resolved' || inc.status === 'Closed';
     const sla = done ? `Completed ${inc.ops.resolved_at ? ago(inc.ops.resolved_at) : ''}` :
       inc.ops.overdue ? `<span style="color:var(--red)">SLA overdue by ${Math.abs(inc.ops.sla_left_h).toFixed(1)} h</span>` : `SLA: ${inc.ops.sla_left_h} h left`;
     const material = inc.type === 'pothole' ? `${r.area_m2} m² · ${r.tons} T asphalt · ` : '';
+    const coords = (inc.lat != null && inc.lng != null) ? `${(+inc.lat).toFixed(5)}, ${(+inc.lng).toFixed(5)}` : '—';
     return `
     <div class="ic${done ? ' done' : ''}${RNPortal.isFresh(inc) ? ' fresh' : ''}" id="inc-${esc(inc.id)}">
-      <img src="${esc(inc.image_url || '/static/evidence/pothole_1.jpg')}" alt="Evidence" loading="lazy" onerror="this.onerror=null;this.src='/static/evidence/pothole_1.jpg';">
+      ${evidenceThumb(inc)}
       <div class="ib">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px">
           <div>
-            <span class="pill blue" style="font-weight:700">${esc(inc.id)}</span>
+            <span class="pill blue mono" style="font-weight:700">${esc(inc.id)}</span>
             <span class="bd ${esc(inc.severity)}">${esc(inc.priority)} ${esc(inc.severity)}</span>
+            <span class="pill" style="margin-left:6px">${esc(inc.status)}</span>
+            <span class="pill" style="margin-left:6px">${esc(sourceLabel(inc))}</span>
             ${inc.source === 'seed' ? '<span class="pill" style="margin-left:6px">SAMPLE</span>' : ''}
           </div>
-          <small style="color:var(--mut)">${ago(inc.detected_at)} · ${sla}</small>
+          <small style="color:var(--mut)">Detected ${time(inc.detected_at)} (${ago(inc.detected_at)}) · ${sla}</small>
         </div>
         <h4 style="margin:6px 0 2px;font-size:16px">${esc((inc.title || 'Road Surface Defect').replace('[Sample] ', ''))}</h4>
-        <p style="font-size:13px;margin-bottom:4px"><strong>Location:</strong> ${esc(inc.location_name)} · <strong>Conf:</strong> ${Math.round((inc.confidence || 0) * 100)}% · ${esc(inc.assigned_agency)}</p>
-        <p style="font-size:12px;color:var(--mut)">${material}Repair budget: <strong>${inr(r.total)}</strong> (material ${inr(r.material)} · labour ${inr(r.labour)})</p>
+        <p style="font-size:13px;margin-bottom:4px"><strong>Location:</strong> ${esc(inc.location_name)} · <strong>GPS:</strong> <code>${esc(coords)}</code> · <strong>Conf:</strong> ${Math.round((inc.confidence || 0) * 100)}% · ${esc(inc.assigned_agency)}</p>
+        <p style="font-size:12px;color:var(--mut)">${material}Repair budget: <strong>${inr(r.total)}</strong> (material ${inr(r.material)} · labour ${inr(r.labour)}) · <strong>Notifications:</strong> ${esc(notifSummaryText(inc))}</p>
         <div style="background:var(--soft);border-left:3px solid var(--g);padding:6px 10px;border-radius:6px;font-size:12px;margin:6px 0">
-          <strong>Stage-2 Judge:</strong> ${esc(inc.judge_reason || 'Verified road hazard')}
+          <strong>Description &amp; Judge:</strong> ${esc(inc.description || inc.judge_reason || 'Verified road hazard')}
         </div>
         <div class="stp">${STAGES.map((s, idx) => `<i class="${idx <= step ? 'on' : ''}">${s}</i>`).join('')}</div>
         <div class="row" style="margin-top:8px">
           ${!done ? `<button class="b sm" onclick="advanceStatus('${esc(inc.id)}', ${step + 1})">Advance to: ${STAGES[step + 1]}</button>`
-                  : `<span class="pill green">✔ Repaired &amp; closed</span>`}
+                  : `<span class="pill green">Repaired &amp; closed</span>`}
           <button class="b g sm" onclick="showOnMap('${esc(inc.id)}')">View on Map ↗</button>
+          ${inc.has_evidence !== false && inc.image_url ? `<a class="b g sm" style="text-decoration:none" href="${esc(inc.raw_image_url || inc.image_url)}" target="_blank">Evidence ↗</a>` : ''}
+          ${inc.lat != null ? `<a class="b g sm" style="text-decoration:none" href="https://maps.google.com/?q=${inc.lat},${inc.lng}" target="_blank">Google Maps ↗</a>` : ''}
         </div>
       </div>
     </div>`;
@@ -345,10 +360,8 @@ async function advanceStatus(id, step){
 
 function filterBySeverity(sev){ activeSeverity = sev; renderIncidents(); }
 function applyFilter(){ if(D) renderIncidents(); }
+function triggerManualSync(){ toast('Syncing with ROADNETRA AI server…'); refresh(); }
 
-function triggerManualSync(){ toast('Syncing with RoadNetra AI edge server…'); refresh(); }
-
-/* ---------- estimator: same formula and rates as the backend cost model ---------- */
 function useDetected(silent){
   if(!D) return;
   const e = D.estimator;
@@ -364,7 +377,7 @@ function useDetected(silent){
 function manualEstimate(){
   estManual = true;
   $('estAuto').hidden = false;
-  $('estSource').textContent = 'Manual what-if estimate (edited)';
+  $('estSource').textContent = 'Manual estimate (edited)';
   calcMaterial();
 }
 function calcMaterial(){
@@ -390,15 +403,14 @@ function tenderDocket(){
   const rows = open.map(i => `<tr><td>${esc(i.id)}</td><td>${esc(LABEL[i.type] || i.type)}</td><td>${esc(i.location_name)}</td><td>${esc(i.severity)}</td><td style="text-align:right">${inr(i.ops.repair.material)}</td><td style="text-align:right">${inr(i.ops.repair.labour)}</td><td style="text-align:right"><b>${inr(i.ops.repair.total)}</b></td></tr>`).join('');
   const w = window.open('', '_blank');
   if(!w) return toast('Allow pop-ups to open the tender docket');
-  w.document.write(`<html><head><title>Tender docket</title><style>body{font-family:sans-serif;padding:30px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ccc;padding:6px 8px;text-align:left}</style></head><body>
-    <h2>RoadNetra AI · Repair Tender Docket</h2><p>Generated ${new Date().toLocaleString('en-IN')} from ${open.length} open AI-detected work orders.</p>
+  w.document.write(`<html><head><title>Tender Docket · ROADNETRA AI</title><style>body{font-family:Inter,sans-serif;padding:30px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ccc;padding:6px 8px;text-align:left}</style></head><body>
+    <h2>ROADNETRA AI · Repair Tender Docket</h2><p>Generated ${new Date().toLocaleString('en-IN')} from ${open.length} open AI-detected work orders.</p>
     <table><tr><th>Work order</th><th>Defect</th><th>Location</th><th>Severity</th><th>Material</th><th>Labour</th><th>Total</th></tr>${rows || '<tr><td colspan="7">No open work orders</td></tr>'}
     <tr><td colspan="4"><b>Total</b></td><td style="text-align:right">${inr(D.budget.open_material)}</td><td style="text-align:right">${inr(D.budget.open_labour)}</td><td style="text-align:right"><b>${inr(D.budget.open_total)}</b></td></tr></table>
     <p>Cold-mix asphalt: ${D.budget.tons_open.toFixed(2)} T · RS-1 tack coat: ${Math.round(D.budget.bitumen_open)} L</p><button onclick="window.print()">Print</button></body></html>`);
   w.document.close();
 }
 
-/* ---------- crews & SLA ---------- */
 function renderCrews(){
   $('crewsContainer').innerHTML = D.crews.map(c => {
     const busy = !!c.incident_id, pill = !busy ? 'blue' : c.step >= 2 ? 'green' : 'orange';
@@ -408,12 +420,12 @@ function renderCrews(){
       <h3 style="margin:10px 0 4px">${esc(c.name)} (#${esc(c.id)})</h3>
       <p>${busy ? 'Assigned' : 'Location'}: <strong>${esc(c.location)}</strong></p>
       <p>Equipment: ${esc(c.kit)}</p>
-      <p>Queue: ${c.queue} open work order${c.queue === 1 ? '' : 's'} for this crew</p>
-      <div class="bar"><i style="width:${pctDone}%;background:var(--${pill === 'green' ? 'grn' : pill === 'orange' ? 'org' : 'g'})"></i></div>
+      <p>Queue: ${c.queue} open work order${c.queue === 1 ? '' : 's'}</p>
+      <div class="bar"><i style="width:${pctDone}%;background:var(--${pill === 'green' ? 'grn' : pill === 'orange' ? 'amber' : 'g'})"></i></div>
       <div class="row" style="margin-top:12px">
         ${busy ? `<button class="b sm" onclick="advanceStatus('${esc(c.incident_id)}', ${Math.min(3, c.step + 1)})">${STAGES[Math.min(3, c.step + 1)]} · ${esc(c.incident_id)}</button>
                   <button class="b g sm" onclick="showOnMap('${esc(c.incident_id)}')">Track on map</button>`
-               : `<small style="color:var(--mut)">Ready for immediate dispatch</small>`}
+               : `<small style="color:var(--mut)">Ready for dispatch</small>`}
       </div></div>`;
   }).join('');
 }
@@ -430,18 +442,18 @@ function renderSla(){
     [pct(k.sla_rate), 'On-time rate', 'Resolved on time + open within SLA'],
     [k.overdue, 'Open & overdue', 'Past SLA deadline'],
     [k.resolved, 'Completed', 'Repairs closed'],
-    [inr(k.penalty), 'Penalty exposure', 'Overdue or late work orders'],
+    [inr(k.penalty), 'Penalty exposure', 'Overdue work orders'],
   ].map(t => `<div class="sc"><b style="font-size:26px">${t[0]}</b><h4>${t[1]}</h4><p>${t[2]}</p></div>`).join('');
 }
 
-/* ---------- map ---------- */
 function initMap(){
   if(!mapInstance){
     mapInstance = L.map('map').setView(RNMap.center, 12);
-    RNMap.addDetailed(mapInstance, 'streets');
+    RNMap.addDetailed(mapInstance, 'dark');
     mapLayer = RNPortal.layer(mapInstance);
   }
   mapInstance.invalidateSize();
+  mapLayer.refit();
   refreshMapMarkers();
 }
 
@@ -449,12 +461,14 @@ function refreshMapMarkers(focus){
   if(!mapLayer) return;
   mapLayer.sync(incidents.map(inc => {
     const done = inc.ops.step >= 3, high = inc.severity === 'Critical' || inc.severity === 'High';
-    const color = done ? '#30a14e' : (high ? '#ff3b30' : '#ff9f0a');
+    const color = done ? '#15803D' : (high ? '#B91C1C' : '#C97A10');
+    const thumbHtml = inc.has_evidence !== false && inc.image_url
+      ? `<br><img src="${esc(inc.image_url)}" style="width:180px;height:105px;object-fit:cover;border-radius:6px;margin:6px 0" alt="Evidence">` : '';
     return {id: inc.id, lat: inc.lat, lng: inc.lng, color, radius: high ? 9 : 7, opacity: done ? 0.45 : 0.9, pulse: RNPortal.isFresh(inc),
-      tip: `${inc.id} · ${LABEL[inc.type] || inc.type}`,
-      popup: `<div style="font-family:sans-serif;font-size:13px"><b>${esc(inc.id)} · ${esc(inc.severity)}</b><br>${esc(LABEL[inc.type] || inc.type)}<br>${esc(inc.location_name)}<br>
-        <small>${STAGES[inc.ops.step]} · ${inr(inc.ops.repair.total)}</small><br>
-        ${done ? '' : `<button style="margin-top:6px;padding:3px 8px;border-radius:4px;background:#0071e3;color:#fff;border:0;cursor:pointer" onclick="advanceStatus('${esc(inc.id)}', ${inc.ops.step + 1})">${STAGES[inc.ops.step + 1]}</button>`}</div>`};
+      tip: `${inc.id} · ${LABEL[inc.type] || inc.type} · ${inc.status}`,
+      popup: `<div style="font-family:Inter,sans-serif;font-size:13px"><b>${esc(inc.id)} · ${esc(inc.priority)} ${esc(inc.severity)}</b><br>${esc(LABEL[inc.type] || inc.type)}<br>${esc(inc.location_name)}<br><small>GPS: ${inc.lat != null ? (+inc.lat).toFixed(5)+', '+(+inc.lng).toFixed(5) : '—'} · ${esc(sourceLabel(inc))}</small>${thumbHtml}<br>
+        <small>Status: <b>${esc(inc.status)}</b> (${STAGES[inc.ops.step]}) · ${inr(inc.ops.repair.total)}</small><br>
+        ${done ? '' : `<button style="margin-top:6px;padding:4px 10px;border-radius:5px;background:#15171A;color:#fff;border:0;cursor:pointer" onclick="advanceStatus('${esc(inc.id)}', ${inc.ops.step + 1})">${STAGES[inc.ops.step + 1]}</button>`}</div>`};
   }), focus);
   const open = incidents.filter(i => i.ops.step < 3).length;
   $('mapCount').textContent = `${incidents.length} defects · ${open} open`;
@@ -465,4 +479,5 @@ function showOnMap(id){
   setTimeout(() => mapLayer && mapLayer.focus(id, 15), 120);
 }
 </script>
-</body></html>
+</body>
+</html>

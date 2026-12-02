@@ -20,26 +20,26 @@ eval_part = eval_part.replace(
 HEADER = '''"""RoadNetra AI - Model B (severe_accident) - complete Colab training script.
 
 Builds the dataset from public Kaggle sources, cleans and de-duplicates it, makes a leak-free
-70/15/15 split, trains YOLOv8 with 'Vision in the Wild' augmentation, then reports best epoch,
-best confidence threshold, precision / recall / F1 / mAP, image-level accuracy, confusion matrix
-and latency, and exports accident_best.pt.
+70/15/15 split, injects normal-road negatives, trains YOLO11 with 'Vision in the Wild' augmentation,
+then reports best epoch, best confidence threshold, precision / recall / F1 / mAP, image-level
+accuracy, confusion matrix and latency, and exports accident_best.pt + accident_best.onnx.
 
 HOW TO RUN IN GOOGLE COLAB  (Runtime > Change runtime type > T4 GPU)
 ---------------------------------------------------------------------
 Cell 1:
     from google.colab import drive; drive.mount('/content/drive')      # keeps results if Colab disconnects
-    !pip -q install "ultralytics>=8.1.0" albumentations
+    !pip -q install "ultralytics>=8.3.0" albumentations onnx onnxruntime
 Cell 2 (either way works):
     a) paste this whole file into the cell and run it, or
     b) upload it via the Files panel, then:  !python /content/colab_model_b.py
-Optional flags (option b only, e.g.  !python /content/colab_model_b.py --model yolov8n.pt):
-    --model yolov8n.pt            smaller / faster model (default yolov8s.pt)
+Optional flags (option b only, e.g.  !python /content/colab_model_b.py --model yolo11m.pt):
+    --model yolo11s.pt            smaller/faster: yolo11n.pt, stronger: yolo11m.pt
     --epochs 100 --patience 20    training length and early-stopping patience
-    --prebuilt-zip /content/drive/MyDrive/accident_dataset_v3.zip   skip the Kaggle download + build
+    --hard-negatives-dir /content/hn.zip   extra normal-driving false-alarm frames/zip
     --resume                      continue an interrupted run from last.pt
     --eval-only                   re-run every metric on an existing best.pt (no training)
-Outputs: /content/accident_best.pt, /content/roadnetra_model_b_results.zip and, with Drive
-mounted, everything under /content/drive/MyDrive/roadnetra_accident/.
+Outputs: /content/accident_best.pt, /content/accident_best.onnx, /content/roadnetra_model_b_results.zip
+and, with Drive mounted, everything under /content/drive/MyDrive/roadnetra_accident/.
 """
 import argparse
 import ctypes
@@ -148,20 +148,25 @@ def print_report(s):
 
 def main():
     ap = argparse.ArgumentParser(description="RoadNetra Model B: build dataset, train, evaluate, export")
-    ap.add_argument("--model", default="yolov8s.pt")
-    ap.add_argument("--epochs", type=int, default=100)
-    ap.add_argument("--patience", type=int, default=20)
+    ap.add_argument("--model", default="yolo11s.pt")
+    ap.add_argument("--epochs", type=int, default=55)
+    ap.add_argument("--patience", type=int, default=12)
     ap.add_argument("--imgsz", type=int, default=640)
-    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--device", default="0" if torch.cuda.is_available() else "cpu")
-    ap.add_argument("--workers", type=int, default=2)
-    ap.add_argument("--weather", type=float, default=0.25, help="share of train positives given a rain/fog/blur/glare copy")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--cache", default="ram", help="ram | disk | False (ram cuts epoch time sharply on Colab)")
+    ap.add_argument("--weather", type=float, default=0.15, help="share of train positives given a rain/fog/blur/glare copy")
+    ap.add_argument("--hard-negatives-dir", default="", help="folder or zip of normal-driving false-alarm frames")
+    ap.add_argument("--extra-neg-kaggle", nargs="*", default=["andrewmvd/pothole-detection", "valentynsichkar/traffic-signs-dataset-in-yolo-format"],
+                    help="extra normal-road Kaggle slugs added as empty-label negatives in train to cut false alarms")
+    ap.add_argument("--extra-neg-limit", type=int, default=150, help="max normal-road negatives per extra Kaggle slug")
     ap.add_argument("--data-dir", default="/content/accident_dataset")
     ap.add_argument("--raw-dir", default="/content/raw_kaggle")
-    ap.add_argument("--prebuilt-zip", default="/content/drive/MyDrive/accident_dataset_v3.zip")
+    ap.add_argument("--prebuilt-zip", default="")
     default_project = "/content/drive/MyDrive/roadnetra_accident" if Path("/content/drive/MyDrive").is_dir() else "/content/roadnetra_accident"
     ap.add_argument("--project", default=default_project)
-    ap.add_argument("--name", default="model_b_yolov8s")
+    ap.add_argument("--name", default="model_b_yolo11s")
     ap.add_argument("--out", default="/content")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--eval-only", action="store_true", help="skip training; evaluate the existing best.pt")
@@ -190,11 +195,55 @@ def main():
         YOLO(str(run_dir / "weights" / "last.pt")).train(resume=True)
     else:
         add_weather_copies(data_dir, a.weather, a.seed)
-        log(f"Training {a.model} on {a.device}: up to {a.epochs} epochs, patience {a.patience}, imgsz {a.imgsz}")
+        # Inject mined hard negatives (if provided as folder or zip)
+        if a.hard_negatives_dir and Path(a.hard_negatives_dir).exists():
+            hn_path = Path(a.hard_negatives_dir)
+            if hn_path.suffix.lower() == ".zip":
+                hn_extract = Path(a.raw_dir) / "_hn_extract"
+                with zipfile.ZipFile(hn_path) as zf:
+                    zf.extractall(hn_extract)
+                hn_path = hn_extract
+            added_hn = 0
+            for img in sorted(hn_path.rglob("*")):
+                if img.suffix.lower() not in IMG_EXT:
+                    continue
+                dst_img = data_dir / "images" / "train" / f"hn_{added_hn:05d}.jpg"
+                dst_lbl = data_dir / "labels" / "train" / f"hn_{added_hn:05d}.txt"
+                bgr = cv2.imread(str(img))
+                if bgr is not None:
+                    cv2.imwrite(str(dst_img), fit_max_side(bgr))
+                    dst_lbl.write_text("", encoding="utf-8")
+                    added_hn += 1
+            log(f"Injected {added_hn} hard-negative frames into train")
+        # Inject extra normal-road Kaggle negatives so normal cars/roads do not false-trigger
+        if a.extra_neg_kaggle and not any((data_dir / "images" / "train").glob("extneg_*")):
+            ext_added = 0
+            for slug in a.extra_neg_kaggle:
+                try:
+                    z = download(slug, Path(a.raw_dir) / (slug.replace("/", "__") + ".zip"))
+                    ex_dir = Path(a.raw_dir) / ("ext_" + slug.replace("/", "__"))
+                    if not ex_dir.exists():
+                        with zipfile.ZipFile(z) as zf:
+                            zf.extractall(ex_dir)
+                    cands = [p for p in sorted(ex_dir.rglob("*")) if p.suffix.lower() in IMG_EXT]
+                    random.Random(a.seed).shuffle(cands)
+                    for img in cands[:a.extra_neg_limit]:
+                        dst_img = data_dir / "images" / "train" / f"extneg_{ext_added:05d}.jpg"
+                        dst_lbl = data_dir / "labels" / "train" / f"extneg_{ext_added:05d}.txt"
+                        bgr = cv2.imread(str(img))
+                        if bgr is not None:
+                            cv2.imwrite(str(dst_img), fit_max_side(bgr))
+                            dst_lbl.write_text("", encoding="utf-8")
+                            ext_added += 1
+                except Exception as e:
+                    log(f"Skipping extra neg {slug}: {e}")
+            log(f"Injected {ext_added} normal-road negative frames into train")
+        cache_opt = False if str(a.cache).lower() in ("false", "none", "0", "") else a.cache
+        log(f"Training {a.model} on {a.device}: up to {a.epochs} epochs, patience {a.patience}, imgsz {a.imgsz}, batch {a.batch}")
         YOLO(a.model).train(
             data=str(data_yaml), epochs=a.epochs, patience=a.patience, imgsz=a.imgsz, batch=a.batch,
-            device=a.device, workers=a.workers, seed=a.seed, fraction=a.fraction,
-            cos_lr=True, close_mosaic=10,
+            device=a.device, workers=a.workers, seed=a.seed, fraction=a.fraction, cache=cache_opt,
+            cos_lr=True, close_mosaic=12,
             hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, degrees=10.0, translate=0.1, scale=0.5,
             perspective=0.0005, fliplr=0.5, mosaic=1.0, mixup=0.15,
             project=a.project, name=a.name, exist_ok=True,
@@ -218,10 +267,12 @@ def main():
 
     (run_dir / "summary_metrics.json").write_text(json.dumps(summary, indent=2))
     out = Path(a.out)
-    shutil.copy(run_dir / "weights" / "best.pt", out / "accident_best.pt")
+    out_pt = out / "accident_best.pt"
+    shutil.copy(run_dir / "weights" / "best.pt", out_pt)
+    onnx_file = YOLO(str(out_pt)).export(format="onnx", imgsz=a.imgsz, simplify=True)
     shutil.make_archive(str(out / "roadnetra_model_b_results"), "zip", run_dir)
     print_report(summary)
-    log(f"Saved {out / 'accident_best.pt'}  (copy to RoadNetra models/)")
+    log(f"Saved {out_pt} and {onnx_file}  (copy to RoadNetra models/)")
     log(f"Saved {out / 'roadnetra_model_b_results.zip'}  (charts, confusion matrices, summary_metrics.json)")
     log("ALL DONE")
 

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NHAI Highway Corridor Portal · ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="mf-gov">
+<div class="shell">
+  <aside class="side">
+    <a class="logo" href="/static/authorities.html" style="padding:2px 4px;margin-bottom:4px">
+      <span class="rr-logo-cam" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
+          <path d="M16 56L28 34H36L48 56Z" fill="#2A3038"/><path d="M17 56L28.5 34M47 56L35.5 34" stroke="#E5E3DC" stroke-width="1.8" stroke-linecap="round"/><path d="M32 39V43.5M32 47.5V53" stroke="#D98218" stroke-width="2.4" stroke-linecap="round"/><path d="M20 34V16H34.5C40.5 16 44.5 19.6 44.5 25C44.5 29.8 41.2 33.2 36.2 33.8L44 43" stroke="#F4F2ED" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="25" r="5.5" fill="#15171A" stroke="#D98218" stroke-width="2.2"/><circle cx="33" cy="25" r="2" fill="#F4F2ED"/>
+        </svg>
+      </span>
+      <span class="rr-brand-txt">ROADNETRA <span class="rr-ai-tag">AI</span></span>
+    </a>
+    <a class="b g sm" href="/static/control-room.html" style="text-decoration:none;justify-content:center;margin-bottom:4px">← Control Room</a>
+
+    <div class="prof">
+      <b>NHAI Highway PIU</b><br>
+      <small style="color:var(--mut)">National Expressway Authority</small>
+      <div style="margin-top:6px"><span class="pill blue">Corridor Operations</span></div>
+    </div>
+
+    <h5>EXPRESSWAY DESK</h5>
+    <a class="lk on" href="#qWrap">Corridor Work Orders</a>
+    <a class="lk" href="#mapWrap">Expressway GIS Map</a>
+    <a class="lk" href="/static/live-map.html">Live Public Map ↗</a>
+
+    <h5>OTHER AUTHORITIES</h5>
+    <a class="lk" href="/pwd">Municipal PWD ↗</a>
+    <a class="lk" href="/police">Traffic Police ↗</a>
+    <a class="lk" href="/hospital">Hospital 108 ↗</a>
+    <a class="lk" href="/mobile/">Public Mobile PWA ↗</a>
+
+    <div class="stc">
+      <span class="dot"></span><b>NHAI Relay Active</b><br>
+      Scoped strictly to `nhai` incidents<br>
+      <span id="liveDot" style="font-size:11px">Connecting…</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h3>NHAI · Highway Infrastructure &amp; Barrier Dispatch</h3>
+      <input id="q" placeholder="Filter NH-48, barrier, ID…">
+      <button class="b sm" onclick="load(true)">↻ Sync</button>
+      <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+      <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+    </div>
+
+    <div class="pgs">
+      <div class="g4">
+        <div class="sc"><h4>NHAI Active</h4><b id="kOpen">—</b><p>open highway tickets</p></div>
+        <div class="sc"><h4>Collisions on NH</h4><b id="kAcc">—</b><p>expressway lane hazards</p></div>
+        <div class="sc"><h4>Est. NH Repair</h4><b id="kCost">—</b><p>open NH allocation</p></div>
+        <div class="sc dark"><h4>NHAI Resolved</h4><b id="kDone">—</b><p>corridor tasks cleared</p></div>
+      </div>
+
+      <div class="card" id="qWrap" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div>
+            <h3>National Highway Queue</h3>
+            <p style="margin:2px 0 0;font-size:12.5px">Live highway barriers, craters, and PIU lane clearance synced via SSE.</p>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="b sm" data-sf="all" onclick="setSf('all',this)">All</button>
+            <button class="b g sm" data-sf="open" onclick="setSf('open',this)">Open Only</button>
+            <button class="b g sm" data-sf="done" onclick="setSf('done',this)">Resolved</button>
+          </div>
+        </div>
+        <div class="feed" id="list" style="max-height:none"><p>Loading highway queue…</p></div>
+      </div>
+
+      <div class="card" id="mapWrap" style="margin-top:16px">
+        <h3>Expressway Corridor Map</h3>
+        <div class="lmap" id="map" style="height:360px;margin-top:10px"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/config.js"></script>
+<script src="/static/rn-map.js"></script>
+<script>
+const CFG = window.RN_CONFIG || { map: { center: [28.36, 76.94], zoom: 11 } };
+const ST = ['Notified', 'Acknowledged', 'Under Repair', 'Resolved'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const map = L.map('map').setView(CFG.map.center, CFG.map.zoom);
+RNMap.addDetailed(map, 'dark');
+const layer = L.layerGroup().addTo(map);
+let items = [], sf = 'all', q = '', seq = 0, didFit = false;
+
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 3200); }
+function setSf(v, btn) { sf = v; document.querySelectorAll('[data-sf]').forEach(b => b.className = 'b sm ' + (b === btn ? '' : 'g')); render(); }
+document.getElementById('q').oninput = e => { q = e.target.value.toLowerCase(); render(); };
+
+async function adv(id) {
+  const r = await fetch(`/api/incidents/${id}/action`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ authority: 'nhai', note: 'Updated via NHAI portal' }) });
+  const d = await r.json();
+  if (d.incident) { toast(`NHAI status updated for ${id}`); load(false); }
+}
+
+function render() {
+  const filtered = items.filter(i => {
+    const step = (i.authority_status && i.authority_status.nhai) ?? 0;
+    const isDone = step >= 3 || i.status === 'Resolved';
+    if (sf === 'open' && isDone) return false;
+    if (sf === 'done' && !isDone) return false;
+    return !q || (i.id + i.location_name + i.type).toLowerCase().includes(q);
+  });
+  const open = items.filter(i => ((i.authority_status && i.authority_status.nhai) ?? 0) < 3 && i.status !== 'Resolved');
+  document.getElementById('kOpen').textContent = open.length;
+  document.getElementById('kAcc').textContent = open.filter(i => i.type === 'severe_accident').length;
+  document.getElementById('kCost').textContent = '₹' + Math.round(open.reduce((s, x) => s + (x.repair_cost_est || 0), 0)).toLocaleString('en-IN');
+  document.getElementById('kDone').textContent = items.length - open.length;
+
+  document.getElementById('list').innerHTML = filtered.map(i => {
+    const step = (i.authority_status && i.authority_status.nhai) ?? 0;
+    const isDone = step >= 3 || i.status === 'Resolved';
+    const thumb = i.has_evidence !== false && i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="ph">NHAI</div>`;
+    return `<div class="ic ${String(i.severity || 'HIGH').toUpperCase()} ${isDone ? 'done' : ''}">
+      ${thumb}
+      <div class="ib">
+        <div class="ih"><b>${esc(i.id)}</b><span class="tp">${esc(i.title || i.type)}</span><span class="bd ${String(i.severity || 'HIGH').toUpperCase()}">${esc(i.priority || 'P2')}</span><span class="st">${esc(ST[step] || i.status)}</span></div>
+        <div class="meta"><span>Location: ${esc(i.location_name)}</span><span class="mono">${(+i.lat).toFixed(5)}, ${(+i.lng).toFixed(5)}</span><span>Conf: ${Math.round((i.confidence || 0) * 100)}%</span></div>
+        <p class="why">Judge: ${esc(i.judge_reason)}</p>
+        <div class="row" style="margin:6px 0 0">
+          ${!isDone ? `<button class="b sm" onclick="adv('${esc(i.id)}')">Advance to: ${ST[Math.min(3, step + 1)]}</button>` : '<span class="pill green">✓ Resolved</span>'}
+          ${i.image_url ? `<a class="b g sm" style="text-decoration:none" target="_blank" href="${esc(i.raw_image_url || i.image_url)}">Evidence ↗</a>` : ''}
+          <a class="b g sm" style="text-decoration:none" target="_blank" href="https://www.google.com/maps?q=${i.lat},${i.lng}">Google Maps ↗</a>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<p>No NHAI incidents match the current filter.</p>';
+
+  layer.clearLayers();
+  const pts = [];
+  items.forEach(i => {
+    if (i.lat == null) return;
+    pts.push([i.lat, i.lng]);
+    L.circleMarker([i.lat, i.lng], { radius: 8, color: '#fff', weight: 2, fillColor: i.type === 'severe_accident' ? '#B91C1C' : '#35526B', fillOpacity: 0.9 }).bindPopup(`<b>${esc(i.id)}</b><br>${esc(i.location_name)}`).addTo(layer);
+  });
+  if (!didFit && pts.length) { map.fitBounds(pts, { padding: [36, 36], maxZoom: 13 }); didFit = true; }
+}
+
+async function load(notify) {
+  const my = ++seq;
+  try {
+    const r = await fetch('/api/incidents?agency=nhai', { cache: 'no-store' });
+    const d = await r.json();
+    if (my !== seq) return;
+    items = d;
+    render();
+    document.getElementById('liveDot').textContent = 'Live · synced ' + new Date().toLocaleTimeString();
+    if (notify) toast('NHAI portal synchronized');
+  } catch (e) { document.getElementById('liveDot').textContent = 'Offline · retrying…'; }
+}
+load(false);
+setInterval(() => load(false), 3000);
+if (typeof EventSource !== 'undefined') {
+  const es = new EventSource('/api/events');
+  ['connected', 'incident.created', 'incident.updated', 'incident.resolved', 'incidents.reset'].forEach(ev => es.addEventListener(ev, () => load(false)));
+}
+</script>
+</body>
+</html>

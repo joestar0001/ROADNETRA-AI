@@ -23,7 +23,7 @@ def skip(path: Path) -> bool:
     parts = path.relative_to(APP).parts
     if any(part in SKIP_NAMES for part in parts) or path.suffix in SKIP_SUFFIXES:
         return True
-    if parts[0] == "data" and path.name.startswith("incidents_cache"):
+    if parts[0] == "data" and (path.name.startswith("incidents_cache") or path.name.startswith("roadnetra.db")):
         return True
     return parts[:2] == ("static", "evidence") and path.name.startswith("IR-")  # generated evidence
 

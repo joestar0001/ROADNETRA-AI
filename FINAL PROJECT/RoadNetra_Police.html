@@ -1,62 +1,65 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>RoadNetra AI · Traffic Police &amp; Transit Command</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ROADNETRA AI · Traffic Police &amp; Transit Command</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/static/rr-theme.css" />
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mut:#6e6e73;--g:#0071e3;--grn:#30a14e;--gd:#000;--line:#d2d2d7;--soft:#f0f0f3;--red:#ff3b30;--org:#ff9f0a;--blue:#0071e3;--glass:rgba(255,255,255,.72)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#a1a1a6;--g:#2997ff;--grn:#30d158;--gd:#1c1c1e;--line:#38383a;--soft:#2c2c2e;--glass:rgba(28,28,30,.72)}}
-:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#a1a1a6;--g:#2997ff;--grn:#30d158;--gd:#1c1c1e;--line:#38383a;--soft:#2c2c2e;--glass:rgba(28,28,30,.72)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}[hidden]{display:none!important}p{margin:0 0 6px;color:var(--mut)}h1,h2,h3,h4{margin:0;letter-spacing:-.022em;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif}
-button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:var(--g);color:#fff;font-weight:400;font-size:14px;padding:8px 18px;border-radius:980px;cursor:pointer;transition:opacity .2s}.b:hover{opacity:.85}.b.g{background:transparent;color:var(--g);border:1px solid var(--g)}.b.sm{padding:4px 12px;font-size:12px}.b.dk{background:var(--ink);color:var(--bg)}.b.org{background:var(--org);color:#fff}.b.grn{background:var(--grn);color:#fff}.b:focus-visible,a:focus-visible,.lk:focus-visible{outline:3px solid #0071e366;outline-offset:2px}
-.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 12px;border-radius:980px;background:var(--soft);color:var(--mut);font-weight:500;font-size:12px}
-.pill.blue{background:#0071e322;color:var(--g)}.pill.green{background:#30a14e22;color:var(--grn)}.pill.orange{background:#ff9f0a22;color:var(--org)}.pill.red{background:#ff3b3022;color:var(--red)}
-.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-.side{background:var(--glass);backdrop-filter:blur(20px);border-right:1px solid var(--line);padding:14px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.side .lk{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:10px;font-size:14px;cursor:pointer;color:var(--ink);font-weight:500}.side .lk.on{background:var(--org);color:#fff}.side .lk:hover:not(.on){background:var(--soft)}.side h5{margin:14px 12px 4px;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.05em}
-.prof{background:var(--card);border-radius:14px;padding:12px;font-size:13px;border:1px solid var(--line)}
-.stc{margin-top:auto;border-radius:14px;padding:12px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--org);margin-right:6px;animation:fy 2s infinite}
-.main{min-width:0;display:flex;flex-direction:column}
-.top{display:flex;gap:8px;align-items:center;padding:10px 24px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;flex-wrap:wrap}
-.top h3{margin-right:auto;font-size:17px;font-weight:600}.top input,.top select{padding:6px 14px;border-radius:980px;border:1px solid var(--line);background:var(--card);font-size:13px}
-.pgs{padding:24px 28px 60px;max-width:1200px;width:100%;margin:0 auto}
-.card{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line);margin-bottom:18px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
-.g4{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0}
-.g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:14px 0}
-.sc{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}.sc b{font-size:32px;font-weight:700;letter-spacing:-.03em;display:block;margin:4px 0}.sc h4{font-size:14px;font-weight:600;color:var(--mut)}.sc p{margin:0;font-size:12px;color:var(--mut)}
-.ic{display:flex;gap:16px;background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--line);transition:box-shadow .2s;border-left:4px solid var(--org)}
-.ic img,.ph{width:140px;height:96px;border-radius:12px;object-fit:cover;flex:none;background:#2c2c2e;color:#8e8e93;display:grid;place-items:center;font-size:11px}
-.ib{flex:1;min-width:0}.stp{display:flex;gap:4px;margin:6px 0 8px;flex-wrap:wrap}.stp i{font-style:normal;font-size:11px;padding:3px 9px;border-radius:980px;background:var(--soft);color:var(--mut)}.stp i.on{background:var(--org);color:#fff}
-.bd{font-size:10px;padding:2px 8px;border-radius:980px;margin-left:8px;color:#fff;background:var(--mut);font-weight:600;text-transform:uppercase}
-.bd.Critical,.bd.CRITICAL,.bd.High{background:var(--red)}.bd.Medium{background:var(--org)}.bd.Low{background:var(--grn)}
-.vms-board{background:#000;border:3px solid var(--org);border-radius:14px;padding:16px 20px;font-family:monospace;color:var(--org);text-align:center;box-shadow:0 0 20px rgba(255,159,10,0.2)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:980px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none;max-width:90%}.toast.on{opacity:1}
-#policeMap{height:460px;width:100%;border-radius:16px;border:1px solid var(--line)}
-.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}.tbl th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--mut);font-weight:600}.tbl td{padding:12px;border-bottom:1px solid var(--line)}
-@keyframes fy{50%{transform:translateY(-6px)}}
-@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:6px;border:0}.side .lk{width:auto;white-space:nowrap}.side .prof,.side .stc,.side h5{display:none}}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .g4{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0}
+  .g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:14px 0}
+  .vms-board{background:#121519;border:1px solid var(--amber);border-radius:14px;padding:18px 20px;font-family:"SF Mono",ui-monospace,monospace;color:#E29422;text-align:center}
+  #policeMap{height:460px;width:100%;border-radius:16px;border:1px solid var(--line)}
+  .rn-hero-band{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(255,255,255,.95),var(--card))}
+  .rn-dept-badge{width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:var(--soft);display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/config.js"></script>
 <script src="/static/rn-map.js"></script>
+<script src="/static/rn-global.js"></script>
 </head>
-<body>
+<body class="mf-gov">
 <div class="shell">
   <aside class="side">
-    <div class="logo"><i>◉</i>RoadNetra</div>
-    <a href="/" class="b g sm" style="text-align:center;text-decoration:none;display:block">← Main Platform</a>
+    <div class="logo">
+      <span class="rr-logo-cam" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
+          <path d="M16 56L28 34H36L48 56Z" fill="#2A3038"/>
+          <path d="M17 56L28.5 34M47 56L35.5 34" stroke="#E5E3DC" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M32 39V43.5M32 47.5V53" stroke="#D98218" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 34V16H34.5C40.5 16 44.5 19.6 44.5 25C44.5 29.8 41.2 33.2 36.2 33.8L44 43" stroke="#F4F2ED" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="33" cy="25" r="5.5" fill="#15171A" stroke="#D98218" stroke-width="2.2"/><circle cx="33" cy="25" r="2" fill="#F4F2ED"/>
+        </svg>
+      </span>
+      <span class="rr-brand-txt">ROADNETRA <span class="rr-ai-tag">AI</span></span>
+    </div>
+
+    <a href="/static/control-room.html" class="b g sm" style="text-align:center;text-decoration:none;display:flex;margin-top:4px">← Control Room</a>
+    <a href="/" class="b g sm" style="text-align:center;text-decoration:none;display:flex;margin-top:2px">Homepage</a>
+
     <div class="prof">
       <b>Traffic Police HQ</b>
-      <p style="margin:2px 0 0;font-size:12px;color:var(--mut)">Smart City Transit ICCC</p>
-      <div style="margin-top:6px"><span class="pill orange" style="font-size:11px">Highway Corridor Unit</span></div>
+      <p style="margin:2px 0 0;font-size:12px">Smart City Transit ICCC</p>
+      <div style="margin-top:6px"><span class="pill blue" style="font-size:11px">Highway Corridor Unit</span></div>
     </div>
+
     <h5>TRANSIT CONTROL</h5>
-    <button class="lk on" data-pg="cmd">🚨 Incident Queue</button>
-    <button class="lk" data-pg="vms">📢 Dynamic VMS Signs</button>
-    <button class="lk" data-pg="greenwave">🟢 Green Wave Signals</button>
-    <button class="lk" data-pg="patrol">🚔 PCR Patrol Units</button>
-    <button class="lk" data-pg="map">🗺️ Transit Corridor Map</button>
+    <button class="lk on" data-pg="cmd"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l7 4v6c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-4z"/></svg><span>Incident Queue</span></button>
+    <button class="lk" data-pg="vms"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M8 16v4M16 16v4M7 10h10"/></svg><span>Dynamic VMS Signs</span></button>
+    <button class="lk" data-pg="greenwave"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg><span>Green Wave Signals</span></button>
+    <button class="lk" data-pg="patrol"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 17H3v-4l3-6h12l3 6v4h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>PCR Patrol Units</span></button>
+    <button class="lk" data-pg="map"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg><span>Transit Corridor Map</span></button>
+
     <h5>AUTHORITY SWITCH</h5>
-    <a href="/pwd" class="lk" style="text-decoration:none">🏗️ Municipal PWD ↗</a>
-    <a href="/hospital" class="lk" style="text-decoration:none">🏥 Hospital Command ↗</a>
+    <a href="/pwd" class="lk"><span>Municipal PWD ↗</span></a>
+    <a href="/static/nhai.html" class="lk"><span>NHAI Highways ↗</span></a>
+    <a href="/hospital" class="lk"><span>Hospital 108 ↗</span></a>
+    <a href="/static/live-map.html" class="lk"><span>Live City Map ↗</span></a>
+    <a href="/mobile/" target="_blank" class="lk"><span>Public Mobile Map ↗</span></a>
+
     <div class="stc">
       <span class="dot"></span><b>CCTV Radar: Active</b><br>
       Signal Integration: Online<br>
@@ -68,34 +71,40 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
     <div class="top">
       <h3 id="pgTitle">Traffic Incident Queue &amp; Enforcement</h3>
       <button class="b sm" onclick="triggerManualSync()">↻ Sync</button>
-      <button class="b g sm" id="thm" onclick="toggleTheme()">◐</button>
+      <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+      <button class="b g sm" id="thm" onclick="toggleTheme()" aria-label="Toggle theme">◐</button>
     </div>
 
     <div class="pgs">
       <!-- SECTION 1: INCIDENT QUEUE -->
       <section id="sec-cmd">
-        <div class="card" style="background:linear-gradient(135deg,var(--card),#ff9f0a15)">
-          <span class="pill orange">Smart City Transit Command</span>
-          <h2 style="font-size:30px;margin:10px 0 6px">Autonomous Highway Hazard &amp; Bottleneck Management</h2>
-          <p>Real-time surveillance of traffic bottlenecks, lane-blocking collisions, damaged median dividers, and high-risk potholes threatening vehicle stability.</p>
-          <div class="row" style="margin-top:12px">
-            <button class="b org sm" onclick="toast('Police broadcast: All patrol units switch to Highway Channel 4')">📻 Broadcast to All PCR Units</button>
-            <button class="b sm" onclick="switchNav('vms')">📢 Update Overhead VMS Signs</button>
-            <button class="b grn sm" onclick="toggleGreenWave()">🟢 Toggle Green Wave Corridor</button>
+        <div class="card rn-hero-band">
+          <div style="flex:1;min-width:260px">
+            <span class="pill blue">Transit Operations</span>
+            <h2 style="font-size:21px;margin:8px 0 4px;letter-spacing:-0.025em">Traffic &amp; Bottleneck Enforcement</h2>
+            <p style="margin:0;font-size:13px">Live lane-blocking crashes, barriers, and high-risk corridor hazards.</p>
+            <div class="row" style="margin-top:12px;margin-bottom:0">
+              <button class="b org sm" onclick="toast('Police broadcast: All patrol units switch to Highway Channel 4')">Broadcast PCR</button>
+              <button class="b sm" onclick="switchNav('vms')">VMS Gantries</button>
+              <button class="b grn sm" onclick="toggleGreenWave()">Green Wave</button>
+            </div>
+          </div>
+          <div class="rn-dept-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l7 4v6c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
           </div>
         </div>
 
         <div class="g4">
           <div class="sc"><span class="pill orange">HAZARDS</span><b id="kpiPolice">–</b><h4>Active Road Hazards</h4><p id="kpiPoliceSub">Requiring traffic regulation</p></div>
-          <div class="sc"><span class="pill blue">PCR PATROLS</span><b id="kpiPcr">–</b><h4>Deployed to Incidents</h4><p id="kpiPcrSub">Of the highway patrol fleet</p></div>
-          <div class="sc"><span class="pill orange">VMS SIGNS</span><b id="kpiVms">–</b><h4>Gantries Warning Drivers</h4><p id="kpiVmsSub">Within 5 km of an open hazard</p></div>
-          <div class="sc"><span class="pill green">CLEARANCE</span><b id="kpiClear">–</b><h4>Avg Hazard Clearance</h4><p id="kpiClearSub">Detection to lane cleared</p></div>
+          <div class="sc"><span class="pill blue">PCR PATROLS</span><b id="kpiPcr">–</b><h4>Deployed to Incidents</h4><p id="kpiPcrSub">Of highway patrol fleet</p></div>
+          <div class="sc"><span class="pill orange">VMS SIGNS</span><b id="kpiVms">–</b><h4>Gantries Warning Drivers</h4><p id="kpiVmsSub">Within 5 km of open hazards</p></div>
+          <div class="sc dark"><span class="pill green">CLEARANCE</span><b id="kpiClear">–</b><h4>Avg Hazard Clearance</h4><p id="kpiClearSub">Detection to lane cleared</p></div>
         </div>
 
         <div class="card">
-          <h3 style="margin-bottom:14px">Active Highway Hazards &amp; Corridor Obstructions</h3>
+          <h3 style="margin-bottom:14px">Active Highway Hazards &amp; Obstructions</h3>
           <div id="policeIncidentsContainer">
-            <p style="color:var(--mut)">Connecting to incident cache…</p>
+            <p>Connecting to ROADNETRA AI server…</p>
           </div>
         </div>
       </section>
@@ -104,31 +113,29 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
       <section id="sec-vms" hidden>
         <div class="card">
           <span class="pill orange">Dynamic Highway Advisory</span>
-          <h2 style="margin:10px 0 6px">Variable Message Sign (VMS) Overhead Broadcast</h2>
-          <p id="vmsSub">Over-the-air broadcast to the highway gantry signs nearest to open hazards.</p>
+          <h2 style="font-size:24px;margin:8px 0 6px">Variable Message Sign (VMS) Broadcast</h2>
+          <p id="vmsSub">Over-the-air advisory broadcast to highway gantries near open hazards.</p>
 
-          <div style="margin:20px 0">
+          <div style="margin:18px 0">
             <div class="vms-board">
-              <div style="font-size:12px;letter-spacing:3px;opacity:0.8">*** NHAI &amp; TRAFFIC POLICE REAL-TIME ADVISORY ***</div>
-              <div id="vmsPreview" style="font-size:20px;font-weight:700;color:#ff3b30;margin:10px 0">CAUTION: ROAD HAZARD AHEAD - REDUCE SPEED TO 30 KM/H</div>
-              <div style="font-size:12px;color:#38bdf8;letter-spacing:1px">ALL VEHICLES MAINTAIN LANE DISCIPLINE · ESPADA ICCC</div>
+              <div style="font-size:11px;letter-spacing:2.5px;color:#9CA3AF">NHAI &amp; TRAFFIC POLICE REAL-TIME ADVISORY</div>
+              <div id="vmsPreview" style="font-size:19px;font-weight:700;color:#EF4444;margin:10px 0">CAUTION: ROAD HAZARD AHEAD - REDUCE SPEED TO 30 KM/H</div>
+              <div style="font-size:11.5px;color:#8AA9C4;letter-spacing:1px">MAINTAIN LANE DISCIPLINE · ROADNETRA AI ICCC</div>
             </div>
           </div>
 
           <div class="sc">
-            <h4>Broadcast New Advisory Message</h4>
-            <label style="display:block;font-size:12px;margin:8px 0 4px;color:var(--mut)">Custom Signboard Text (Max 120 Characters)</label>
-            <input type="text" id="vmsInput" value="" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-family:monospace;font-size:14px" maxlength="120" oninput="$('vmsPreview').textContent = this.value.toUpperCase()">
-            
+            <h4>Broadcast Advisory Message</h4>
+            <label style="display:block;font-size:12px;margin:8px 0 4px;color:var(--mut)">Signboard Text (Max 120 Characters)</label>
+            <input type="text" id="vmsInput" value="" style="width:100%;padding:10px 12px;border-radius:7px;border:1px solid var(--line-strong);background:var(--bg);font-family:'JetBrains Mono',monospace;font-size:13.5px" maxlength="120" oninput="$('vmsPreview').textContent = this.value.toUpperCase()">
             <div class="row" style="margin-top:12px">
-              <button class="b org" id="btnBroadcast" onclick="broadcastVMS()">📢 Push Broadcast</button>
-              <button class="b g sm" onclick="setPresetVMS('accident')">Preset: Latest Accident</button>
-              <button class="b g sm" onclick="setPresetVMS('hazard')">Preset: Latest Road Hazard</button>
+              <button class="b org" id="btnBroadcast" onclick="broadcastVMS()">Push Broadcast</button>
+              <button class="b g sm" onclick="setPresetVMS('accident')">Preset: Accident</button>
+              <button class="b g sm" onclick="setPresetVMS('hazard')">Preset: Road Hazard</button>
               <button class="b g sm" onclick="setPresetVMS('rain')">Preset: Rain</button>
               <button class="b g sm" onclick="setPresetVMS('clear')">Preset: Clear</button>
             </div>
-            <div class="g3" id="vmsBoards" style="margin-top:14px">
-            </div>
+            <div class="g3" id="vmsBoards" style="margin-top:14px"></div>
           </div>
         </div>
       </section>
@@ -136,28 +143,25 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
       <!-- SECTION 3: GREEN WAVE -->
       <section id="sec-greenwave" hidden>
         <div class="card">
-          <span class="pill green">Traffic Light Pre-Emption</span>
-          <h2 style="margin:10px 0 6px">Automated Emergency Corridor Green Wave</h2>
-          <p>Overrules standard traffic signal cycles to provide uninterrupted green corridor for ambulances and VIP escorts.</p>
-
+          <span class="pill green">Traffic Signal Pre-Emption</span>
+          <h2 style="font-size:24px;margin:8px 0 6px">Emergency Corridor Green Wave</h2>
+          <p>Coordinates signal corridor pre-emption with Hospital 108 EMS dispatch routes.</p>
           <div class="g3" style="margin-top:16px">
             <div class="sc">
               <h4>Green Wave Status</h4>
-              <b id="gwStatusText" style="color:var(--mut);font-size:26px">OFFLINE</b>
-              <p style="margin-top:6px">Signals operating under normal SCATS/SCOOT cycle.</p>
+              <b id="gwStatusText" style="color:var(--mut);font-size:24px">OFFLINE</b>
+              <p style="margin-top:6px">Signals operating under standard cycle.</p>
               <button id="btnToggleGw" class="b grn sm" style="margin-top:12px;width:100%" onclick="toggleGreenWave()">Activate Corridor Green Wave</button>
             </div>
-
             <div class="sc">
-              <h4>Ambulance Corridors to Pre-empt</h4>
-              <div id="gwCorridors"><p>No open accident: no corridor needed.</p></div>
+              <h4>Active Ambulance Corridors</h4>
+              <div id="gwCorridors"><p>No open collision: no corridor active.</p></div>
             </div>
-
             <div class="sc">
               <h4>Corridor Transit Savings</h4>
               <b id="gwSaving">–</b>
-              <p>Average time saved per ambulance run</p>
-              <small style="color:var(--mut)" id="gwSavingSub">Computed from detected accident locations</small>
+              <p>Estimated minutes saved per run</p>
+              <small style="color:var(--mut)" id="gwSavingSub">Computed from collision distances</small>
             </div>
           </div>
         </div>
@@ -167,9 +171,8 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
       <section id="sec-patrol" hidden>
         <div class="card">
           <span class="pill blue">Highway Patrol Fleet</span>
-          <h2 style="margin:10px 0 6px">Police Control Room (PCR) Patrol Units</h2>
-          <p>Live status of interceptor vehicles and highway patrol squads assigned to corridor safety.</p>
-
+          <h2 style="font-size:24px;margin:8px 0 6px">PCR Patrol Units &amp; Interceptors</h2>
+          <p>Live status of patrol vehicles deployed across highway corridors.</p>
           <div class="g3" style="margin-top:16px" id="patrolContainer"><p>Loading patrol assignments…</p></div>
         </div>
       </section>
@@ -180,8 +183,8 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
           <div class="row" style="justify-content:space-between">
             <div>
               <span class="pill orange">Corridor Surveillance</span>
-              <h2 style="margin:10px 0 4px">Highway Hazard &amp; VMS Spatial Grid</h2>
-              <p id="mapSub">Real-time geolocated pins for detected hazards and VMS gantries.</p>
+              <h2 style="font-size:24px;margin:8px 0 4px">Highway Hazard &amp; VMS Spatial Grid</h2>
+              <p id="mapSub">Geolocated pins for active hazards and VMS gantry nodes.</p>
             </div>
             <button class="b sm" onclick="refreshPoliceMap()">↻ Recenter Map</button>
           </div>
@@ -196,26 +199,14 @@ button,select,input,textarea{font:inherit;color:inherit}.b{border:0;background:v
 
 <script src="/static/rn-portal.js"></script>
 <script>
-const {esc, ago, time} = RNPortal;
+const {esc, ago, time, sourceLabel, notifSummaryText, evidenceThumb} = RNPortal;
 const STEPS = ['Notified', 'Acknowledged', 'PCR on scene', 'Cleared'];
 const LABEL = {severe_accident: 'Severe accident', damaged_sign: 'Damaged sign', damaged_divider: 'Damaged divider', faded_zebra_crossing: 'Faded zebra crossing', pothole: 'Pothole'};
 let D = null, incidents = [], mapInstance = null, mapLayer = null, greenWaveActive = false;
 
 function $(id){ return document.getElementById(id); }
-
-function toast(msg){
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('on');
-  clearTimeout(t.timer);
-  t.timer = setTimeout(() => t.classList.remove('on'), 4000);
-}
-
-function toggleTheme(){
-  const r = document.documentElement;
-  const isDark = r.dataset.theme === 'dark' || (!r.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
-  r.dataset.theme = isDark ? 'light' : 'dark';
-}
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t.timer); t.timer = setTimeout(() => t.classList.remove('on'), 4000); }
+function toggleTheme(){ if (window.toggleRnTheme) return window.toggleRnTheme(); const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; }
 
 function switchNav(pg){
   document.querySelectorAll('.side .lk').forEach(b => b.classList.remove('on'));
@@ -234,13 +225,10 @@ function switchNav(pg){
   $('pgTitle').textContent = titles[pg] || "Traffic Police Command";
   if(pg === 'map') setTimeout(initPoliceMap, 50);
 }
-
 document.querySelectorAll('.side .lk[data-pg]').forEach(b => { b.onclick = () => switchNav(b.dataset.pg); });
 
-/* ---------- live data: /api/operations?portal=police ---------- */
 function onData(d, {changed, fresh}){
-  D = d;
-  incidents = d.incidents;
+  D = d; incidents = d.incidents;
   setGreenWaveState(d.live.green_wave_active);
   if(d.live.vms_text){
     $('vmsPreview').textContent = d.live.vms_text;
@@ -248,65 +236,65 @@ function onData(d, {changed, fresh}){
   }
   updateKPIs();
   if(changed){
-    renderPoliceIncidents();
-    renderPatrols();
-    renderBoards();
-    renderCorridors();
-    refreshPoliceMap(fresh[0]);
+    renderPoliceIncidents(); renderPatrols(); renderBoards(); renderCorridors(); refreshPoliceMap(fresh[0]);
   }
-  fresh.forEach(i => toast(`${i.type === 'severe_accident' ? '🚨 NEW ACCIDENT' : '⚠️ New hazard'} ${i.id} · ${LABEL[i.type] || i.type} · ${i.location_name}`));
+  fresh.forEach(i => toast(`${i.type === 'severe_accident' ? 'NEW COLLISION' : 'New hazard'} ${i.id} · ${LABEL[i.type] || i.type} · ${i.location_name}`));
 }
 const refresh = RNPortal.start('police', onData);
 
 function updateKPIs(){
   const k = D.kpi;
   $('kpiPolice').textContent = k.active;
-  $('kpiPoliceSub').textContent = `${k.accidents} accident${k.accidents === 1 ? '' : 's'} · ${k.active - k.accidents} infrastructure hazard${k.active - k.accidents === 1 ? '' : 's'}`;
+  $('kpiPoliceSub').textContent = `${k.accidents} accident${k.accidents === 1 ? '' : 's'} · ${k.active - k.accidents} infrastructure`;
   $('kpiPcr').textContent = `${k.pcr_deployed} / ${k.pcr_fleet}`;
-  $('kpiPcrSub').textContent = `${k.pcr_fleet - k.pcr_deployed} vans still on patrol`;
+  $('kpiPcrSub').textContent = `${k.pcr_fleet - k.pcr_deployed} vans on patrol`;
   $('kpiVms').textContent = `${k.vms_active} / ${k.vms_total}`;
   $('kpiClear').textContent = k.avg_clearance_min == null ? '—' : `${k.avg_clearance_min} Mins`;
-  $('kpiClearSub').textContent = k.avg_clearance_min == null ? 'No hazard cleared yet' : 'Detection to lane cleared';
+  $('kpiClearSub').textContent = k.avg_clearance_min == null ? 'No hazard cleared yet' : 'Detection to cleared';
   $('gwSaving').textContent = k.green_wave_saving == null ? '—' : `- ${k.green_wave_saving} Mins`;
-  $('gwSavingSub').textContent = k.green_wave_saving == null ? 'No accident detected yet' : 'Computed from detected accident locations';
-  $('vmsSub').textContent = `Over-the-air broadcast to ${k.vms_total} highway gantries · ${k.vms_active} currently within 5 km of an open hazard.`;
-  $('btnBroadcast').textContent = `📢 Push Broadcast to ${k.vms_active || k.vms_total} Gantr${(k.vms_active || k.vms_total) === 1 ? 'y' : 'ies'}`;
+  $('gwSavingSub').textContent = k.green_wave_saving == null ? 'No accident detected yet' : 'Computed from collision distances';
+  $('vmsSub').textContent = `Over-the-air broadcast to ${k.vms_total} highway gantries · ${k.vms_active} near open hazards.`;
+  $('btnBroadcast').textContent = `Push Broadcast (${k.vms_active || k.vms_total} Gantries)`;
 }
 
 function renderPoliceIncidents(){
   const container = $('policeIncidentsContainer');
   if(!incidents.length){
-    container.innerHTML = `<div style="text-align:center;padding:30px;color:var(--mut)">No traffic obstructions reported. RoadNetra AI CCTV watching.</div>`;
+    container.innerHTML = `<div style="text-align:center;padding:30px;color:var(--mut)">No traffic obstructions reported. ROADNETRA AI monitoring active.</div>`;
     return;
   }
   const list = [...incidents].sort((a, b) => (a.ops.step >= 3) - (b.ops.step >= 3) || (b.type === 'severe_accident') - (a.type === 'severe_accident') || (b.detected_at || '').localeCompare(a.detected_at || ''));
   container.innerHTML = list.map(inc => {
-    const isAcc = inc.type === 'severe_accident', o = inc.ops, done = o.step >= 3;
-    const fallback = isAcc ? '/static/evidence/accident_1.jpg' : '/static/evidence/guardrail_1.jpg';
+    const isAcc = inc.type === 'severe_accident', o = inc.ops, done = o.step >= 3 || inc.status === 'Resolved' || inc.status === 'Closed';
+    const coords = (inc.lat != null && inc.lng != null) ? `${(+inc.lat).toFixed(5)}, ${(+inc.lng).toFixed(5)}` : '—';
     return `
-    <div class="ic${done ? ' done' : ''}${RNPortal.isFresh(inc) ? ' fresh' : ''}" style="border-left:4px solid ${isAcc ? 'var(--red)' : 'var(--org)'}">
-      <img src="${esc(inc.image_url || fallback)}" alt="Evidence" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';">
+    <div class="ic${done ? ' done' : ''}${RNPortal.isFresh(inc) ? ' fresh' : ''}" style="border-left:4px solid ${isAcc ? 'var(--red)' : 'var(--amber)'}">
+      ${evidenceThumb(inc)}
       <div class="ib">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px">
           <div>
-            <span class="pill ${isAcc ? 'red' : 'orange'}" style="font-weight:700">${isAcc ? 'ACCIDENT' : 'POLICE ALERT'} · ${esc(inc.id)}</span>
-            <span class="bd ${esc(inc.severity)}">${esc(inc.severity)} Priority</span>
-            ${inc.source === 'seed' ? '<span class="pill" style="margin-left:6px">SAMPLE</span>' : ''}
+            <span class="pill ${isAcc ? 'red' : 'orange'} mono" style="font-weight:700">${isAcc ? 'ACCIDENT' : 'TRANSIT ALERT'} · ${esc(inc.id)}</span>
+            <span class="bd ${esc(inc.severity)}">${esc(inc.priority)} ${esc(inc.severity)}</span>
+            <span class="pill" style="margin-left:6px">${esc(inc.status)}</span>
+            <span class="pill" style="margin-left:6px">${esc(sourceLabel(inc))}</span>
           </div>
-          <small style="color:var(--mut)">Detected ${time(inc.detected_at)} · ${done ? `cleared in ${o.clearance_min} min` : `open ${ago(inc.detected_at).replace(' ago', '')}`}</small>
+          <small style="color:var(--mut)">Detected ${time(inc.detected_at)} · ${done ? `cleared ${o.clearance_min != null ? o.clearance_min + ' min' : ago(inc.resolved_at || inc.detected_at)}` : `open ${ago(inc.detected_at).replace(' ago', '')}`}</small>
         </div>
         <h4 style="margin:6px 0 2px;font-size:16px">${esc((inc.title || 'Traffic Hazard').replace('[Sample] ', ''))}</h4>
-        <p style="font-size:13px;margin-bottom:4px"><strong>Location:</strong> ${esc(inc.location_name)} · <strong>Conf:</strong> ${Math.round((inc.confidence || 0) * 100)}% · ${esc(inc.assigned_agency)}</p>
-        <div style="background:var(--soft);border-left:3px solid var(--org);padding:6px 10px;border-radius:6px;font-size:12px;margin:6px 0">
-          <strong>Enforcement Note:</strong> ${esc(inc.judge_reason || 'Hazard threatens vehicle trajectory')}
+        <p style="font-size:13px;margin-bottom:4px"><strong>Location:</strong> ${esc(inc.location_name)} · <strong>GPS:</strong> <code>${esc(coords)}</code> · <strong>Conf:</strong> ${Math.round((inc.confidence || 0) * 100)}% · ${esc(inc.assigned_agency)}</p>
+        <p style="font-size:12px;color:var(--mut)"><strong>Notifications:</strong> ${esc(notifSummaryText(inc))}</p>
+        <div style="background:var(--soft);border-left:3px solid var(--amber);padding:6px 10px;border-radius:6px;font-size:12px;margin:6px 0">
+          <strong>Description &amp; Note:</strong> ${esc(inc.description || inc.judge_reason || 'Hazard threatens lane flow')}
         </div>
         <div class="row"><span class="pill ${done ? 'green' : o.step >= 2 ? 'blue' : 'orange'}">Police: ${STEPS[o.step]}</span></div>
         <div class="row" style="margin-top:6px">
-          ${done ? '' : o.step < 2 ? `<button class="b sm" onclick="deployPCR('${esc(inc.id)}')">🚔 Dispatch PCR Van</button>`
-                                   : `<button class="b grn sm" onclick="clearHazard('${esc(inc.id)}')">✔ Mark Lane Cleared</button>`}
-          ${done ? '' : `<button class="b org sm" onclick="activateSignalDiversion('${esc(inc.id)}')">🚦 Divert &amp; Warn on VMS</button>`}
-          <button class="b g sm" onclick="generateFIR('${esc(inc.id)}')">📄 Generate Digital Docket</button>
+          ${done ? '' : o.step < 2 ? `<button class="b sm" onclick="deployPCR('${esc(inc.id)}')">Dispatch PCR Van</button>`
+                                   : `<button class="b grn sm" onclick="clearHazard('${esc(inc.id)}')">Mark Lane Cleared</button>`}
+          ${done ? '' : `<button class="b org sm" onclick="activateSignalDiversion('${esc(inc.id)}')">Divert &amp; Warn on VMS</button>`}
+          <button class="b g sm" onclick="generateFIR('${esc(inc.id)}')">Digital Docket</button>
           <button class="b g sm" onclick="showOnMap('${esc(inc.id)}')">Map ↗</button>
+          ${inc.has_evidence !== false && inc.image_url ? `<a class="b g sm" style="text-decoration:none" href="${esc(inc.raw_image_url || inc.image_url)}" target="_blank">Evidence ↗</a>` : ''}
+          ${inc.lat != null ? `<a class="b g sm" style="text-decoration:none" href="https://maps.google.com/?q=${inc.lat},${inc.lng}" target="_blank">Google Maps ↗</a>` : ''}
         </div>
       </div>
     </div>`;
@@ -323,17 +311,8 @@ async function policeAction(id, step, note){
   refresh();
   return d.incident;
 }
-
-async function deployPCR(id){
-  try { const inc = await policeAction(id, 2, 'PCR patrol van dispatched'); toast(`🚔 PCR van dispatched to ${inc.location_name}`); }
-  catch(e) { toast('Could not dispatch the PCR van'); }
-}
-
-async function clearHazard(id){
-  try { await policeAction(id, 3, 'Lane cleared and traffic restored'); toast(`✔ ${id}: lane cleared`); }
-  catch(e) { toast('Could not update the incident'); }
-}
-
+async function deployPCR(id){ try { const inc = await policeAction(id, 2, 'PCR patrol van dispatched'); toast(`PCR van dispatched to ${inc.location_name}`); } catch(e) { toast('Could not dispatch PCR van'); } }
+async function clearHazard(id){ try { await policeAction(id, 3, 'Lane cleared and traffic restored'); toast(`${id}: lane cleared`); } catch(e) { toast('Could not update incident'); } }
 async function activateSignalDiversion(id){
   const inc = incidents.find(i => i.id === id);
   if(!inc) return;
@@ -350,20 +329,18 @@ function generateFIR(id){
   const w = window.open('', '_blank');
   if(!w) return toast('Allow pop-ups to open the docket');
   const o = inc.ops;
-  w.document.write(`<html><head><title>Incident docket - ${esc(inc.id)}</title><style>body{font-family:sans-serif;padding:30px;line-height:1.6}img{max-width:100%;border-radius:8px}</style></head><body>
-      <h2>TRAFFIC POLICE · DIGITAL INCIDENT EVIDENCE DOCKET</h2><hr>
+  w.document.write(`<html><head><title>Incident Docket - ${esc(inc.id)}</title><style>body{font-family:Inter,sans-serif;padding:30px;line-height:1.6}img{max-width:100%;border-radius:8px}</style></head><body>
+      <h2>ROADNETRA AI · TRAFFIC POLICE DIGITAL DOCKET</h2><hr>
       <p><b>Incident ID:</b> ${esc(inc.id)}</p>
       <p><b>Classification:</b> ${esc(LABEL[inc.type] || inc.type)} · ${esc(inc.priority)} ${esc(inc.severity)}</p>
       <p><b>Location:</b> ${esc(inc.location_name)} (${inc.lat}, ${inc.lng}) · Camera ${esc(inc.camera_id)}</p>
-      <p><b>Detected:</b> ${new Date(inc.detected_at).toLocaleString('en-IN')} · <b>Docket generated:</b> ${new Date().toLocaleString('en-IN')}</p>
-      <p><b>AI detection:</b> ${esc(inc.model)} · ${Math.round(inc.confidence * 100)}% confidence · ${inc.frames_confirmed || 1} frame(s)</p>
+      <p><b>Detected:</b> ${new Date(inc.detected_at).toLocaleString('en-IN')}</p>
       <p><b>Verification:</b> ${esc(inc.judge_reason)}</p>
       <p><b>Routed to:</b> ${esc(inc.assigned_agency)}</p>
-      <p><b>Police status:</b> ${STEPS[o.step]}${o.clearance_min != null ? ` · cleared ${o.clearance_min} min after detection` : ''}</p>
+      <p><b>Police status:</b> ${STEPS[o.step]}</p>
       ${inc.image_url ? `<p><b>Evidence:</b><br><img src="${location.origin + esc(inc.image_url)}"></p>` : ''}
       <button onclick="window.print()">Print Docket</button></body></html>`);
   w.document.close();
-  toast(`📄 Digital evidence docket generated for #${id}`);
 }
 
 async function broadcastVMS(){
@@ -374,14 +351,11 @@ async function broadcastVMS(){
     const d = await res.json();
     if(d.success){
       $('vmsPreview').textContent = d.vms_text;
-      toast(`📢 Advisory pushed to ${D && D.kpi.vms_active ? D.kpi.vms_active + ' gantries near open hazards' : 'all gantries'}`);
+      toast(`Advisory pushed to ${D && D.kpi.vms_active ? D.kpi.vms_active + ' gantries near open hazards' : 'all gantries'}`);
       refresh();
     }
-  } catch(e) {
-    toast('Could not reach the VMS controller');
-  }
+  } catch(e) { toast('Could not reach VMS controller'); }
 }
-
 function setPresetVMS(kind){
   const presets = Object.assign({rain: 'HEAVY RAIN - ROAD SURFACE SLIPPERY - DRIVE SLOW'}, D ? D.vms_presets : {});
   const text = presets[kind] || presets.clear || '';
@@ -389,88 +363,76 @@ function setPresetVMS(kind){
   $('vmsPreview').textContent = text;
   broadcastVMS();
 }
-
 async function toggleGreenWave(){
   try {
     const res = await fetch('/api/action/green_wave', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({active: !greenWaveActive})});
     const d = await res.json();
     setGreenWaveState(d.green_wave_active);
-    toast(d.green_wave_active ? '🟢 Green Wave active on the ambulance corridor' : '⚪ Signals returned to normal cycle');
-  } catch(e) {
-    toast('Could not reach the signal controller');
-  }
+    toast(d.green_wave_active ? 'Green Wave active on corridor' : 'Signals returned to normal cycle');
+  } catch(e) { toast('Could not reach signal controller'); }
 }
-
 function setGreenWaveState(active){
   greenWaveActive = !!active;
   const txt = $('gwStatusText'), btn = $('btnToggleGw');
   if(txt){ txt.textContent = greenWaveActive ? 'ACTIVE (PRE-EMPTED)' : 'OFFLINE'; txt.style.color = greenWaveActive ? 'var(--grn)' : 'var(--mut)'; }
   if(btn) btn.textContent = greenWaveActive ? 'Deactivate Corridor Green Wave' : 'Activate Corridor Green Wave';
 }
-
 function triggerManualSync(){ toast('Syncing with Traffic Police grid…'); refresh(); }
 
-/* ---------- patrols & gantries ---------- */
 function renderPatrols(){
   const k = D.kpi, cards = D.patrols.map(p => `<div class="sc">
       <span class="pill red">${esc(p.status)}</span>
       <h3 style="margin:10px 0 4px">PCR Van #${esc(p.id)}</h3>
       <p>Incident: <strong>${esc(p.incident_id)}</strong></p>
       <p>${esc(p.location)}</p>
-      <div class="row" style="margin-top:10px"><button class="b grn sm" onclick="clearHazard('${esc(p.incident_id)}')">✔ Lane cleared</button><button class="b g sm" onclick="showOnMap('${esc(p.incident_id)}')">Map ↗</button></div>
+      <div class="row" style="margin-top:10px"><button class="b grn sm" onclick="clearHazard('${esc(p.incident_id)}')">Lane cleared</button><button class="b g sm" onclick="showOnMap('${esc(p.incident_id)}')">Map ↗</button></div>
     </div>`);
-  cards.push(`<div class="sc"><span class="pill green">ON HIGHWAY PATROL</span><h3 style="margin:10px 0 4px">${k.pcr_fleet - k.pcr_deployed} PCR Vans</h3>
-    <p>Available for the next hazard</p><p>${incidents.filter(i => i.ops.step < 2).length} open hazard(s) still waiting for a van</p></div>`);
+  cards.push(`<div class="sc"><span class="pill green">ON PATROL</span><h3 style="margin:10px 0 4px">${k.pcr_fleet - k.pcr_deployed} PCR Vans</h3>
+    <p>Available for dispatch</p><p>${incidents.filter(i => i.ops.step < 2).length} hazard(s) awaiting assignment</p></div>`);
   $('patrolContainer').innerHTML = cards.join('');
 }
-
 function renderCorridors(){
   $('gwCorridors').innerHTML = D.corridors.length ? D.corridors.map(c => `<p>${esc(D.hospital)} → <strong>${esc(c.location)}</strong> (${esc(c.incident_id)})<br>
-    <small>${c.distance_km} km · ${c.eta_normal} min normal · ${c.eta_green_wave} min with Green Wave</small>
+    <small>${c.distance_km} km · ${c.eta_normal} min normal · ${c.eta_green_wave} min Green Wave</small>
     <span class="pill ${greenWaveActive ? 'green' : ''}">${greenWaveActive ? 'Pre-empted' : 'Normal cycle'}</span></p>`).join('')
-    : '<p>No open accident: no corridor needed.</p>';
+    : '<p>No active accident corridor required.</p>';
 }
-
 function renderBoards(){
   $('vmsBoards').innerHTML = D.boards.map(b => `<div class="sc" style="padding:12px">
     <span class="pill ${b.active ? 'orange' : ''}">${b.active ? 'BROADCASTING' : 'NORMAL'}</span>
-    <h4 style="margin:6px 0 2px;color:var(--ink)">${esc(b.id)} · ${esc(b.name)}</h4>
-    <p style="font-family:monospace;font-size:11px">${esc(b.text)}</p>
-    ${b.active ? `<p style="font-size:11px">Warning for: ${b.hazards.map(esc).join(', ')}</p>` : ''}</div>`).join('');
+    <h4 style="margin:6px 0 2px">${esc(b.id)} · ${esc(b.name)}</h4>
+    <p class="mono" style="font-size:11px">${esc(b.text)}</p>
+    ${b.active ? `<p style="font-size:11px">Warning: ${b.hazards.map(esc).join(', ')}</p>` : ''}</div>`).join('');
 }
 
-/* ---------- map ---------- */
 function initPoliceMap(){
   if(!mapInstance){
     mapInstance = L.map('policeMap').setView(RNMap.center, 12);
-    RNMap.addDetailed(mapInstance, 'streets');
+    RNMap.addDetailed(mapInstance, 'dark');
     mapLayer = RNPortal.layer(mapInstance);
   }
-  mapInstance.invalidateSize();
-  refreshPoliceMap();
+  mapInstance.invalidateSize(); mapLayer.refit(); refreshPoliceMap();
 }
-
 function refreshPoliceMap(focus){
   if(!mapLayer || !D) return;
-  const pts = D.boards.map(b => ({id: b.id, lat: b.lat, lng: b.lng, radius: 5, color: b.active ? '#0071e3' : '#8e8e93', stroke: '#0071e3',
-    tip: `📢 ${b.id} · ${b.active ? 'broadcasting' : 'normal'}`, popup: `<b>📢 ${esc(b.id)}</b><br>${esc(b.name)}<br><small>${esc(b.text)}</small>`}));
+  const pts = D.boards.map(b => ({id: b.id, lat: b.lat, lng: b.lng, radius: 5, color: b.active ? '#35526B' : '#9CA3AF', stroke: '#35526B',
+    tip: `${b.id} · ${b.active ? 'broadcasting' : 'normal'}`, popup: `<b>${esc(b.id)}</b><br>${esc(b.name)}<br><small>${esc(b.text)}</small>`}));
   incidents.forEach(inc => {
     const isAcc = inc.type === 'severe_accident', done = inc.ops.step >= 3;
-    const color = done ? '#30a14e' : isAcc ? '#ff3b30' : '#ff9f0a';
+    const color = done ? '#15803D' : isAcc ? '#B91C1C' : '#C97A10';
+    const thumbHtml = inc.has_evidence !== false && inc.image_url
+      ? `<br><img src="${esc(inc.image_url)}" style="width:180px;height:105px;object-fit:cover;border-radius:6px;margin:6px 0" alt="Evidence">` : '';
     pts.push({id: inc.id, lat: inc.lat, lng: inc.lng, color, radius: isAcc ? 10 : 8, opacity: done ? 0.45 : 0.9, pulse: !done && RNPortal.isFresh(inc),
-      tip: `${inc.id} · ${LABEL[inc.type] || inc.type} · ${STEPS[inc.ops.step]}`,
-      popup: `<b>🚨 ${esc(LABEL[inc.type] || inc.type)}: ${esc(inc.id)}</b><br>${esc(inc.location_name)}<br><small>Police: ${STEPS[inc.ops.step]}</small><br>` +
-        (done ? '' : inc.ops.step < 2 ? `<button style="margin-top:6px;padding:3px 8px;border-radius:4px;background:#ff9f0a;color:#fff;border:0;cursor:pointer" onclick="deployPCR('${esc(inc.id)}')">Deploy PCR Van</button>`
-          : `<button style="margin-top:6px;padding:3px 8px;border-radius:4px;background:#30a14e;color:#fff;border:0;cursor:pointer" onclick="clearHazard('${esc(inc.id)}')">Mark lane cleared</button>`)});
+      tip: `${inc.id} · ${LABEL[inc.type] || inc.type} · ${inc.status}`,
+      popup: `<b>${esc(LABEL[inc.type] || inc.type)}: ${esc(inc.id)}</b> (${esc(inc.priority)} ${esc(inc.severity)})<br>${esc(inc.location_name)}<br><small>GPS: ${inc.lat != null ? (+inc.lat).toFixed(5)+', '+(+inc.lng).toFixed(5) : '—'} · ${esc(sourceLabel(inc))}</small>${thumbHtml}<br><small>Status: <b>${esc(inc.status)}</b> (Police: ${STEPS[inc.ops.step]})</small><br>` +
+        (done ? '' : inc.ops.step < 2 ? `<button style="margin-top:6px;padding:4px 10px;border-radius:5px;background:#C97A10;color:#15171A;border:0;font-weight:700;cursor:pointer" onclick="deployPCR('${esc(inc.id)}')">Deploy PCR Van</button>`
+          : `<button style="margin-top:6px;padding:4px 10px;border-radius:5px;background:#15803D;color:#fff;border:0;font-weight:700;cursor:pointer" onclick="clearHazard('${esc(inc.id)}')">Mark lane cleared</button>`)});
   });
   mapLayer.sync(pts, focus);
   const k = D.kpi;
-  $('mapSub').textContent = `${k.active} open hazard${k.active === 1 ? '' : 's'} · ${k.vms_active} of ${k.vms_total} VMS gantries broadcasting · blue dots are gantries`;
+  $('mapSub').textContent = `${k.active} open hazard${k.active === 1 ? '' : 's'} · ${k.vms_active} of ${k.vms_total} VMS gantries broadcasting`;
 }
-
-function showOnMap(id){
-  switchNav('map');
-  setTimeout(() => mapLayer && mapLayer.focus(id, 15), 120);
-}
+function showOnMap(id){ switchNav('map'); setTimeout(() => mapLayer && mapLayer.focus(id, 15), 120); }
 </script>
-</body></html>
+</body>
+</html>

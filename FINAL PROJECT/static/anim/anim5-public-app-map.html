@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hazard location updated live in the public app</title><style>
+:root{--f:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;width:100%;overflow:hidden;background:transparent}
+body{display:grid;place-items:center;font-family:var(--f);-webkit-font-smoothing:antialiased}
+.card{position:relative;width:100%;height:100%;overflow:hidden;border-radius:0;background:linear-gradient(180deg,#c4d4de,#f2f3f4 85%);container-type:size}
+svg{position:absolute;inset:0;width:100%;height:100%}svg text{font-family:var(--f);letter-spacing:-.01em}
+.tag{position:absolute;left:5%;top:4%;font:600 2.4cqw var(--f);text-transform:uppercase;color:#6b7076;letter-spacing:.03em;z-index:3}
+g,rect,circle,ellipse,path,use{transform-box:fill-box;transform-origin:center}
+[transform]{transform-box:view-box;transform-origin:0 0}
+.a{animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-duration:10s}
+.dash{animation:dm .7s linear infinite}@keyframes dm{to{stroke-dashoffset:-34}}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.pulse{animation:pu 2s ease-out infinite}@keyframes pu{from{transform:scale(.6);opacity:.8}to{transform:scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.pan{animation:pn 12s ease-in-out infinite alternate}@keyframes pn{to{transform:translate(-14px,-18px)}}
+.pin{animation-name:pin;animation-duration:12s;opacity:0}@keyframes pin{0%,8%{opacity:0;transform:translateY(-70px)}13%{opacity:1;transform:translateY(0)}16%{transform:translateY(-8px)}19%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+.sh{animation:sh 12s infinite cubic-bezier(.3,.8,.2,1)}@keyframes sh{0%,30%{transform:translateY(230px)}38%,92%{transform:none}98%,100%{transform:translateY(230px)}}
+.rw{animation-name:rw;animation-duration:12s;opacity:0}@keyframes rw{0%,38%{opacity:0;transform:translateY(12px)}44%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+.tst{animation:ts 12s infinite cubic-bezier(.3,.8,.2,1);opacity:0}@keyframes ts{0%,10%{opacity:0;transform:translateX(-30px)}16%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
+</style></head><body><div class="card"><div class="tag">05 · Public app update</div><svg viewBox="0 0 600 600" aria-label="Hazard location updated live in the public app"><defs><clipPath id="sc"><rect x="160" y="50" width="280" height="600" rx="40"/></clipPath></defs>
+<rect x="150" y="40" width="300" height="620" rx="48" fill="#0b0c0e"/><g clip-path="url(#sc)"><rect x="160" y="50" width="280" height="600" fill="#dfe9d6"/>
+<g class="pan"><path d="M120 120C200 200 260 150 330 250S400 380 480 360" fill="none" stroke="#a9d3f0" stroke-width="22"/><rect x="190" y="330" width="90" height="70" rx="22" fill="#cfe0bd"/><rect x="330" y="110" width="80" height="60" rx="20" fill="#cfe0bd"/>
+<path d="M140 300H460M140 200H460M240 60V560M360 60V560" stroke="#fff" stroke-width="9"/><path d="M130 420L470 180" stroke="#f6c26b" stroke-width="12"/><text x="300" y="296" font-size="11" font-weight="600" fill="#8a8f94" text-anchor="middle">NH-48</text>
+<circle cx="300" cy="260" r="8" fill="#2563eb" stroke="#fff" stroke-width="3"/><circle class="pulse" cx="300" cy="260" r="12" fill="#2563eb"/></g><g transform="translate(262 340)"><g class="a pin" style="animation-delay:0s"><path d="M0 0C-16-18-18-34-9-42A18 18 0 0 1 9-42C18-34 16-18 0 0Z" transform="translate(0 0)" fill="#25a475"/><circle cy="-30" r="6" fill="#fff"/></g></g><g transform="translate(352 230)"><g class="a pin" style="animation-delay:3s"><path d="M0 0C-16-18-18-34-9-42A18 18 0 0 1 9-42C18-34 16-18 0 0Z" transform="translate(0 0)" fill="#e5484d"/><circle cy="-30" r="6" fill="#fff"/></g></g>
+<rect x="190" y="68" width="220" height="0" fill="none"/>
+<g class="a sh"><rect x="160" y="430" width="280" height="240" rx="28" fill="#fff"/><rect x="278" y="440" width="44" height="5" rx="3" fill="#d3d6d9"/><text x="190" y="476" font-size="13" fill="#7b7e83" font-weight="600">NEARBY HAZARDS · LIVE</text></g><g class="a rw" style="animation-delay:0s"><circle cx="190" cy="512" r="9" fill="#25a475"/><text x="210" y="510" font-size="15" font-weight="600">Pothole · MG Road</text><text x="210" y="529" font-size="12" fill="#7b7e83">Verified by AI · PWD notified</text></g><g class="a rw" style="animation-delay:1.2s"><circle cx="190" cy="568" r="9" fill="#e5484d"/><text x="210" y="566" font-size="15" font-weight="600">Crash · NH-48 Km 42</text><text x="210" y="585" font-size="12" fill="#7b7e83">Verified by AI · 108 + Police sent</text></g></g>
+<rect x="262" y="62" width="76" height="22" rx="11" fill="#000"/>
+<g class="a tst"><rect x="14" y="140" width="150" height="56" rx="28" fill="#fff"/><text x="34" y="164" font-size="12" fill="#7b7e83">RoadNetra AI</text><text x="34" y="184" font-size="15" font-weight="600">Map updated ✓</text></g></svg></div></body></html>

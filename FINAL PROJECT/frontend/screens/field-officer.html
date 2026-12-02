@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#060A13">
-  <title>Field Officer · RoadNetra AI</title>
-  <meta name="description" content="RoadNetra AI field officer companion app: P1 alerts, route to scene and pothole repair verification.">
+  <meta name="theme-color" content="#111316">
+  <title>Field Officer · ROADNETRA AI</title>
+  <meta name="description" content="ROADNETRA AI field officer companion app: P1 alerts, route to scene and pothole repair verification.">
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -87,23 +87,19 @@
     .fo-check:has(input:checked) .fo-check-text { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(148,163,184,.5); }
 
     .fo-screen .rn-switch::before { content: ""; position: absolute; inset: -11px -6px; } /* 44px touch target */
-    .fo-unit-pin { width: 22px; height: 22px; border-radius: 999px; background: #3b82f6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(59,130,246,.3), 0 4px 10px rgba(0,0,0,.5); }
+    .fo-unit-pin { width: 22px; height: 22px; border-radius: 999px; background: #35526B; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(53,82,107,.3), 0 4px 10px rgba(0,0,0,.5); }
     #fo-map { isolation: isolate; }
-    .fo-step-n { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: none; background: rgba(59,130,246,.14); color: #93c5fd; }
+    .fo-step-n { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: none; background: rgba(53,82,107,.24); color: #9CB6CC; }
   </style>
 </head>
 <body class="bg-canvas overflow-x-hidden">
 <div class="fo-stage rn-grid-bg relative">
-  <div class="pointer-events-none hidden min-[900px]:block absolute inset-0 overflow-hidden" aria-hidden="true">
-    <div class="absolute top-[-200px] left-[10%] w-[640px] h-[640px] rounded-full bg-brand/15 blur-[130px]"></div>
-    <div class="absolute bottom-[-240px] right-[8%] w-[560px] h-[560px] rounded-full bg-cyan/10 blur-[130px]"></div>
-  </div>
 
   <!-- ===== Side panel (desktop only) ===== -->
   <aside class="fo-side relative max-w-[400px]" aria-label="About this screen">
     <a href="command-center.html" class="flex items-center gap-3 w-fit">
       <img src="../assets/img/logo-mark.svg" alt="" class="w-10 h-10">
-      <span class="font-display font-extrabold text-[19px] tracking-tight">RoadNetra <span class="text-brand-soft">AI</span></span>
+      <span class="font-display font-extrabold text-[19px] tracking-tight">ROADNETRA <span class="text-cyan">AI</span></span>
     </a>
     <div class="rn-eyebrow mt-10">Field Officer companion app</div>
     <h1 class="mt-3 font-display font-extrabold text-[34px] leading-[1.1] tracking-tight">The nearest officer gets the alert, <span class="rn-gradient-text">with the evidence.</span></h1>
@@ -359,7 +355,7 @@
     || INCIDENTS.find(i => i.sev === "P1" && i.type === "accident" && isOpen(i))
     || INCIDENTS.find(i => i.type === "accident") || INCIDENTS[0];
   if (!pick) {
-    $("#fo-urgent").innerHTML = `<div class="p-6 text-center text-[13.5px] text-muted">${LIVE ? "No incidents from the RoadNetra backend yet." : "No demo incidents loaded."}</div>`;
+    $("#fo-urgent").innerHTML = `<div class="p-6 text-center text-[13.5px] text-muted">${LIVE ? "No incidents from the ROADNETRA AI backend yet." : "No demo incidents loaded."}</div>`;
   }
   const inc = Object.assign({}, pick || {});
   const isAcc = inc.type === "accident";
@@ -646,12 +642,12 @@
     if (!window.L) { $("#fo-map").innerHTML = '<div class="h-full grid place-items-center text-[13px] text-muted">Map unavailable offline</div>'; return; }
     map = L.map("fo-map", { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
     if (window.RNMap && typeof window.RNMap.addTiles === "function") window.RNMap.addTiles(map);
-    else L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    else L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 16, attribution: "Tiles © Esri",
     }).addTo(map);
     L.control.zoom({ position: "bottomright" }).addTo(map);
-    L.polyline(routePts, { color: "#3B82F6", weight: 7, opacity: .45 }).addTo(map);
-    L.polyline(routePts, { color: "#93C5FD", weight: 2.5, opacity: 1, dashArray: "8 8" }).addTo(map);
+    L.polyline(routePts, { color: "#35526B", weight: 7, opacity: .65 }).addTo(map);
+    L.polyline(routePts, { color: "#D98218", weight: 2.5, opacity: 1, dashArray: "8 8" }).addTo(map);
     L.marker(unitPos, { icon: L.divIcon({ className: "", html: '<div class="fo-unit-pin"></div>', iconSize: [22, 22] }), zIndexOffset: 900, keyboard: false })
       .addTo(map).bindPopup(`<b>${UNIT}</b> · you (demo position)`);
     const pin = ["p1", "p2", "p3", "p4"].includes(String(inc.sev).toLowerCase()) ? String(inc.sev).toLowerCase() : "p1";
@@ -706,8 +702,8 @@
 
   // ---------- disclaimers ----------
   if (LIVE) {
-    $("#fo-foot").textContent = "Live incidents from the RoadNetra backend · officer, unit position and route are demo";
-    $("#fo-side-note").innerHTML = '<span class="text-muted font-medium">Try it:</span> use the tabs inside the phone. Incidents come live from the RoadNetra backend; the officer, unit position, route and shift figures are demo data.';
+    $("#fo-foot").textContent = "Live incidents from the ROADNETRA AI backend · officer, unit position and route are demo";
+    $("#fo-side-note").innerHTML = '<span class="text-muted font-medium">Try it:</span> use the tabs inside the phone. Incidents come live from the ROADNETRA AI backend; the officer, unit position, route and shift figures are demo data.';
   }
 
   // ---------- clocks ----------

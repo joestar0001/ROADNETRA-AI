@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Live Map — ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="rn-sentra-wrap rn-page-enter">
+<div class="rn-frame"><div class="rn-frame-pad">
+  <div class="rn-sub-stage">
+    <div class="rn-notch">
+      <svg viewBox="0 0 430 84"><path d="M0 30H20C48 30 54 34 70 50L86 66Q96 78 116 78H314Q334 78 344 66L360 50C376 34 382 30 410 30H430V0H0Z"/></svg>
+      <a href="/">ROADNETRA AI</a>
+    </div>
+    <nav class="rn-vexo-nav" aria-label="Primary">
+      <div class="rn-nav-side hide-sm">
+        <a href="/static/how-it-works.html">How It Works</a>
+        <a href="/static/architecture.html">Architecture</a>
+        <a href="/static/benchmarks.html">Benchmarks</a>
+      </div>
+      <div class="rn-nav-side hide-sm" style="margin-left:auto;margin-right:14px">
+        <a href="/static/cctv.html">CCTV Lab</a>
+        <a href="/static/live-map.html" class="on">Live Map</a>
+        <a href="/static/authorities.html">Authorities</a>
+      </div>
+      <div class="rn-vexo-actions">
+        <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+        <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+        <a href="/static/control-room.html" class="b dk sm">Control Room</a>
+        <button class="rn-mob-toggle" id="mobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+    <div class="rn-nav-drawer" id="navDrawer">
+      <a href="/">Home</a><a href="/static/how-it-works.html">How It Works</a><a href="/static/architecture.html">Architecture</a><a href="/static/benchmarks.html">Benchmarks</a><a href="/static/cctv.html">CCTV Lab</a><a href="/static/live-map.html" class="on">Live Map</a><a href="/static/authorities.html">Authorities</a>
+    </div>
+
+    <div class="rn-page-head">
+      <div>
+        <div class="rn-eyebrow">Corridor GIS</div>
+        <h1>Live City Map</h1>
+        <p>Synchronized hazard ledger across portals and mobile PWA.</p>
+      </div>
+      <span class="pill green" id="mapLiveBadge">Syncing…</span>
+    </div>
+  </div>
+
+  <div class="row" style="margin:0 0 12px">
+    <button class="b sm" data-f="all" onclick="setF('all',this)">All</button>
+    <button class="b g sm" data-f="severe_accident" onclick="setF('severe_accident',this)">Collisions</button>
+    <button class="b g sm" data-f="pothole" onclick="setF('pothole',this)">Potholes</button>
+    <button class="b g sm" data-f="damage" onclick="setF('damage',this)">Structures</button>
+    <button class="b g sm" onclick="fitAll()">Fit Pins</button>
+    <a href="/mobile/" class="b g sm" style="margin-left:auto">Mobile Map ↗</a>
+  </div>
+
+  <div class="mapw">
+    <div class="lmap" id="map" style="height:560px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" id="selCard">
+        <h3>Incident Details</h3>
+        <p style="margin:6px 0 0">Select a pin to inspect photo evidence, GPS, and status.</p>
+      </div>
+      <div class="card">
+        <h3>Recent (<span id="incTotal">0</span>)</h3>
+        <div class="feed" id="miniList" style="max-height:280px;margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/config.js"></script>
+<script src="/static/rn-map.js"></script>
+<script>
+document.getElementById('mobBtn').onclick = () => document.getElementById('navDrawer').classList.toggle('open');
+const CFG = window.RN_CONFIG || { map: { center: [28.36, 76.94], zoom: 11 }, cameras: [] };
+const ST = ['Notified', 'Acknowledged', 'Under Repair', 'Resolved'], SEVCOL = { CRITICAL: '#B91C1C', HIGH: '#C2410C', MEDIUM: '#C97A10', LOW: '#15803D' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const map = L.map('map').setView(CFG.map.center, CFG.map.zoom);
+RNMap.addDetailed(map, 'dark');
+L.layerGroup((CFG.cameras || []).map(c => L.circleMarker([c.lat, c.lng], { radius: 4, color: '#15171A', weight: 1.5, fillColor: '#35526B', fillOpacity: 0.9 }).bindTooltip(`${c.id} · ${c.name}`))).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let items = [], filter = 'all', selId = null, didFit = false, seq = 0;
+
+function setF(v, btn) { filter = v; document.querySelectorAll('[data-f]').forEach(b => b.className = 'b sm ' + (b === btn ? '' : 'g')); render(); }
+function fitAll() { const pts = items.filter(i => i.lat != null).map(i => [i.lat, i.lng]); if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); }
+
+function showSel(i) {
+  selId = i.id;
+  const thumb = i.has_evidence !== false && i.image_url ? `<a href="${esc(i.raw_image_url || i.image_url)}" target="_blank"><img src="${esc(i.image_url)}" style="width:100%;height:170px;object-fit:cover;border-radius:8px;margin:8px 0" alt="Evidence"></a>` : '';
+  const auths = Object.keys(i.authority_status || {}).map(k => `<span><b>${esc(k.toUpperCase())}</b>: ${ST[i.authority_status[k]] || 'Notified'}</span>`).join(' · ');
+  document.getElementById('selCard').innerHTML = `
+    <span class="bd ${String(i.severity || 'MEDIUM').toUpperCase()}" style="margin:0">${esc(i.priority || 'P3')} · ${esc(i.status)}</span>
+    <h3 style="margin:8px 0 4px">${esc(i.id)} · ${esc(i.title || i.type)}</h3>
+    <p style="margin:0;font-size:12.5px">${esc(i.location_name)}<br><span class="mono">${(+i.lat).toFixed(5)}, ${(+i.lng).toFixed(5)}</span> · ${esc(i.origin || i.source)} · Conf ${Math.round((i.confidence || 0) * 100)}%</p>
+    ${thumb}
+    <p style="font-size:12px;margin:4px 0">${esc(i.judge_reason)}</p>
+    <div style="font-size:12px;margin:6px 0">${auths}</div>
+    <a class="b g sm" style="text-decoration:none" target="_blank" href="https://www.google.com/maps?q=${i.lat},${i.lng}">Google Maps ↗</a>`;
+}
+
+function render() {
+  const vis = items.filter(i => i.status !== 'Rejected' && (filter === 'all' || (filter === 'damage' ? i.category === 'damage' : i.type === filter)));
+  document.getElementById('incTotal').textContent = vis.length;
+  layer.clearLayers();
+  vis.forEach(i => {
+    if (i.lat == null) return;
+    const done = i.status === 'Resolved';
+    const m = L.circleMarker([i.lat, i.lng], { radius: selId === i.id ? 11 : 8, color: '#fff', weight: 2, fillColor: SEVCOL[String(i.severity || '').toUpperCase()] || '#C97A10', fillOpacity: done ? 0.4 : 0.95 })
+      .bindTooltip(`${i.id} · ${i.title || i.type}`)
+      .on('click', () => { showSel(i); render(); });
+    m.addTo(layer);
+  });
+  if (!didFit && vis.length) { fitAll(); didFit = true; }
+  document.getElementById('miniList').innerHTML = vis.slice(0, 14).map(i => `
+    <div class="jc" style="cursor:pointer;flex-direction:column;gap:2px" onclick='window._pickInc(${JSON.stringify(i.id)})'>
+      <div style="display:flex;justify-content:space-between;width:100%"><b>${esc(i.id)} · ${esc(i.title || i.type)}</b><span class="mono" style="font-size:11px">${esc(i.status)}</span></div>
+      <small>${esc(i.location_name)}</small>
+    </div>
+  `).join('') || '<p>No active incidents logged.</p>';
+  if (selId) { const cur = items.find(x => x.id === selId); if (cur) showSel(cur); }
+}
+window._pickInc = id => { const i = items.find(x => x.id === id); if (i) { showSel(i); map.flyTo([i.lat, i.lng], 14, { duration: 0.5 }); render(); } };
+
+async function load() {
+  const my = ++seq;
+  try {
+    const r = await fetch('/api/incidents', { cache: 'no-store' });
+    const d = await r.json();
+    if (my !== seq) return;
+    items = d; render();
+    document.getElementById('mapLiveBadge').textContent = `● Live Sync · ${items.length} Record(s)`;
+  } catch (e) {
+    document.getElementById('mapLiveBadge').className = 'pill orange';
+    document.getElementById('mapLiveBadge').textContent = 'Offline · retrying…';
+  }
+}
+load();
+setInterval(load, 4000);
+if (typeof EventSource !== 'undefined') {
+  const es = new EventSource('/api/events');
+  ['connected', 'incident.created', 'incident.updated', 'incident.resolved', 'incidents.reset'].forEach(ev => es.addEventListener(ev, load));
+}
+</script>
+</body>
+</html>

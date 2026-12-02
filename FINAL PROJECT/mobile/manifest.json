@@ -1,0 +1,16 @@
+{
+  "name": "Road Rakshak AI · Citizen Map",
+  "short_name": "Road Rakshak",
+  "description": "Real-time public city map of potholes, road damage, and severe traffic accidents.",
+  "start_url": "/mobile/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

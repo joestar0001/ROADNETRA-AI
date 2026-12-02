@@ -9,7 +9,13 @@ echo "IEEE Hackathon 2026 - Problem Statement 03.1 (Team ESPADA)"
 echo "Apple Design System · Live Edge Vision · Multi-Agency ICCC"
 echo "=========================================================="
 echo ""
-echo "📍 Web Interface: http://localhost:8080"
+LAN_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || /sbin/ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}')
+echo "📍 Web Interface  : http://localhost:8080"
+if [ -n "$LAN_IP" ]; then
+    echo "📱 Phone Citizen  : http://$LAN_IP:8080/citizen"
+    echo "🗺️  Phone PWA Map  : http://$LAN_IP:8080/mobile/"
+    echo "🔌 Mobile App API : http://$LAN_IP:8080"
+fi
 echo "🌐 Automatically opening in your browser..."
 echo "=========================================================="
 

@@ -1,214 +1,338 @@
 <div align="center">
 
-<img src="FINAL%20PROJECT/frontend/assets/img/logo-mark.svg" alt="RoadNetra AI" width="72">
+<img src="FINAL%20PROJECT/frontend/assets/img/logo-mark.svg" alt="ROADNETRA AI" width="76" />
 
-# RoadNetra AI
+# ROADNETRA AI
 
-**Real-time edge intelligence that turns ordinary highway and city CCTV into an accident and road-hazard early-warning system.**
+**Autonomous Road Hazard Vision, Multi-Agency ICCC & Citizen Safe-Route Platform**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![YOLOv8](https://img.shields.io/badge/Ultralytics-YOLOv8-111F68)](https://docs.ultralytics.com/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
-[![IEEE Hackathon 2026](https://img.shields.io/badge/IEEE%20Hackathon-2026-00629B)](#team)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![YOLOv11s & YOLOv8n](https://img.shields.io/badge/Vision-YOLO11s%20%2B%20YOLOv8n-0F172A?style=for-the-badge&logo=pytorch&logoColor=white)](FINAL%20PROJECT/pipelines.py)
+[![Flask + SQLite WAL + SSE](https://img.shields.io/badge/Sync-Flask%20%C2%B7%20SQLite%20WAL%20%C2%B7%20SSE-10B981?style=for-the-badge)](FINAL%20PROJECT/dispatcher.py)
+[![Mapbox Navigation Night](https://img.shields.io/badge/GIS-Mapbox%20Navigation%20Night-1D4ED8?style=for-the-badge&logo=mapbox&logoColor=white)](FINAL%20PROJECT/static/rn-map.js)
+[![IEEE Hackathon 2026](https://img.shields.io/badge/IEEE%20Hackathon%202026-Team%20ESPADA-EA580C?style=for-the-badge)](#team--credits)
 
-IEEE Hackathon 2026 · Gen AIML track · Problem 03.1 *Vision in the Wild* · Team **ESPADA**
+*Every road camera, verified safety action.*  
+Dual-model **YOLO11s** road vision gated by a **Two-Stage Unified Judge Engine**, synchronized in real time via **SQLite WAL + Server-Sent Events (SSE)** across **4 Government Authority Portals** and a **Mapbox Navigation Night Citizen Mobile PWA**.
+
+---
+
+<img src="docs/screenshots/01-home-hero.png" alt="ROADNETRA AI Hero Showcase" width="100%" />
 
 </div>
 
 ---
 
-## Overview
+## Key Capabilities
 
-India's road network is watched by thousands of CCTV cameras, yet most footage is only reviewed after something has gone wrong. RoadNetra AI watches those feeds continuously and acts on what it sees:
+| Layer | What It Delivers |
+| :--- | :--- |
+| **Dual-Model Road Vision** | Runs **Model A** (`YOLO11s + Structures Hybrid @ 960px` for potholes, damaged signs, damaged dividers/barriers, faded zebra crossings) alongside **Model B** (`YOLO11s @ 640px` for severe collisions) with a **3-of-6 frame temporal lock** to suppress single-frame jitter. |
+| **Two-Stage Unified Judge Engine** | Every candidate bounding box passes through `RoadNetraJudge` (`judge.py`), combining COCO `yolov8n.pt` semantic context, vehicle-overlap geometry, and surface/lane rules to reject false alarms (traffic jams, shadows, painted stripes) before dispatch. |
+| **Bi-Directional Real-Time Sync** | Persists every verified CCTV detection and Citizen Mobile upload in **SQLite WAL** (`FINAL PROJECT/dispatcher.py`) and broadcasts instant delta events over `/api/events` (SSE), keeping all desktop portals, Control Room telemetry, Live Maps, and mobile clients synchronized. |
+| **4 Government Authority Portals** | Specialized dispatch views for **Municipal / State PWD**, **NHAI Highways**, **108 Trauma & Hospital**, and **Traffic Police** with automated SLA clocks, cold-mix asphalt & repair budget calculators, Green Wave corridor signaling, and digital dockets. |
+| **Citizen Mobile PWA & Simulator** | Mobile-first `navigation-night-v1` map (`/mobile/` & `/citizen`) with nearby hazard proximity alerts, safe route search, geo-tagged photo/video submission protected by `X-Idempotency-Key` deduplication, and 112/SOS quick dial. |
+| **Global Theme & Instant State Reset** | Consistent **Apple SF Pro** + **SENTRA** architectural UI (`static/rn-global.js`), persistent Light/Dark mode shared across every page and embedded animation, and a global top-right **Reset (`↻`)** action synced across portals and phones. |
 
-- **Detects severe accidents** such as rollovers, high-speed collisions and vehicle fires on every frame.
-- **Detects road hazards** such as potholes and surface damage on sampled frames, without slowing the live feed.
-- **Suppresses false alarms** by requiring a detection to persist across consecutive frames, and by training on dense, stationary traffic so a jam is not mistaken for a crash.
-- **Scores and routes each incident** to the right authority: Emergency 112 and police for accidents, NHAI or the municipal PWD for road damage, with a geotagged evidence frame and a PDF work order.
+---
 
-<div align="center">
-<img src="FINAL%20PROJECT/frontend/assets/img/model-night-rollover.jpg" width="32%" alt="Night-time rollover detected">
-<img src="FINAL%20PROJECT/frontend/assets/img/model-junction-crash.jpg" width="32%" alt="Junction collision detected">
-<img src="FINAL%20PROJECT/frontend/assets/img/model-traffic-clear.jpg" width="32%" alt="Normal traffic, no alert">
-<br>
-<sub>Outputs from the trained accident model on held-out test images: a night rollover (0.91), a junction collision (0.90) and dense normal traffic with no alert.</sub>
-</div>
+## Live Platform Walkthrough
 
-## Architecture
+### 1 · Architectural Landing Showcase & Interactive Pipeline Animations
 
-RoadNetra runs two independent detectors on one video feed. Each is trained on its own dataset, so neither model's labels interfere with the other's.
+Clean SF Pro typography paired with persistent Light/Dark theme synchronization and five live HTML/CSS/SVG pipeline animations illustrating CCTV detection, Model A + Model B + Judge arbitration, multi-agency routing, and citizen mobile updates.
 
-```text
-                          ┌──────────── every frame ─────────────▶  Model B · Severe accident   (real time)
-CCTV feed (30 FPS) ──────▶│                                                    │
-                          └── every 30th frame ─▶ async queue ─▶ worker ─▶ Model A · Road hazard (~1 FPS)
-                                                                                   │
-                         temporal filter (≥ 3 consecutive frames) ◀────────────────┘
-                                         │
-                         severity engine ─▶ authority router ─▶ alert · map pin · PDF work order
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/03-home-dark-pipeline.png" alt="Global Dark Mode Hero" width="100%" />
+      <p align="center"><sub><b>Global Dark Mode</b> — synchronized across every portal, map, and embedded animation widget via <code>rn-global.js</code></sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/02-home-dual-vision.png" alt="Dual Vision Animated Cards" width="100%" />
+      <p align="center"><sub><b>Dual Vision Pipeline</b> — live animated CCTV scanning and Model A / Model B / Judge flow cards</sub></p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/03b-home-3pillars.png" alt="Three-Pillar Real-Time Flow & KPIs" width="100%" />
+  <br />
+  <sub><b>End-to-End Flow</b> — Edge Camera View → 4-Agency Dispatch → Citizen Mobile Map Live Sync</sub>
+</p>
+
+---
+
+### 2 · Live AI & Scenario Progress Control Room
+
+A high-density operational command room (`/static/control-room.html`) tracking AI dispatch rates, active scenarios, agency response progression, category clearance breakdowns, and the live **Central Incident Ledger** with bounding-box evidence and GPS coordinates.
+
+<p align="center">
+  <img src="docs/screenshots/04-control-room.png" alt="ROADNETRA AI Control Room Dashboard" width="100%" />
+</p>
+
+---
+
+### 3 · CCTV Detection Lab, Architecture Decision X-Ray & Model Benchmarks
+
+Operators can analyze uploaded road MP4/JPG files, built-in highway/pothole samples, or live device webcams in **CCTV Lab**, inspect live **Unified Judge** accept/reject paths in the automated **Decision X-Ray**, and verify held-out metrics on **Benchmarks**.
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/05-cctv-lab.png" alt="CCTV Detection Lab" width="100%" />
+      <p align="center"><sub><b>CCTV Detection Lab</b> — MP4/JPG upload, sample corridor presets, webcam stream & Unified Judge verdicts</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/06-architecture-judge.png" alt="Automated Decision X-Ray Architecture" width="100%" />
+      <p align="center"><sub><b>Automated Decision X-Ray</b> — real-time stage animation from primary YOLO11s detectors to Judge approval/rejection</sub></p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/07-benchmarks.png" alt="Verified AI Benchmarks" width="100%" />
+  <br />
+  <sub><b>Verified Evaluation Dashboard</b> — held-out confusion matrix (266 test images for Model B), precision/recall metrics, and hardware runtime latency</sub>
+</p>
+
+---
+
+### 4 · Synchronized Government Authority Portals & Mapbox Night GIS
+
+Verified incidents are automatically classified (`P1`–`P4`) and routed only to the relevant authorities (`authority_status` step machine: `Notified → Acknowledged → En route → Resolved`), while the corridor GIS view renders all live hazards on a uniform **Mapbox `navigation-night-v1`** vector canvas.
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/08-pwd-portal.png" alt="Municipal PWD & NHAI Maintenance Portal" width="100%" />
+      <p align="center"><sub><b>PWD & NHAI Maintenance (`/pwd`, `/static/nhai.html`)</b> — cold-mix asphalt tonnage (`0.06 T`), repair budget estimation, and SLA compliance clock</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/09-hospital-portal.png" alt="108 Trauma & Emergency Hospital Portal" width="100%" />
+      <p align="center"><sub><b>108 Trauma & Hospital (`/hospital`)</b> — Golden Hour timer, ALS fleet dispatch, ambulance ETA, and Green Wave handoff</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/10-police-portal.png" alt="Traffic Police Enforcement Portal" width="100%" />
+      <p align="center"><sub><b>Traffic Police ICCC (`/police`)</b> — bottleneck clearance, PCR patrol unit dispatch, VMS highway gantries & Green Wave signal control</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/11-live-map.png" alt="Live City GIS Corridor Map" width="100%" />
+      <p align="center"><sub><b>Corridor Live Map (`/static/live-map.html`)</b> — Mapbox <code>navigation-night-v1</code> dark GIS view synchronized across portals & mobile</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+### 5 · Citizen Navigation Mobile PWA & Desktop Drive Simulator
+
+Commuters receive live hazard proximity alerts on `/mobile/` and `/citizen` over the same **Mapbox `navigation-night-v1`** map tiles, can filter `All / Potholes / Crashes`, report geo-tagged road defects or videos directly into the **Unified Judge Engine**, and trigger emergency **SOS**.
+
+<table>
+  <tr>
+    <td width="32%">
+      <img src="docs/screenshots/12-mobile-app.png" alt="Citizen Mobile PWA Navigation Night Map" width="100%" />
+      <p align="center"><sub><b>Mobile PWA (`/mobile/`)</b> — native-style dark navigation, hazard pins, safe route bar & live camera upload</sub></p>
+    </td>
+    <td width="68%">
+      <img src="docs/screenshots/13-citizen-simulator.png" alt="Citizen Drive Simulator View" width="100%" />
+      <p align="center"><sub><b>Citizen Showcase & Drive Simulator (`/citizen`)</b> — framed iPhone viewport + fullscreen toggle and simulated GPS hazard traversal</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## System Architecture
+
+```
+                         ┌──────────────────────────────┐
+                         │  Edge CCTV / Video / Webcam   │
+                         │  & Citizen Mobile (/mobile/)  │
+                         └──────────────┬───────────────┘
+                                        │
+                    ┌───────────────────┴───────────────────┐
+                    ▼                                       ▼
+     ┌──────────────────────────────┐        ┌──────────────────────────────┐
+     │  Model A · Infrastructure    │        │  Model B · Severe Accidents  │
+     │  YOLO11s + Structures Hybrid │        │  YOLO11s @ 640px (ep. 53)    │
+     │  960px · pothole conf >=0.28 │        │  conf >=0.68 · 3/6 frame lock│
+     └──────────────┬───────────────┘        └──────────────┬───────────────┘
+                    └───────────────────┬───────────────────┘
+                                        ▼
+                       ┌──────────────────────────────────┐
+                       │   Two-Stage Unified Judge Engine │
+                       │   YOLOv8n COCO Context +         │
+                       │   Geometric / Surface Rules      │
+                       └────────────────┬─────────────────┘
+                                        │
+                                        ▼ (Verified Incident)
+                       ┌──────────────────────────────────┐
+                       │  MultiAgencyDispatcher           │
+                       │  SQLite WAL + Spatial Merge +    │
+                       │  Idempotency + SSE (/api/events) │
+                       └───┬──────────┬──────────┬────────┘
+                           │          │          │
+            ┌──────────────┘          │          └──────────────┐
+            ▼                         ▼                         ▼
+     ┌─────────────┐          ┌───────────────┐         ┌──────────────┐
+     │ PWD / NHAI  │          │ Hospital 108  │         │ Traffic      │
+     │ Maintenance │          │ Trauma & ALS  │         │ Police ICCC  │
+     └─────────────┘          └───────────────┘         └──────────────┘
+            │                         │                         │
+            └─────────────────────────┼─────────────────────────┘
+                                      ▼
+                       ┌──────────────────────────────┐
+                       │  Citizen Mobile PWA (/mobile/)│
+                       │  Mapbox Navigation Night GIS  │
+                       └──────────────────────────────┘
 ```
 
-| | **Model A · Road hazard** | **Model B · Severe accident** |
-|---|---|---|
-| Detects | Potholes, surface damage | Rollovers, high-speed crashes, vehicle fires |
-| Rate | 1–2 FPS, background thread | Every frame |
-| Routed to | NHAI / PWD (24–72 h SLA) | Emergency 112, police, ambulance |
-| Weights | `models/pothole_best.pt` | `models/accident_best.pt` |
-| Status | Planned | **Trained** |
+---
 
-## Model B: Severe accident detection
+## Verified AI Model Metrics & Evaluation
 
-### Dataset
+All figures below match the live evaluation cards served by `FINAL PROJECT/server.py` (`MODEL_A_CARD`, `MODEL_B_CARD`) and rendered in `/static/benchmarks.html`.
 
-A cleaned, de-duplicated dataset of **1,815 images** built from four public Kaggle sources. Everything is mapped to a single class, `0: severe_accident`.
+### Model B — Severe Accident Detector (`models/accident_best.pt`)
 
-| Source | Contribution |
-|---|---|
-| [`amedeograndi/accidents-detection-dataset`](https://www.kaggle.com/datasets/amedeograndi/accidents-detection-dataset) | Rollovers, overturned vehicles, pile-ups |
-| [`marslanarshad/car-accidents-and-deformation-datasetannotated`](https://www.kaggle.com/datasets/marslanarshad/car-accidents-and-deformation-datasetannotated) | Severe and totalled vehicles, fire and flipped cars only |
-| [`mehwishtahir722/accident-and-nonaccident-dataset-for-yolo`](https://www.kaggle.com/datasets/mehwishtahir722/accident-and-nonaccident-dataset-for-yolo) | Overhead CCTV-angle collisions (simulated) |
-| [`rahat52/traffic-density-singapore`](https://www.kaggle.com/datasets/rahat52/traffic-density-singapore) | Real traffic-camera frames of jams, used as negatives |
+* **Architecture:** `YOLO11s` · Input `640px` · Trained `55` epochs (best checkpoint epoch `53`)
+* **Dataset Split:** `1,777` total images (`1,244` train / `267` val / `266` test · `1,347` accidents, `430` hard negatives · `2,278` augmented train samples)
+* **Runtime Confirmation:** Candidate floor `0.58`, operational acceptance threshold `0.68`, temporal confirmation `3 / 6` frames
+* **Held-Out 266-Image Test Set:**
+  * **Precision:** `98.2%` (`TP = 165`, `FP = 3`)
+  * **Recall:** `78.2%` (`FN = 46`)
+  * **Specificity:** `94.6%` (`TN = 52`)
+  * **F1 Score:** `87.1%` · **Accuracy:** `81.6%` · **False Alarm Rate:** `5.4%`
+  * **mAP@50:** `0.735` · **mAP@50-95:** `0.421`
+* **Latency:** `9.7 ms` (T4 GPU) · `161.2 ms` (Laptop CPU)
 
-| Split | Accident | No accident | Total |
-|---|---:|---:|---:|
-| Train | 1,110 | 160 | 1,270 |
-| Validation | 231 | 41 | 272 |
-| Test | 244 | 29 | 273 |
+### Model A — Road Infrastructure & Defect Vision (`FINAL PROJECT/models/pothole_best.pt` + `infra_structures.pt`)
 
-**Data quality work.** The raw sources contained heavy duplication: flipped, rotated, greyscale and noise-augmented copies of the same photo, often spread across their own train and validation splits. The builder removes them with perceptual hashing, keeps near-identical video frames and camera scenes in the same split, discards mislabelled "no accident" frames, clips boxes to the image, and drops degenerate labels. An automated suite of 14 tests (`tests/test_accident_dataset.py`) verifies there is no leakage between splits.
+* **Architecture:** `YOLO11s + Structures Hybrid` · Input `960px`
+* **Operational Thresholds:** `pothole >= 0.28`, `damaged_sign >= 0.30`, `damaged_divider >= 0.25`, `faded_zebra_crossing >= 0.25`
+* **Dataset:** `1,365` unique pothole images + `485` pothole training negatives (`3` structure subclasses integrated via hybrid detector; structure subclasses are explicitly marked pending dedicated held-out benchmark)
+* **Pothole Held-Out Metrics:** **Precision:** `79.2%` · **Recall:** `70.5%` · **mAP@50:** `0.765` · **mAP@50-95:** `0.432`
+* **Latency:** `11.4 ms` (T4 GPU) · `145.0 ms` (Laptop CPU)
 
-**Robustness to real-world footage.** Training adds rain, fog, motion-blur and glare copies of 25% of accident images, on top of YOLO's HSV, rotation, perspective, scale, mosaic and mixup augmentation.
+---
 
-### Results
+## Application Route Directory
 
-Measured on the untouched test split for the YOLOv8n model trained locally (40 epochs, 640 px):
+| Route | Component | Purpose |
+| :--- | :--- | :--- |
+| `/` | [RoadNetra AI.html](FINAL%20PROJECT/RoadNetra%20AI.html) | Architectural showcase landing page & embedded pipeline animations |
+| `/static/control-room.html` | [control-room.html](FINAL%20PROJECT/static/control-room.html) | Live AI & Scenario Progress Control Room + Central Incident Ledger |
+| `/static/cctv.html` | [cctv.html](FINAL%20PROJECT/static/cctv.html) | Dual-YOLO inference lab for MP4/JPG uploads, sample presets, and webcam |
+| `/static/architecture.html` | [architecture.html](FINAL%20PROJECT/static/architecture.html) | Interactive AI architecture & automated Decision X-Ray visualizer |
+| `/static/benchmarks.html` | [benchmarks.html](FINAL%20PROJECT/static/benchmarks.html) | Live model precision/recall, confusion matrix, and latency telemetry |
+| `/static/live-map.html` | [live-map.html](FINAL%20PROJECT/static/live-map.html) | Full-corridor GIS hazard map (`Mapbox navigation-night-v1`) |
+| `/pwd` | [RoadNetra_PWD.html](FINAL%20PROJECT/RoadNetra_PWD.html) | Municipal / State PWD work orders, cold-mix asphalt & budget planning |
+| `/static/nhai.html` | [nhai.html](FINAL%20PROJECT/static/nhai.html) | NHAI highway maintenance & lane-obstruction coordination |
+| `/hospital` | [RoadNetra_Hospital.html](FINAL%20PROJECT/RoadNetra_Hospital.html) | 108 Trauma & Emergency dispatch, ALS ambulance fleet & Golden Hour tracking |
+| `/police` | [RoadNetra_Police.html](FINAL%20PROJECT/RoadNetra_Police.html) | Traffic Police enforcement, PCR units, VMS boards & Green Wave corridor |
+| `/mobile/` | [mobile/index.html](FINAL%20PROJECT/mobile/index.html) | Citizen Safe-Route PWA with geo-tagged upload & live proximity alerts |
+| `/citizen` | [RoadNetra_Citizen.html](FINAL%20PROJECT/RoadNetra_Citizen.html) | Citizen Mobile frame + simulated drive showcase mode |
 
-| Metric | Value |
-|---|---:|
-| mAP@50 | **0.844** |
-| mAP@50-95 | 0.482 |
-| Box precision / recall (conf 0.41) | 0.796 / 0.735 |
-| Image-level recall: accidents caught | 79.1% |
-| Image-level specificity | 100% (29 / 29 normal-traffic images) |
-| False-alarm rate | 0% |
-| CPU latency (Intel i5-1235U, median) | 78.8 ms · 12.7 FPS |
+---
 
-The deployed model, `models/accident_best.pt`, is the larger **YOLOv8s** trained on a Colab T4 GPU with the same dataset; its full report is produced by `training/colab_model_b.py`. The recommended confidence threshold is **0.40**, chosen by maximising F1 on validation.
-
-> **Note on evaluation.** The test split has only 29 negative images, so each false alarm would move specificity by about 3.4 points. Treat the 0% false-alarm rate as indicative and validate it on footage from your own cameras.
-
-## Repository structure
+## Repository Structure
 
 ```text
 ROADNETRA-AI/
+├── README.md
+├── .gitignore
+├── docs/
+│   └── screenshots/                  # Real-time UI, Control Room, Authority & Mobile screenshots
+├── FINAL PROJECT/
+│   ├── server.py                     # Flask unified server, static/portal routes & SSE /api/events
+│   ├── config.py                     # Environment config (.env & frontend/.env) + resource constants
+│   ├── pipelines.py                  # ModelHub (Model A, Model B, Judge) + DetectionService
+│   ├── judge.py                      # Two-Stage Unified Judge Engine (YOLOv8n COCO + geometric rules)
+│   ├── dispatcher.py                 # SQLite WAL ledger, spatial dedup, SLA engine & SSE hub
+│   ├── operations.py                 # Cold-mix asphalt tonnage, budget & ETA resource calculators
+│   ├── notifications.py              # Per-authority dispatch alert store & acknowledgement tracking
+│   ├── tracker.py                    # Multi-frame temporal tracker & smoothing
+│   ├── start_roadnetra.sh            # One-command macOS/Linux startup + LAN mobile URLs
+│   ├── RoadNetra AI.html             # Architectural landing showcase
+│   ├── RoadNetra_PWD.html            # PWD Command portal
+│   ├── RoadNetra_Hospital.html       # 108 Emergency & Trauma portal
+│   ├── RoadNetra_Police.html         # Traffic Police ICCC portal
+│   ├── RoadNetra_Citizen.html        # Citizen mobile showcase & simulator
+│   ├── mobile/                       # Installable Citizen Mobile PWA (index.html + manifest.json)
+│   ├── static/                       # Control Room, CCTV Lab, Architecture, Benchmarks, Live Map, anim1-5, rn-global.js, rn-map.js
+│   ├── frontend/                     # Additional ICCC screens & .env.example
+│   ├── models/                       # pothole_best.pt, infra_structures.pt, yolov8n.pt, yolov8s.pt
+│   └── data/                         # Camera registry (cameras.json; runtime SQLite DB gitignored)
 ├── models/
-│   ├── accident_best.pt                  # Model B, YOLOv8s (deployed, used by FINAL PROJECT)
-│   └── accident_best_laptop_yolov8n.pt   # Lightweight YOLOv8n for CPU-only edge devices
-├── training/
-│   ├── build_accident_dataset.py         # Download, clean, de-duplicate and split the Kaggle sources
-│   ├── colab_model_b.py                  # One-file Colab pipeline: build → train → evaluate → export
-│   ├── make_colab_script.py              # Regenerates colab_model_b.py from the tested modules
-│   ├── train_eval_local.py               # Same pipeline for local CPU/GPU training
-│   ├── test_model.py                     # Try the model on images, folders, videos or a webcam
-│   ├── benchmark_local.py                # Checks the model contract and measures CPU latency
-│   └── *.ipynb                           # Colab notebooks
-├── tests/
-│   └── test_accident_dataset.py          # 14 dataset integrity and leakage tests
-├── FINAL PROJECT/                        # Full platform: Flask server, AI pipeline, agency portals
-│   └── frontend/                         # Operations dashboard (served at /frontend/)
-│       ├── index.html                    # Landing page and screen gallery
-│       ├── screens/                      # Command centre, cameras, analytics, incidents, field officer, settings, login
-│       └── assets/                       # Shared CSS, JS, demo data and images
-└── README.md
+│   └── accident_best.pt              # Model B YOLO11s severe accident detector weights
+├── training/                         # Dataset builders, hard-negative miner, judge & YOLO11s Colab/local scripts
+├── tests/                            # Automated verification suites
+│   ├── test_realtime_pipeline.py     # End-to-end API, SQLite WAL, SSE, Judge, & mobile sync suite
+│   ├── test_infra_builder.py         # Infrastructure dataset builder unit tests
+│   └── test_accident_dataset.py      # Accident dataset integrity & label audit tests
+└── deploy/                           # Docker, Cloud Run & Hugging Face Space deployment staging scripts
 ```
 
-## Getting started
+---
 
-### 1. Install
+## Quick Start
+
+### 1 · Clone & Configure Environment
 
 ```bash
-git clone https://github.com/tanmayai23/ROADNETRA-AI.git
-cd ROADNETRA-AI
-python -m venv .venv
-.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
-pip install "ultralytics>=8.1.0" opencv-python albumentations
+git clone https://github.com/joestar0001/ROADNETRA-AI.git
+cd ROADNETRA-AI/"FINAL PROJECT"
+
+# Configure backend and frontend map tokens (optional; falls back cleanly to ESRI dark tiles without a token)
+cp .env.example .env
+cp frontend/.env.example frontend/.env
 ```
 
-> On Windows with an NVIDIA GPU, install the CUDA build of PyTorch from [pytorch.org](https://pytorch.org/get-started/locally/) **before** `ultralytics`, otherwise pip installs a CPU-only build.
+To use **Mapbox `navigation-night-v1`** across every portal, live map, and the mobile PWA, set `MAP_PROVIDER=mapbox`, `MAP_API_KEY=pk.<your_mapbox_public_token>`, and `MAP_STYLE=dark` in `FINAL PROJECT/frontend/.env`.
 
-### 2. Run the accident model
+### 2 · Install Dependencies & Launch
 
 ```bash
-python training/test_model.py                                # 5 crash + 5 normal test images
-python training/test_model.py --source photo.jpg             # a single image
-python training/test_model.py --source clip.mp4 --show       # a video with a live preview (q to quit)
-python training/test_model.py --source 0 --show              # webcam
-python training/benchmark_local.py                           # contract check and CPU latency
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Launch on http://localhost:8080 (automatically prints LAN URLs for mobile testing)
+./start_roadnetra.sh
 ```
 
-Annotated results are written to `runs/test_model/`. To use the lightweight model, add `--weights models/accident_best_laptop_yolov8n.pt`.
-
-Use it from your own code:
-
-```python
-from ultralytics import YOLO
-
-model = YOLO("models/accident_best.pt")      # classes: {0: "severe_accident"}
-for r in model.predict("cctv_clip.mp4", conf=0.40, stream=True):
-    for box, score in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist()):
-        print(f"ACCIDENT {score:.2f} at {box}")
-```
-
-### 3. Open the dashboard
+Or launch directly with demo incidents pre-seeded:
 
 ```bash
-cd "FINAL PROJECT"
-python server.py
+SEED_DEMO_INCIDENTS=true PORT=8080 python3 server.py
 ```
 
-Then visit <http://127.0.0.1:8080/frontend/>. The dashboard currently runs on demo data in `assets/js/demo-data.js`.
+---
 
-### 4. Retrain Model B (optional)
+## Automated Verification Suites
+
+Run the core runtime and builder verification suites from the repository root:
 
 ```bash
-python training/build_accident_dataset.py --out data/accident_dataset   # ~11 min, downloads from Kaggle
-python -m pytest tests/                                                  # verify the dataset
+python3 tests/test_infra_builder.py
+python3 tests/test_realtime_pipeline.py
 ```
 
-To train on a GPU, open a Colab notebook with a **T4 runtime**, upload `training/colab_model_b.py`, and run:
+For accident dataset label/integrity auditing (after generating `data/accident_dataset/` with `training/build_accident_dataset.py`):
 
-```python
-!pip -q install "ultralytics>=8.1.0" albumentations
-!python /content/colab_model_b.py           # add --resume after a disconnect
+```bash
+pytest tests/test_accident_dataset.py
 ```
 
-The script builds the dataset, trains YOLOv8s with early stopping, selects the best epoch and confidence threshold, and reports mAP, precision, recall, F1, specificity, a confusion matrix and latency. Training takes about 1–1.5 hours.
+`test_realtime_pipeline.py` boots the Flask application against a temporary SQLite ledger and verifies incident creation, Judge filtering, idempotent citizen uploads, authority workflow synchronization, green-wave / VMS state updates, and `/api/reset` parity across portals and `/mobile/`.
 
-## Roadmap
+---
 
-- [x] Model B: severe accident detector, dataset pipeline, evaluation and tests
-- [x] Dashboard UI prototype
-- [ ] Model A: pothole and road-damage detector (Roboflow `pothole-jujbl` / RDD2022)
-- [ ] Dual-stream engine: threaded capture, sampled hazard worker, temporal filter
-- [ ] Severity engine and authority router (CRITICAL → 112, HIGH → NHAI, MEDIUM → PWD)
-- [ ] Incident store (SQLite / PostGIS) and ReportLab PDF work orders
-- [ ] Connect the dashboard to live detections and per-camera GPS configuration
+## Team & Credits
 
-## Tech stack
-
-| Layer | Technology |
-|---|---|
-| Detection | Ultralytics YOLOv8s / YOLOv8n, PyTorch 2.x |
-| Video and augmentation | OpenCV, Albumentations, NumPy |
-| Dashboard | HTML, Tailwind CSS, JavaScript |
-| Storage (planned) | SQLite, PostgreSQL + PostGIS |
-| Reporting (planned) | ReportLab |
-
-## Team
-
-**Team ESPADA**, IEEE Hackathon 2026. Team lead: Bhawesh Gautam.
-
-## Acknowledgements
-
-Training data comes from the public Kaggle datasets listed above; each remains under its original licence. Built on [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics).
+**IEEE Hackathon 2026 — Problem Statement 03.1 · Team ESPADA**  
+Repository: [`joestar0001/ROADNETRA-AI`](https://github.com/joestar0001/ROADNETRA-AI)

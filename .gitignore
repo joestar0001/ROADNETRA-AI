@@ -222,4 +222,16 @@ __marimo__/
 # RoadNetra datasets and weights (rebuild with training/build_accident_dataset.py)
 data/accident_dataset/
 data/raw_kaggle/
+data/mined_negatives/
+data/judge_crops/
+*.db
+*.db-wal
+*.db-shm
+*.pt.bak
+*.onnx
+.DS_Store
+.env
+frontend/.env
+FINAL PROJECT/frontend/.env
+FINAL PROJECT/static/evidence/IR-*
 runs/

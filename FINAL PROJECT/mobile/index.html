@@ -1,0 +1,1992 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0C0D10">
+  <meta name="application-name" content="Road Rakshak AI">
+  <title>ROADNETRA AI · Mobile Live Map</title>
+  <link rel="manifest" href="/mobile/manifest.json">
+  <link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="/config.js"></script>
+  <script src="/static/rn-map.js"></script>
+  <script src="/static/rn-global.js"></script>
+  <style>
+    :root {
+      --bg: #111316;
+      --material: rgba(21, 23, 26, 0.90);
+      --material-thick: rgba(17, 19, 22, 0.96);
+      --grouped: rgba(217, 119, 6, 0.12);
+      --separator: rgba(229, 227, 220, 0.16);
+      --label: #FAF9F6;
+      --label-2: rgba(229, 227, 220, 0.72);
+      --label-3: rgba(161, 167, 176, 0.48);
+      --blue: #D97706;
+      --green: #15803D;
+      --orange: #D98218;
+      --red: #B91C1C;
+      --yellow: #EAB308;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #111113;
+      color: var(--label);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* macOS Window Toolbar (SENTRA Pearl + SF Pro) */
+    .mac-toolbar {
+      height: 52px;
+      background: #eeeff1;
+      border-bottom: 1px solid rgba(10, 10, 10, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1000;
+      flex-shrink: 0;
+    }
+    .mac-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0a0a0a;
+      letter-spacing: -0.015em;
+    }
+    .mac-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .mac-sub {
+      color: #6b6f76;
+      font-weight: 400;
+      font-size: 12.5px;
+    }
+
+    /* Apple Segmented Control */
+    .seg-control {
+      display: inline-flex;
+      background: rgba(10, 10, 10, 0.07);
+      padding: 3px;
+      border-radius: 999px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: #525760;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0a0a0a;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(10, 10, 10, 0.1);
+    }
+
+    .mac-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mac-btn {
+      background: rgba(10, 10, 10, 0.06);
+      color: #0a0a0a;
+      border: 1px solid rgba(10, 10, 10, 0.08);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .mac-btn:hover { background: rgba(10, 10, 10, 0.11); }
+    .mac-btn.primary { background: #161616; color: #ffffff; border-color: #161616; font-weight: 600; }
+    .mac-btn.primary:hover { filter: brightness(1.08); }
+    .mac-btn.driving { background: var(--red); color: #fff; border-color: var(--red); font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .mac-toolbar { display: none; }
+      .stage { background: #0C0D10 !important; padding: 0 !important; }
+      .device-frame {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100dvh !important;
+        max-height: none !important;
+        max-width: 100vw !important;
+        aspect-ratio: auto !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        transition: none !important;
+      }
+      .dynamic-island { display: none !important; }
+      .top-bar { top: calc(14px + env(safe-area-inset-top, 0px)) !important; }
+      .map-controls { top: calc(14px + env(safe-area-inset-top, 0px)) !important; }
+      .waze-alert { top: calc(14px + env(safe-area-inset-top, 0px)) !important; }
+      .bottom-dock { bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important; }
+      .sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+      .modal-sheet { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important; }
+    }
+
+    @media (max-width: 390px) {
+      .dock-footer { gap: 4px; }
+      .speed-val { font-size: 17px; }
+      .f-btn { padding: 4px 6px; font-size: 10.5px; }
+      .sos-pill { padding: 6px 8px; font-size: 10.5px; }
+      .report-pill { padding: 6px 9px; font-size: 11px; }
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(60% 55% at 50% 42%, rgba(255, 255, 255, 0.45), transparent), #d3dbde;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Clean Responsive Phone Frame (9:19.5 Aspect Ratio on Desktop) */
+    .device-frame {
+      height: min(832px, 90vh);
+      width: auto;
+      aspect-ratio: 9 / 19.5;
+      max-width: 94vw;
+      background: var(--bg);
+      border-radius: 48px;
+      border: 9px solid #161616;
+      box-shadow: 0 32px 72px rgba(10, 10, 10, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.7);
+      position: relative;
+      overflow: hidden;
+      container-type: inline-size;
+      transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.35s;
+    }
+    .device-frame.fullscreen {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: 100dvh !important;
+      max-width: 100vw !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 30px;
+      background: #000;
+      border-radius: 20px;
+      z-index: 2000;
+      pointer-events: none;
+    }
+    .device-frame.fullscreen .dynamic-island { display: none; }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #0C0D10;
+    }
+
+    /* Top Bar (Apple Weather / Maps Style) */
+    .top-bar {
+      position: absolute;
+      top: 52px;
+      left: 14px;
+      right: 64px;
+      z-index: 1200;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .device-frame.fullscreen .top-bar { top: 18px; max-width: 380px; }
+
+    .location-pill {
+      pointer-events: auto;
+      align-self: flex-start;
+      background: var(--material);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border: 0.5px solid var(--separator);
+      border-radius: 14px;
+      padding: 8px 13px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .loc-street {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--label);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .loc-meta {
+      font-size: 11px;
+      color: var(--label-2);
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    /* Top-Right Apple Maps Control Stack */
+    .map-controls {
+      position: absolute;
+      top: 52px;
+      right: 14px;
+      z-index: 1200;
+      background: var(--material);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border: 0.5px solid var(--separator);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .device-frame.fullscreen .map-controls { top: 18px; }
+
+    .ctrl-btn {
+      width: 42px;
+      height: 42px;
+      background: transparent;
+      border: none;
+      border-bottom: 0.5px solid var(--separator);
+      color: var(--label);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .ctrl-btn:last-child { border-bottom: none; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .ctrl-btn.active { color: var(--blue); }
+    .ctrl-btn.heat { color: var(--orange); }
+
+    /* Waze-Style Hazard Alert Banner */
+    .waze-alert {
+      position: absolute;
+      top: 50px;
+      left: 12px;
+      right: 12px;
+      z-index: 1600;
+      background: #1C1C1E;
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      transform: translateY(-200%);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .device-frame.fullscreen .waze-alert { top: 18px; max-width: 420px; margin: 0 auto; }
+    .waze-alert.active { transform: translateY(0); }
+
+    .waze-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--red);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .waze-info { flex: 1; min-width: 0; }
+    .waze-dist {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .waze-sub {
+      font-size: 12.5px;
+      color: var(--label-2);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .waze-progress {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      margin-top: 7px;
+      overflow: hidden;
+    }
+    .waze-progress-fill {
+      height: 100%;
+      background: var(--red);
+      width: 70%;
+      transition: width 0.3s ease;
+    }
+    .waze-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: var(--label);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Bottom Dock (Apple Music / Waze Style) */
+    .bottom-dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 16px;
+      z-index: 1200;
+      background: var(--material);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 0.5px solid var(--separator);
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .device-frame.fullscreen .bottom-dock {
+      max-width: 440px;
+      left: 50%;
+      transform: translateX(-50%);
+      right: auto;
+      width: calc(100% - 24px);
+    }
+
+    /* Search / Route Bar */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(118, 118, 128, 0.24);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--label);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input::placeholder { color: var(--label-2); }
+    .search-go {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .route-pill {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(48, 209, 88, 0.14);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--green);
+    }
+    .route-pill.show { display: flex; }
+
+    /* Dock Footer: Speed + Filter + Report */
+    .dock-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .speed-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      padding-left: 2px;
+      flex-shrink: 0;
+    }
+    .speed-val {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .speed-unit {
+      font-size: 10px;
+      color: var(--label-2);
+      font-weight: 500;
+    }
+
+    .filter-pills {
+      display: flex;
+      background: rgba(118, 118, 128, 0.2);
+      padding: 2px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .f-btn {
+      background: transparent;
+      border: none;
+      color: var(--label-2);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 5px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .f-btn.active {
+      background: #3A3A3C;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .dock-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .sos-pill {
+      background: rgba(255, 69, 58, 0.16);
+      color: var(--red);
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .report-pill {
+      background: var(--orange);
+      color: #000;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Apple Maps / Music Bottom Sheet */
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1700;
+      background: var(--material-thick);
+      backdrop-filter: blur(40px) saturate(190%);
+      -webkit-backdrop-filter: blur(40px) saturate(190%);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      border-top: 0.5px solid var(--separator);
+      padding: 10px 18px 24px;
+      box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.65);
+      transform: translateY(115%);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+      max-height: 82%;
+      overflow-y: auto;
+    }
+    .device-frame.fullscreen .sheet {
+      max-width: 440px;
+      width: 100%;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%) translateY(115%);
+    }
+    .device-frame.fullscreen .sheet.open {
+      transform: translateX(-50%) translateY(0);
+    }
+    .sheet.open { transform: translateY(0); }
+
+    .grabber {
+      width: 36px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: 0 auto 14px;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .sheet-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .sheet-sub { font-size: 12px; color: var(--label-2); margin-top: 2px; }
+    .sev-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 980px;
+      color: #fff;
+    }
+    .sheet-photo {
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      object-fit: cover;
+      margin-bottom: 12px;
+      background: #141416;
+    }
+    .grouped-card {
+      background: var(--grouped);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .g-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .g-row:last-child { border-bottom: none; }
+    .g-k { color: var(--label-2); }
+    .g-v { font-weight: 500; color: var(--label); }
+
+    .sheet-btns { display: flex; gap: 8px; }
+    .s-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .s-btn.blue { background: var(--blue); color: #fff; }
+    .s-btn.tint { background: rgba(255, 159, 10, 0.16); color: var(--orange); }
+    .s-btn.gray { background: rgba(255, 255, 255, 0.1); color: var(--label); flex: 0.65; }
+
+    /* Modals */
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 1800;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      background: #1C1C1E;
+      width: 100%;
+      max-width: 440px;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 12px 20px 28px;
+      border-top: 0.5px solid var(--separator);
+      max-height: 90%;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .close-x {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(118, 118, 128, 0.24);
+      border: none;
+      color: var(--label-2);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--label-2);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .field select, .field input {
+      width: 100%;
+      background: rgba(118, 118, 128, 0.18);
+      border: none;
+      color: var(--label);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .photo-drop {
+      width: 100%;
+      height: 110px;
+      border-radius: 14px;
+      background: rgba(118, 118, 128, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--label-2);
+      font-size: 13px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .photo-drop img { width: 100%; height: 100%; object-fit: cover; }
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .submit-btn.danger { background: var(--red); }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--material-thick);
+      backdrop-filter: blur(20px);
+      border: 0.5px solid var(--separator);
+      color: var(--label);
+      padding: 7px 14px;
+      border-radius: 980px;
+      font-size: 12px;
+      font-weight: 500;
+      z-index: 2100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Waze-Style Clean Map Pins & Animations */
+    .waze-pin {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      animation: pinPop 0.38s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+      transition: transform 0.15s ease;
+    }
+    .waze-pin:hover { transform: scale(1.12); }
+    .waze-pin.is-accident {
+      animation: pinPop 0.38s cubic-bezier(0.2, 1.3, 0.4, 1) both, accidentBob 2.2s ease-in-out infinite 0.4s;
+    }
+    .pin-wave {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      opacity: 0;
+      pointer-events: none;
+      animation: softWave 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .waze-pin.is-p1 .pin-wave { animation-duration: 2.6s; }
+
+    @keyframes pinPop {
+      0% { transform: scale(0.3); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes softWave {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.95); opacity: 0; }
+    }
+    @keyframes accidentBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* GPU-Accelerated Smooth Zoom & Pan */
+    .leaflet-tile-pane, .leaflet-marker-pane {
+      will-change: transform;
+    }
+
+    /* Apple Maps User Puck */
+    .apple-puck {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      position: relative;
+      cursor: grab;
+    }
+    .apple-puck-halo {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: rgba(10, 132, 255, 0.22);
+      pointer-events: none;
+      animation: puckBreathe 2.6s ease-in-out infinite;
+    }
+    @keyframes puckBreathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    /* Apple Maps Style Picker Grid */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .style-card {
+      background: rgba(118, 118, 128, 0.16);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--label);
+      transition: all 0.15s ease;
+    }
+    .style-card:hover { background: rgba(118, 118, 128, 0.26); }
+    .style-card.active {
+      border-color: var(--blue);
+      background: rgba(10, 132, 255, 0.16);
+    }
+    .style-name { font-size: 13.5px; font-weight: 600; }
+    .style-meta { font-size: 11px; color: var(--label-2); margin-top: 2px; }
+
+    /* Apple-Style Map Cluster Badge */
+    .rn-cluster {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Turn-by-Turn Navigation Banner (Apple Maps Style) */
+    .turn-banner {
+      pointer-events: auto;
+      background: #1C1C1E;
+      border: 0.5px solid var(--separator);
+      border-radius: 16px;
+      padding: 10px 13px;
+      display: none;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+      max-width: 280px;
+    }
+    .turn-banner.active { display: flex; }
+    .turn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .turn-dist { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .turn-inst { font-size: 11.5px; color: var(--label-2); margin-top: 1px; line-height: 1.25; }
+
+    /* Nearby Hazards List Drawer */
+    .nearby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nearby-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--grouped);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      text-align: left;
+      color: var(--label);
+      transition: background 0.15s;
+    }
+    .nearby-item:hover { background: rgba(255, 255, 255, 0.11); }
+    .nearby-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #141416;
+      flex-shrink: 0;
+    }
+    .nearby-info { flex: 1; min-width: 0; }
+    .nearby-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nearby-sub { font-size: 12px; color: var(--label-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nearby-right { text-align: right; flex-shrink: 0; }
+    .nearby-dist { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+
+  <!-- macOS Style Header -->
+  <div class="mac-toolbar">
+    <div class="mac-title">
+      <span class="mac-dot" style="background:var(--orange)"></span>
+      <span>ROADNETRA AI</span>
+      <span class="mac-sub">Citizen Navigation</span>
+    </div>
+
+    <div class="seg-control">
+      <button class="seg-btn active" id="btnModePhone" onclick="setMode('phone')">iPhone</button>
+      <button class="seg-btn" id="btnModeFull" onclick="setMode('full')">Fullscreen</button>
+    </div>
+
+    <div class="mac-actions">
+      <button class="mac-btn primary" id="btnDrive" onclick="toggleDriveSimulation()">Simulate Drive</button>
+      <a href="/" target="_blank" class="mac-btn">Camera Console ↗</a>
+      <button class="mac-btn" onclick="window.toggleRnTheme()" title="Toggle dark/light mode">◐</button>
+      <button class="mac-btn" onclick="window.resetAllIncidents(this)" title="Clear all pothole &amp; accident data">↻</button>
+    </div>
+  </div>
+
+  <!-- Stage -->
+  <div class="stage">
+    <div class="device-frame" id="mobileFrame">
+      <div class="dynamic-island"></div>
+
+      <!-- Waze-Style Proximity Alert -->
+      <div class="waze-alert" id="hudBanner">
+        <div class="waze-icon" id="hudIcon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="waze-info">
+          <div class="waze-dist" id="hudDist">75 m</div>
+          <div class="waze-sub" id="hudBadge">Pothole reported ahead</div>
+          <div class="waze-progress"><div class="waze-progress-fill" id="hudBar"></div></div>
+        </div>
+        <button class="waze-btn" onclick="toggleMute()" id="btnMute" title="Mute">🔊</button>
+        <button class="waze-btn" onclick="dismissHud()" title="Dismiss">✕</button>
+      </div>
+
+      <!-- Top-Left Weather-Style Location Pill -->
+      <div class="top-bar">
+        <div class="location-pill" onclick="openNearbyDrawer()" style="cursor:pointer" title="Tap to view nearby hazards">
+          <div class="loc-street" id="streetName">Locating…</div>
+          <div class="loc-meta">
+            <span class="meta-dot"></span>
+            <span id="activeCount">Connecting…</span>
+            <span>·</span>
+            <span id="safetyScore" style="color:var(--green);font-weight:600">Road Safe</span>
+            <span style="color:var(--label-3);font-weight:700">›</span>
+          </div>
+        </div>
+
+        <!-- Turn-by-Turn Navigation Banner -->
+        <div class="turn-banner" id="turnBanner">
+          <div class="turn-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div>
+            <div class="turn-dist" id="turnDist">350 m</div>
+            <div class="turn-inst" id="turnInst">Continue straight</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right Apple Maps Control Stack -->
+      <div class="map-controls">
+        <button class="ctrl-btn" onclick="recenterMap()" title="Recenter">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="toggleLiveGps()" id="fabGps" title="Live GPS">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="toggleDangerZones()" id="fabHeat" title="Danger Zones">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="toggleVoiceAlerts()" id="fabVoice" title="Voice Alerts">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="openMapStyles()" title="Map Styles">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="fitAllIncidents()" title="Fit All Live Hazards">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+
+      <!-- Map -->
+      <div id="map"></div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast">Saved</div>
+
+      <!-- Waze + Apple Music Bottom Dock -->
+      <div class="bottom-dock">
+        <div class="search-row">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(235,235,245,0.6)" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" id="destInput" placeholder="Where to? (Safe route)" onkeydown="if(event.key==='Enter') planSafeRoute()">
+          <button class="search-go" onclick="planSafeRoute()">Go</button>
+        </div>
+
+        <div class="route-pill" id="routeSummary">
+          <span id="routeSummaryText">12 min · 5.4 km · 0 hazards</span>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button onclick="shareRouteSummary()" style="background:none;border:none;color:var(--blue);font-weight:600;cursor:pointer;font-size:12px">Share</button>
+            <button onclick="clearRoute()" style="background:none;border:none;color:var(--red);font-weight:600;cursor:pointer;font-size:12px">End</button>
+          </div>
+        </div>
+
+        <div class="dock-footer">
+          <div class="speed-readout">
+            <span class="speed-val" id="speedVal">0</span>
+            <span class="speed-unit">km/h</span>
+          </div>
+
+          <div class="filter-pills">
+            <button class="f-btn active" onclick="setFilter('all', this)">All</button>
+            <button class="f-btn" onclick="setFilter('pothole', this)">Potholes</button>
+            <button class="f-btn" onclick="setFilter('accident', this)">Crashes</button>
+          </div>
+
+          <div class="dock-btns">
+            <button class="sos-pill" onclick="openSosModal()">SOS</button>
+            <button class="report-pill" onclick="openReportModal()">+ Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspection Sheet -->
+      <div class="sheet" id="bottomSheet">
+        <div class="grabber"></div>
+        <div class="sheet-head">
+          <div>
+            <div class="sheet-title" id="sheetTitle">Pothole</div>
+            <div class="sheet-sub" id="sheetId">RN-2026-004821</div>
+          </div>
+          <span class="sev-tag" id="sheetBadge">P1</span>
+        </div>
+        <img class="sheet-photo" id="sheetImg" src="" alt="Evidence">
+        <div class="sheet-photo" id="sheetNoImg" style="display:none;align-items:center;justify-content:center;color:var(--label-2);font-size:12.5px">No camera photo attached (112 SOS alert)</div>
+        <div class="grouped-card">
+          <div class="g-row"><span class="g-k">Distance</span><span class="g-v" id="sheetDist">140 m</span></div>
+          <div class="g-row"><span class="g-k">Coordinates</span><span class="g-v" id="sheetCoords">—</span></div>
+          <div class="g-row"><span class="g-k">Source</span><span class="g-v" id="sheetSource">—</span></div>
+          <div class="g-row"><span class="g-k">Authority</span><span class="g-v" id="sheetAuth">PWD & NHAI</span></div>
+          <div class="g-row"><span class="g-k">Confirmed by</span><span class="g-v" id="sheetUpvotes">1 driver</span></div>
+          <div class="g-row"><span class="g-k">Status</span><span class="g-v" id="sheetStatus" style="color:var(--green)">Verified by ROADNETRA AI</span></div>
+        </div>
+        <div class="sheet-btns">
+          <button class="s-btn tint" onclick="upvoteIncident()">Still There</button>
+          <button class="s-btn blue" onclick="markResolved()">Mark Fixed</button>
+          <button class="s-btn gray" onclick="shareCurrentIncident()">Share</button>
+          <button class="s-btn gray" onclick="closeSheet()">Close</button>
+        </div>
+      </div>
+
+      <!-- Report Modal -->
+      <div class="modal-bg" id="reportModal" onclick="if(event.target===this) closeReportModal()">
+        <div class="modal-sheet">
+          <div class="grabber"></div>
+          <div class="modal-head">
+            <h3>Report Hazard</h3>
+            <button class="close-x" onclick="closeReportModal()">✕</button>
+          </div>
+          <div class="field">
+            <label>Photo or Video (Verified by ROADNETRA AI)</label>
+            <div class="photo-drop" id="photoPreview" onclick="document.getElementById('repPhoto').click()">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Tap to capture or upload photo / video</span>
+            </div>
+            <input type="file" id="repPhoto" accept="image/*,video/*" style="display:none" onchange="previewReportPhoto(this)">
+          </div>
+          <div class="field">
+            <label>Road Corridor</label>
+            <select id="repRoadType">
+              <option value="city" selected>City Road (PWD + Traffic Police)</option>
+              <option value="state">State Highway (State PWD + Police)</option>
+              <option value="national">National Highway (NHAI + PWD + Police)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Location / Landmark</label>
+            <input id="repLocation" placeholder="Street / landmark name">
+          </div>
+          <div class="field">
+            <label>GPS Pin (Lat, Lng — tap map or use GPS)</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="repCoords" placeholder="28.358900, 76.938700" style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px">
+              <button type="button" onclick="acquireReportGps()" style="flex:none;background:rgba(10,132,255,0.2);color:#60A5FA;border:none;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:600;cursor:pointer">GPS</button>
+            </div>
+            <div id="repCoordsNote" style="font-size:11px;color:var(--label-2);margin-top:5px">Tap anywhere on map to move pin if HTTP GPS is blocked.</div>
+          </div>
+          <div id="repAiStatus" style="font-size:12.5px;min-height:18px;margin-bottom:10px;color:#0A84FF"></div>
+          <button class="submit-btn" id="repSubmitBtn" onclick="submitReport()">Verify with AI &amp; Notify Authorities</button>
+        </div>
+      </div>
+
+      <!-- SOS Modal -->
+      <div class="modal-bg" id="sosModal" onclick="if(event.target===this) closeSosModal()">
+        <div class="modal-sheet">
+          <div class="grabber"></div>
+          <div class="modal-head">
+            <h3 style="color:var(--red)">Emergency 112 SOS</h3>
+            <button class="close-x" onclick="closeSosModal()">✕</button>
+          </div>
+          <p style="font-size:13.5px;color:var(--label-2);margin-bottom:14px;line-height:1.45">
+            Shares your exact GPS coordinates with Traffic Police and 108 Ambulance immediately.
+          </p>
+          <div class="field">
+            <label>Current Location</label>
+            <input id="sosLocation" readonly>
+          </div>
+          <button class="submit-btn danger" onclick="triggerSosDispatch()">Send Emergency Alert</button>
+        </div>
+      </div>
+
+      <!-- Nearby Hazards Drawer -->
+      <div class="modal-bg" id="nearbyModal" onclick="if(event.target===this) closeNearbyDrawer()">
+        <div class="modal-sheet">
+          <div class="grabber"></div>
+          <div class="modal-head">
+            <h3>Nearby Hazards</h3>
+            <button class="close-x" onclick="closeNearbyDrawer()">✕</button>
+          </div>
+          <div class="nearby-list" id="nearbyList"></div>
+        </div>
+      </div>
+
+      <!-- Map Style Selector Modal -->
+      <div class="modal-bg" id="mapStyleModal" onclick="if(event.target===this) closeMapStyles()">
+        <div class="modal-sheet">
+          <div class="grabber"></div>
+          <div class="modal-head">
+            <h3>Map Style</h3>
+            <button class="close-x" onclick="closeMapStyles()">✕</button>
+          </div>
+          <div class="style-grid">
+            <button class="style-card active" onclick="setMapStyle('mapbox-nav', this)">
+              <div class="style-name">Navigation Night</div>
+              <div class="style-meta">Mapbox · Dark</div>
+            </button>
+            <button class="style-card" onclick="setMapStyle('mapbox-dark', this)">
+              <div class="style-name">Mapbox Dark</div>
+              <div class="style-meta">Mapbox · Minimal</div>
+            </button>
+            <button class="style-card" onclick="setMapStyle('mapbox-streets', this)">
+              <div class="style-name">Streets</div>
+              <div class="style-meta">Mapbox · Day</div>
+            </button>
+            <button class="style-card" onclick="setMapStyle('mapbox-sat', this)">
+              <div class="style-name">Satellite</div>
+              <div class="style-meta">Mapbox · Aerial</div>
+            </button>
+            <button class="style-card" onclick="setMapStyle('osm', this)">
+              <div class="style-name">OpenStreetMap</div>
+              <div class="style-meta">Free · Detailed</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const MAPBOX_TOKEN = (window.RN_CONFIG && window.RN_CONFIG.map && window.RN_CONFIG.map.apiKey) || '';
+
+    let map;
+    let baseTileLayer;
+    let userPos = [28.5355, 77.3910];
+    let userMarker;
+    let incidents = [];
+    let markersLayer = L.markerClusterGroup({
+      maxClusterRadius: 42,
+      showCoverageOnHover: false,
+      spiderfyOnMaxZoom: true,
+      iconCreateFunction: function (cluster) {
+        const children = cluster.getAllChildMarkers();
+        const hasCritical = children.some(m => m.options.incSeverity === 'P1');
+        const bg = hasCritical ? '#FF453A' : '#0A84FF';
+        return L.divIcon({
+          html: `<div class="rn-cluster" style="background:${bg}">${cluster.getChildCount()}</div>`,
+          className: 'rn-cluster-wrap',
+          iconSize: [34, 34]
+        });
+      }
+    });
+    let dangerLayer = L.layerGroup();
+    let routeLayer = L.layerGroup();
+    let routeSteps = [];
+    let lastRouteMeta = null;
+    let currentFilter = 'all';
+    let selectedIncident = null;
+    let voiceEnabled = true;
+    let isMuted = false;
+    let isDriving = false;
+    let driveInterval = null;
+    let dangerZonesOn = false;
+    let gpsWatchId = null;
+    let lastSpokenId = null;
+    let lastSpokenTime = 0;
+    let lastGeocodeTime = 0;
+    let upvoteCounts = {};
+    let dismissedAlerts = new Set();
+    let currentAlertId = null;
+
+    const COLORS = {
+      P1: '#FF453A',
+      P2: '#FF9F0A',
+      P3: '#FFD60A',
+      P4: '#0A84FF',
+      accident: '#FF453A'
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function getTileUrl(styleKey) {
+      if (!MAPBOX_TOKEN && styleKey.startsWith('mapbox-')) {
+        return {
+          url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+          opts: { maxZoom: 19, keepBuffer: 6, updateWhenZooming: false, updateWhenIdle: false }
+        };
+      }
+      const mb = s => ({
+        url: `https://api.mapbox.com/styles/v1/mapbox/${s}/tiles/256/{z}/{x}/{y}@2x?access_token=${MAPBOX_TOKEN}`,
+        opts: { tileSize: 256, maxZoom: 20, keepBuffer: 6, updateWhenZooming: false, updateWhenIdle: false }
+      });
+      if (styleKey === 'mapbox-nav') return mb('navigation-night-v1');
+      if (styleKey === 'mapbox-dark') return mb('dark-v11');
+      if (styleKey === 'mapbox-streets') return mb('streets-v12');
+      if (styleKey === 'mapbox-sat') return mb('satellite-streets-v12');
+      return {
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        opts: { maxZoom: 19, keepBuffer: 6, updateWhenZooming: false, updateWhenIdle: false }
+      };
+    }
+
+    function openMapStyles() { document.getElementById('mapStyleModal').classList.add('open'); }
+    function closeMapStyles() { document.getElementById('mapStyleModal').classList.remove('open'); }
+    function setMapStyle(styleKey, card) {
+      if (baseTileLayer && map.hasLayer(baseTileLayer)) map.removeLayer(baseTileLayer);
+      const cfg = getTileUrl(styleKey);
+      baseTileLayer = L.tileLayer(cfg.url, cfg.opts).addTo(map);
+      if (baseTileLayer && typeof baseTileLayer.bringToBack === 'function') baseTileLayer.bringToBack();
+      document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+      if (card) card.classList.add('active');
+      closeMapStyles();
+      showToast('Map style updated');
+    }
+
+    function initMap() {
+      map = L.map('map', {
+        zoomControl: false,
+        attributionControl: false,
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
+        wheelDebounceTime: 20,
+        wheelPxPerZoomLevel: 80,
+        fadeAnimation: true,
+        zoomAnimation: true,
+        markerZoomAnimation: true
+      }).setView(userPos, 14);
+
+      if (window.RNMap && typeof window.RNMap.addTiles === 'function') {
+        baseTileLayer = window.RNMap.addTiles(map, 'dark');
+      } else {
+        const cfg = getTileUrl('mapbox-nav');
+        baseTileLayer = L.tileLayer(cfg.url, cfg.opts).addTo(map);
+      }
+
+      dangerLayer.addTo(map);
+      routeLayer.addTo(map);
+      markersLayer.addTo(map);
+
+      const puckIcon = L.divIcon({
+        className: 'apple-puck-wrap',
+        html: `<div class="apple-puck"><div class="apple-puck-halo"></div></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      userMarker = L.marker(userPos, { icon: puckIcon, draggable: true }).addTo(map);
+
+      userMarker.on('drag', e => { userPos = [e.latlng.lat, e.latlng.lng]; syncCoordInputs(); onPositionUpdated(); });
+      map.on('click', e => { userPos = [e.latlng.lat, e.latlng.lng]; userMarker.setLatLng(userPos); syncCoordInputs(); onPositionUpdated(); });
+
+      reverseGeocode(userPos[0], userPos[1]);
+      fetchIncidents();
+      setInterval(fetchIncidents, 4000);
+      if (typeof EventSource !== 'undefined') {
+        try {
+          const es = new EventSource('/api/events');
+          es.addEventListener('connected', () => {
+            document.querySelector('.meta-dot').style.background = 'var(--green)';
+            fetchIncidents();
+          });
+          es.addEventListener('incident.created', ev => {
+            try {
+              const d = JSON.parse(ev.data || '{}').data;
+              if (d && d.id) showToast(`Live Hazard: ${(d.type || 'hazard').replace(/_/g, ' ')} · ${d.place || d.location_name || ''}`);
+            } catch {}
+            fetchIncidents();
+          });
+          ['incident.merged', 'incident.updated', 'incident.resolved', 'incidents.reset'].forEach(ev => {
+            es.addEventListener(ev, () => fetchIncidents());
+          });
+          es.onerror = () => {
+            document.querySelector('.meta-dot').style.background = 'var(--red)';
+            document.getElementById('activeCount').innerText = 'Reconnecting…';
+          };
+        } catch {}
+      }
+    }
+
+    function fitAllIncidents() {
+      const pts = incidents.filter(i => i.status !== 'Resolved' && i.status !== 'Closed' && i.status !== 'Rejected' && i.lat != null && i.lng != null)
+        .map(i => [i.lat, i.lng]);
+      if (!pts.length) { showToast('No active hazards to fit'); return; }
+      map.fitBounds(pts, { padding: [55, 55], maxZoom: 14 });
+    }
+
+    function onPositionUpdated() {
+      checkProximity();
+      updateSafetyScore();
+      updateTurnBanner();
+      const now = Date.now();
+      if (now - lastGeocodeTime > 4000) {
+        lastGeocodeTime = now;
+        reverseGeocode(userPos[0], userPos[1]);
+      }
+    }
+
+    async function reverseGeocode(lat, lng) {
+      try {
+        const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?types=address,neighborhood,locality,place&limit=1&access_token=${MAPBOX_TOKEN}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.features && data.features.length > 0) {
+          document.getElementById('streetName').innerText = data.features[0].place_name.split(',').slice(0, 2).join(',');
+        }
+      } catch {}
+    }
+
+    function getDistanceM(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const p1 = lat1 * Math.PI/180, p2 = lat2 * Math.PI/180;
+      const dp = (lat2-lat1) * Math.PI/180, dl = (lon2-lon1) * Math.PI/180;
+      const a = Math.sin(dp/2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl/2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    let fetchSeq = 0, lastBootId = null, citizenIdemKey = null, initialFitDone = false, gpsLockedByUser = false;
+    function syncCoordInputs() {
+      const el = document.getElementById('repCoords');
+      if (el) el.value = `${(+userPos[0]).toFixed(6)}, ${(+userPos[1]).toFixed(6)}`;
+    }
+    function acquireReportGps() {
+      const note = document.getElementById('repCoordsNote');
+      if (!navigator.geolocation) { if (note) note.textContent = 'Geolocation unsupported — tap map or edit Lat, Lng.'; return; }
+      navigator.geolocation.getCurrentPosition(p => {
+        gpsLockedByUser = true;
+        userPos = [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6)];
+        if (userMarker) userMarker.setLatLng(userPos);
+        if (map) map.panTo(userPos);
+        syncCoordInputs();
+        onPositionUpdated();
+        if (note) note.textContent = `GPS locked (±${Math.round(p.coords.accuracy)} m).`;
+      }, () => {
+        if (note) note.textContent = 'HTTP GPS blocked — tap map or enter Lat, Lng manually.';
+      }, { enableHighAccuracy: true, timeout: 7000 });
+    }
+    function newIdemKey(prefix) { return (prefix || 'cit') + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9); }
+
+    async function fetchIncidents() {
+      const mySeq = ++fetchSeq;
+      try {
+        const res = await fetch(`/api/public/hazards?include_resolved=0&lat=${encodeURIComponent(userPos[0])}&lng=${encodeURIComponent(userPos[1])}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        if (mySeq !== fetchSeq) return;
+        const data = Array.isArray(payload) ? payload : (payload.hazards || []);
+        incidents = data;
+        if (payload.boot_id && lastBootId && payload.boot_id !== lastBootId) { lastRenderSig = ''; initialFitDone = false; }
+        if (payload.boot_id) lastBootId = payload.boot_id;
+
+        document.querySelector('.meta-dot').style.background = 'var(--green)';
+        renderMarkers();
+        if (!initialFitDone && !gpsLockedByUser && incidents.length) { initialFitDone = true; fitAllIncidents(); }
+        checkProximity();
+        updateSafetyScore();
+        if (selectedIncident) {
+          const selId = selectedIncident.id || selectedIncident.incident_id;
+          const updated = incidents.find(i => (i.id || i.incident_id) === selId);
+          if (!updated) closeSheet();
+          else openSheet(updated, updated.lat || userPos[0], updated.lng || userPos[1]);
+        }
+        const openCount = incidents.length;
+        const nearCount = incidents.filter(i => i.lat != null && getDistanceM(userPos[0], userPos[1], i.lat, i.lng) <= 5000).length;
+        document.getElementById('activeCount').innerText = openCount ? `${nearCount} nearby · ${openCount} live` : '0 active hazards';
+      } catch {
+        document.querySelector('.meta-dot').style.background = 'var(--red)';
+        document.getElementById('activeCount').innerText = 'Offline';
+      }
+    }
+
+    let lastRenderSig = '';
+    function renderMarkers(force) {
+      const sig = currentFilter + '|' + dangerZonesOn + '|' + incidents.map(i => `${i.id}:${i.status}:${i.updated_at || i.last_seen || ''}:${i.lat}:${i.lng}:${i.confidence_pct}:${i.evidence_url || i.image_url || ''}`).join(',');
+      if (!force && sig === lastRenderSig) return;
+      lastRenderSig = sig;
+
+      markersLayer.clearLayers();
+      dangerLayer.clearLayers();
+
+      incidents.forEach(inc => {
+        if (inc.status === 'Resolved') return;
+        const isAccident = (inc.type || '').includes('accident') || (inc.category || '') === 'accident';
+        const sev = inc.priority || inc.severity || 'P2';
+        const color = isAccident ? COLORS.P1 : (COLORS[sev] || COLORS.P2);
+
+        if (currentFilter === 'pothole' && isAccident) return;
+        if (currentFilter === 'accident' && !isAccident) return;
+
+        const lat = inc.lat || (inc.gps ? inc.gps[0] : 28.5355);
+        const lng = inc.lng || (inc.gps ? inc.gps[1] : 77.3910);
+
+        if (dangerZonesOn) {
+          L.circle([lat, lng], {
+            radius: sev === 'P1' || isAccident ? 150 : 90,
+            color: color, fillColor: color, fillOpacity: 0.16, weight: 1
+          }).addTo(dangerLayer);
+        }
+
+        const iconSvg = isAccident
+          ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+          : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+
+        const animClass = isAccident ? 'is-accident' : (sev === 'P1' ? 'is-p1' : '');
+        const waveHtml = (isAccident || sev === 'P1') ? `<div class="pin-wave" style="color:${color}"></div>` : '';
+
+        const markerIcon = L.divIcon({
+          className: 'waze-pin-wrap',
+          html: `<div class="waze-pin ${animClass}" style="background:${color}">${waveHtml}${iconSvg}</div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+
+        const marker = L.marker([lat, lng], { icon: markerIcon, incSeverity: (isAccident || sev === 'P1') ? 'P1' : sev });
+        marker.on('click', () => openSheet(inc, lat, lng));
+        markersLayer.addLayer(marker);
+      });
+    }
+
+    function toggleDangerZones() {
+      dangerZonesOn = !dangerZonesOn;
+      document.getElementById('fabHeat').classList.toggle('heat', dangerZonesOn);
+      renderMarkers();
+      showToast(dangerZonesOn ? 'Danger Zones On' : 'Danger Zones Off');
+    }
+
+    function updateSafetyScore() {
+      let penalty = 0;
+      incidents.forEach(inc => {
+        if (inc.status === 'Resolved') return;
+        const lat = inc.lat || (inc.gps ? inc.gps[0] : 28.5355);
+        const lng = inc.lng || (inc.gps ? inc.gps[1] : 77.3910);
+        if (getDistanceM(userPos[0], userPos[1], lat, lng) <= 2000) {
+          const sev = inc.priority || inc.severity || 'P2';
+          penalty += sev === 'P1' ? 18 : sev === 'P2' ? 10 : 5;
+        }
+      });
+      const score = Math.max(20, 100 - penalty);
+      const el = document.getElementById('safetyScore');
+      if (score >= 80) { el.innerText = 'Road Safe'; el.style.color = 'var(--green)'; }
+      else if (score >= 55) { el.innerText = 'Use Caution'; el.style.color = 'var(--orange)'; }
+      else { el.innerText = 'High Risk'; el.style.color = 'var(--red)'; }
+    }
+
+    function checkProximity() {
+      const hud = document.getElementById('hudBanner');
+      if (incidents.length === 0) { hud.classList.remove('active'); return; }
+      let nearest = null, minDistance = Infinity;
+
+      incidents.forEach(inc => {
+        if (inc.status === 'Resolved') return;
+        const incId = inc.id || inc.incident_id;
+        if (dismissedAlerts.has(incId)) return;
+        const lat = inc.lat || (inc.gps ? inc.gps[0] : 28.5355);
+        const lng = inc.lng || (inc.gps ? inc.gps[1] : 77.3910);
+        const d = getDistanceM(userPos[0], userPos[1], lat, lng);
+        if (d < minDistance) { minDistance = d; nearest = inc; }
+      });
+
+      const alertThreshold = 180;
+
+      if (nearest && minDistance <= alertThreshold) {
+        currentAlertId = nearest.id || nearest.incident_id;
+        hud.classList.add('active');
+        const isAcc = (nearest.type || '').includes('accident');
+        const sev = nearest.priority || nearest.severity || 'P1';
+
+        document.getElementById('hudDist').innerText = `${Math.round(minDistance)} m`;
+        document.getElementById('hudBadge').innerText = isAcc ? `Accident reported ahead (${sev})` : `Pothole ahead (${sev})`;
+        document.getElementById('hudBar').style.width = `${Math.max(10, Math.min(100, 100 - (minDistance / alertThreshold) * 100))}%`;
+
+        const now = Date.now();
+        if (voiceEnabled && !isMuted && (lastSpokenId !== nearest.id || (now - lastSpokenTime > 20000))) {
+          lastSpokenId = nearest.id;
+          lastSpokenTime = now;
+          playChime();
+          speak(isAcc
+            ? `Caution. Accident reported ${Math.round(minDistance)} meters ahead.`
+            : `Pothole reported ${Math.round(minDistance)} meters ahead.`);
+        }
+      } else {
+        hud.classList.remove('active');
+      }
+    }
+
+    async function planSafeRoute() {
+      const query = document.getElementById('destInput').value.trim();
+      if (!query) { showToast('Enter a destination'); return; }
+      showToast('Finding safest route…');
+
+      try {
+        const geoRes = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?proximity=${userPos[1]},${userPos[0]}&limit=1&access_token=${MAPBOX_TOKEN}`);
+        const geo = await geoRes.json();
+        if (!geo.features || !geo.features.length) { showToast('Destination not found'); return; }
+        const [destLng, destLat] = geo.features[0].center;
+
+        const dirRes = await fetch(`https://api.mapbox.com/directions/v5/mapbox/driving/${userPos[1]},${userPos[0]};${destLng},${destLat}?alternatives=true&steps=true&geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`);
+        const dir = await dirRes.json();
+        if (!dir.routes || !dir.routes.length) { showToast('No route found'); return; }
+
+        routeLayer.clearLayers();
+        const scored = dir.routes.map(r => {
+          const coords = r.geometry.coordinates;
+          let hits = 0;
+          incidents.forEach(inc => {
+            if (inc.status === 'Resolved') return;
+            const ilat = inc.lat || (inc.gps ? inc.gps[0] : 0);
+            const ilng = inc.lng || (inc.gps ? inc.gps[1] : 0);
+            if (coords.some((pt, idx) => idx % 3 === 0 && getDistanceM(pt[1], pt[0], ilat, ilng) <= 140)) hits++;
+          });
+          return { route: r, hazards: hits };
+        }).sort((a, b) => a.hazards - b.hazards);
+
+        scored.slice(1).forEach(item => {
+          L.polyline(item.route.geometry.coordinates.map(c => [c[1], c[0]]), { color: '#FF453A', weight: 4, opacity: 0.45, dashArray: '6 6' }).addTo(routeLayer);
+        });
+
+        const best = scored[0];
+        const worstHazards = scored[scored.length - 1].hazards;
+        const avoided = Math.max(0, worstHazards - best.hazards);
+        routeSteps = (best.route.legs && best.route.legs[0] && best.route.legs[0].steps) ? best.route.legs[0].steps : [];
+
+        const line = L.polyline(best.route.geometry.coordinates.map(c => [c[1], c[0]]), { color: '#0A84FF', weight: 6, opacity: 0.95 }).addTo(routeLayer);
+        L.circleMarker([destLat, destLng], { radius: 7, color: '#fff', fillColor: '#30D158', fillOpacity: 1 }).addTo(routeLayer);
+        map.fitBounds(line.getBounds(), { padding: [55, 55] });
+
+        const mins = Math.round(best.route.duration / 60);
+        const km = (best.route.distance / 1000).toFixed(1);
+        lastRouteMeta = { query, mins, km, hazards: best.hazards, avoided };
+        const avoidedTxt = avoided > 0 ? ` · ${avoided} avoided` : '';
+        document.getElementById('routeSummaryText').innerText = `${mins} min · ${km} km · ${best.hazards} hazards${avoidedTxt}`;
+        document.getElementById('routeSummary').classList.add('show');
+        updateTurnBanner();
+        speak(`Route ready. ${mins} minutes, ${best.hazards} hazards along the way.`);
+      } catch { showToast('Routing unavailable'); }
+    }
+
+    function updateTurnBanner() {
+      const banner = document.getElementById('turnBanner');
+      if (!routeSteps || routeSteps.length === 0) {
+        banner.classList.remove('active');
+        return;
+      }
+      let closest = routeSteps[0], minD = Infinity;
+      routeSteps.forEach(st => {
+        if (!st.maneuver || !st.maneuver.location) return;
+        const [lng, lat] = st.maneuver.location;
+        const d = getDistanceM(userPos[0], userPos[1], lat, lng);
+        if (d < minD) { minD = d; closest = st; }
+      });
+      const distLabel = minD >= 1000 ? `${(minD / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(minD / 10) * 10)} m`;
+      document.getElementById('turnDist').innerText = `In ${distLabel}`;
+      document.getElementById('turnInst').innerText = (closest.maneuver && closest.maneuver.instruction) ? closest.maneuver.instruction : 'Continue on safe route';
+      banner.classList.add('active');
+    }
+
+    function clearRoute() {
+      routeLayer.clearLayers();
+      routeSteps = [];
+      lastRouteMeta = null;
+      document.getElementById('turnBanner').classList.remove('active');
+      document.getElementById('routeSummary').classList.remove('show');
+      document.getElementById('destInput').value = '';
+    }
+
+    function toggleLiveGps() {
+      const btn = document.getElementById('fabGps');
+      if (gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+        btn.classList.remove('active');
+        document.getElementById('speedVal').innerText = '0';
+        showToast('GPS Off');
+        return;
+      }
+      if (!navigator.geolocation) { showToast('GPS unavailable'); return; }
+      btn.classList.add('active');
+      showToast('Live GPS On');
+      gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          gpsLockedByUser = true;
+          userPos = [pos.coords.latitude, pos.coords.longitude];
+          userMarker.setLatLng(userPos);
+          map.panTo(userPos);
+          syncCoordInputs();
+          document.getElementById('speedVal').innerText = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+          onPositionUpdated();
+        },
+        () => showToast('Location permission needed'),
+        { enableHighAccuracy: true, maximumAge: 2000 }
+      );
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+        osc.start(); osc.stop(ctx.currentTime + 0.4);
+      } catch {}
+    }
+
+    function toggleDriveSimulation() {
+      const btn = document.getElementById('btnDrive');
+      if (isDriving) {
+        clearInterval(driveInterval);
+        isDriving = false;
+        btn.innerText = 'Simulate Drive';
+        btn.className = 'mac-btn primary';
+        document.getElementById('speedVal').innerText = '0';
+        return;
+      }
+
+      const target = incidents.find(i => i.status !== 'Resolved');
+      if (!target) { showToast('Drop a photo in Camera Console first'); return; }
+
+      const tLat = target.lat || (target.gps ? target.gps[0] : 28.5355);
+      const tLng = target.lng || (target.gps ? target.gps[1] : 77.3910);
+
+      isDriving = true;
+      btn.innerText = 'Stop Drive';
+      btn.className = 'mac-btn driving';
+
+      driveInterval = setInterval(() => {
+        userPos[0] += (tLat - userPos[0]) * 0.12;
+        userPos[1] += (tLng - userPos[1]) * 0.12;
+        userMarker.setLatLng(userPos);
+        map.panTo(userPos, { animate: true, duration: 0.5 });
+        document.getElementById('speedVal').innerText = Math.floor(42 + Math.random() * 9);
+        onPositionUpdated();
+
+        if (getDistanceM(userPos[0], userPos[1], tLat, tLng) < 15) {
+          clearInterval(driveInterval);
+          isDriving = false;
+          btn.innerText = 'Simulate Drive';
+          btn.className = 'mac-btn primary';
+          document.getElementById('speedVal').innerText = '0';
+        }
+      }, 700);
+    }
+
+    function openSheet(inc, lat, lng) {
+      selectedIncident = inc;
+      const d = Math.round(getDistanceM(userPos[0], userPos[1], lat, lng));
+      const sev = inc.priority || inc.severity || 'P2';
+      const id = inc.id || inc.incident_id || 'RN-LIVE';
+      const votes = upvoteCounts[id] || 1;
+      const rawTitle = (inc.type || 'Pothole').replace(/_/g, ' ');
+      const distLabel = d >= 1000 ? `${(d / 1000).toFixed(1)} km away` : `${d} m away`;
+      const srcLabel = (inc.origin === 'mobile_app' || inc.camera_id === 'MOBILE') ? '📱 Mobile App' : (inc.origin === 'laptop_upload' ? '🎬 Laptop AI' : '📷 CCTV Camera');
+
+      document.getElementById('sheetTitle').innerText = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
+      document.getElementById('sheetId').innerText = `${id} · ${inc.timestamp || ''}`;
+      document.getElementById('sheetDist').innerText = distLabel;
+      document.getElementById('sheetCoords').innerText = `${(+lat).toFixed(5)}, ${(+lng).toFixed(5)}`;
+      document.getElementById('sheetSource').innerText = srcLabel;
+      document.getElementById('sheetAuth').innerText = inc.assigned_agency || 'PWD & NHAI';
+      document.getElementById('sheetUpvotes').innerText = `${votes} driver${votes > 1 ? 's' : ''}`;
+      document.getElementById('sheetStatus').innerText = inc.status || 'Dispatched';
+
+      const badge = document.getElementById('sheetBadge');
+      badge.innerText = sev;
+      badge.style.background = COLORS[sev] || COLORS.P2;
+
+      const img = document.getElementById('sheetImg');
+      const noImg = document.getElementById('sheetNoImg');
+      const evUrl = inc.evidence_url || inc.image_url || inc.crop_url;
+      if (inc.has_evidence !== false && evUrl) {
+        img.style.display = 'block';
+        noImg.style.display = 'none';
+        img.src = evUrl;
+        img.onerror = () => {
+          img.style.display = 'none';
+          noImg.innerText = 'Evidence image unreachable';
+          noImg.style.display = 'flex';
+        };
+      } else {
+        img.style.display = 'none';
+        noImg.innerText = 'No camera photo attached (112 SOS alert)';
+        noImg.style.display = 'flex';
+      }
+
+      document.getElementById('bottomSheet').classList.add('open');
+    }
+    function closeSheet() { document.getElementById('bottomSheet').classList.remove('open'); }
+
+    function upvoteIncident() {
+      if (!selectedIncident) return;
+      const id = selectedIncident.id || selectedIncident.incident_id || 'RN-LIVE';
+      upvoteCounts[id] = (upvoteCounts[id] || 1) + 1;
+      document.getElementById('sheetUpvotes').innerText = `${upvoteCounts[id]} drivers`;
+      showToast('Confirmed active');
+    }
+
+    async function markResolved() {
+      if (!selectedIncident) return;
+      const id = selectedIncident.id || selectedIncident.incident_id;
+      try {
+        const res = await fetch(`/api/incidents/${encodeURIComponent(id)}/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'Resolved', note: 'Marked fixed via Citizen App' })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        closeSheet(); await fetchIncidents(); showToast('Marked as resolved across all portals');
+      } catch { showToast('Could not reach backend to resolve incident'); }
+    }
+
+    function previewReportPhoto(input) {
+      citizenIdemKey = newIdemKey('cit');
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (file.type && file.type.startsWith('video/')) {
+          document.getElementById('photoPreview').innerHTML = `<span style="color:#0A84FF;font-weight:700">🎬 Video ready: ${file.name}</span>`;
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => { document.getElementById('photoPreview').innerHTML = `<img src="${e.target.result}">`; };
+        reader.readAsDataURL(file);
+      }
+    }
+    function openReportModal() {
+      citizenIdemKey = newIdemKey('cit');
+      document.getElementById('repPhoto').value = '';
+      document.getElementById('repAiStatus').innerText = '';
+      document.getElementById('repSubmitBtn').disabled = false;
+      document.getElementById('repSubmitBtn').innerText = 'Verify with AI & Notify Authorities';
+      document.getElementById('photoPreview').innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Tap to capture or upload photo / video</span>`;
+      const street = document.getElementById('streetName').innerText;
+      document.getElementById('repLocation').value = street === 'Locating…' ? '' : street;
+      syncCoordInputs();
+      if (!gpsLockedByUser) acquireReportGps();
+      document.getElementById('reportModal').classList.add('open');
+    }
+    function closeReportModal() { document.getElementById('reportModal').classList.remove('open'); }
+    async function submitReport() {
+      const file = document.getElementById('repPhoto').files[0];
+      const statusEl = document.getElementById('repAiStatus');
+      const btn = document.getElementById('repSubmitBtn');
+      if (!file) {
+        statusEl.style.color = '#FF9F0A';
+        statusEl.innerText = 'Please upload a photo or video so ROADNETRA AI can verify the hazard first.';
+        return;
+      }
+      const idem = citizenIdemKey || newIdemKey('cit');
+      citizenIdemKey = idem;
+      const isVid = file.type && file.type.startsWith('video/');
+      const fd = new FormData();
+      fd.append(isVid ? 'video' : 'image', file);
+      const rawC = (document.getElementById('repCoords').value || '').trim().split(/[ ,]+/).map(Number);
+      const subPos = (rawC.length >= 2 && rawC.every(Number.isFinite)) ? [rawC[0], rawC[1]] : userPos;
+      fd.append('lat', String(subPos[0]));
+      fd.append('lng', String(subPos[1]));
+      fd.append('place', document.getElementById('repLocation').value.trim() || document.getElementById('streetName').innerText);
+      fd.append('road_type', document.getElementById('repRoadType').value || 'city');
+      fd.append('idempotency_key', idem);
+
+      btn.disabled = true;
+      btn.innerText = isVid ? 'Scanning Video Frames with AI…' : 'Verifying Image with ROADNETRA AI…';
+      statusEl.style.color = '#38BDF8';
+      statusEl.innerText = 'Uploading to backend → Running YOLO11s Model A / B + Stage-2 Judge…';
+      try {
+        const res = await fetch('/api/public/report', { method: 'POST', body: fd, headers: { 'X-Idempotency-Key': idem } });
+        const d = await res.json();
+        if (res.ok && d.confirmed) {
+          statusEl.style.color = '#22D37A';
+          statusEl.innerText = '✅ ' + (d.message || 'Verified by AI, pinned live & authorities informed.');
+          await fetchIncidents();
+          showToast('AI Verified & Authorities Notified');
+          setTimeout(closeReportModal, 900);
+        } else {
+          statusEl.style.color = '#FF9F1A';
+          statusEl.innerText = '⚠️ ' + (d.error || d.message || 'Not confirmed by AI + Judge — no alert raised.');
+        }
+      } catch (e) {
+        statusEl.style.color = '#FF3B5F';
+        statusEl.innerText = 'Could not connect to ROADNETRA AI backend server. Tap to retry safely.';
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Verify with AI & Notify Authorities';
+      }
+    }
+
+    let sosBusy = false, sosIdemKey = null;
+    function openSosModal() {
+      sosIdemKey = newIdemKey('sos');
+      document.getElementById('sosLocation').value = `${document.getElementById('streetName').innerText} (${userPos[0].toFixed(4)}, ${userPos[1].toFixed(4)})`;
+      document.getElementById('sosModal').classList.add('open');
+    }
+    function closeSosModal() { document.getElementById('sosModal').classList.remove('open'); }
+    async function triggerSosDispatch() {
+      if (sosBusy) return;
+      sosBusy = true;
+      const idem = sosIdemKey || newIdemKey('sos');
+      sosIdemKey = idem;
+      try {
+        const res = await fetch('/api/incidents/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': idem },
+          body: JSON.stringify({
+            type: 'severe_accident',
+            category: 'accident',
+            conf: 0.99,
+            coords: { latitude: userPos[0], longitude: userPos[1] },
+            location_name: `112 SOS · ${document.getElementById('streetName').innerText}`,
+            source_name: 'mobile_sos',
+            judge_reason: 'Citizen 112 Emergency SOS'
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        closeSosModal(); await fetchIncidents(); playChime();
+        speak('Emergency alert sent to police and ambulance.');
+        showToast('Emergency SOS Sent');
+      } catch {
+        showToast('Failed to send SOS — check connection');
+      } finally {
+        sosBusy = false;
+      }
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.f-btn').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderMarkers();
+    }
+
+    function setMode(mode) {
+      const frame = document.getElementById('mobileFrame');
+      document.getElementById('btnModePhone').classList.toggle('active', mode === 'phone');
+      document.getElementById('btnModeFull').classList.toggle('active', mode === 'full');
+      frame.classList.toggle('fullscreen', mode === 'full');
+      setTimeout(() => map.invalidateSize(), 380);
+    }
+
+    function recenterMap() { map.panTo(userPos, { animate: true }); }
+    function dismissHud() {
+      if (currentAlertId) dismissedAlerts.add(currentAlertId);
+      document.getElementById('hudBanner').classList.remove('active');
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('btnMute').innerText = isMuted ? '🔇' : '🔊';
+    }
+    function toggleVoiceAlerts() {
+      voiceEnabled = !voiceEnabled;
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('fabVoice').style.opacity = voiceEnabled ? '1' : '0.4';
+      showToast(voiceEnabled ? 'Voice On' : 'Voice Off');
+    }
+
+    // Nearby Hazards Drawer
+    function openNearbyDrawer() {
+      const listEl = document.getElementById('nearbyList');
+      const active = incidents.filter(i => i.status !== 'Resolved').map(inc => {
+        const lat = inc.lat || (inc.gps ? inc.gps[0] : 28.5355);
+        const lng = inc.lng || (inc.gps ? inc.gps[1] : 77.3910);
+        return { inc, lat, lng, d: getDistanceM(userPos[0], userPos[1], lat, lng) };
+      }).sort((a, b) => a.d - b.d);
+
+      if (active.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;color:var(--label-2);padding:24px 0;font-size:13.5px">No active hazards nearby. Roads are clear!</div>`;
+      } else {
+        listEl.innerHTML = active.map(({ inc, lat, lng, d }) => {
+          const sev = inc.priority || inc.severity || 'P2';
+          const color = COLORS[sev] || COLORS.P2;
+          const title = (inc.type || 'pothole').replace(/_/g, ' ');
+          const prettyTitle = title.charAt(0).toUpperCase() + title.slice(1);
+          const place = inc.place || inc.location_name || inc.road || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+          const distStr = d >= 1000 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d)} m`;
+          const thumb = (inc.has_evidence !== false) ? (inc.evidence_url || inc.image_url || inc.crop_url) : '';
+          return `
+            <button class="nearby-item" onclick="flyToIncident('${inc.id}', ${lat}, ${lng})">
+              ${thumb ? `<img class="nearby-thumb" src="${thumb}" onerror="this.style.display='none'">` : `<div class="nearby-thumb" style="display:grid;place-items:center;font-size:18px">${(inc.type || '').includes('accident') ? '🚨' : '⚠️'}</div>`}
+              <div class="nearby-info">
+                <div class="nearby-title">${prettyTitle}</div>
+                <div class="nearby-sub">${place}</div>
+              </div>
+              <div class="nearby-right">
+                <div class="nearby-dist">${distStr}</div>
+                <span class="sev-tag" style="background:${color};font-size:10px;padding:2px 7px;margin-top:3px;display:inline-block">${sev}</span>
+              </div>
+            </button>`;
+        }).join('');
+      }
+      document.getElementById('nearbyModal').classList.add('open');
+    }
+
+    function closeNearbyDrawer() {
+      document.getElementById('nearbyModal').classList.remove('open');
+    }
+
+    function flyToIncident(id, lat, lng) {
+      closeNearbyDrawer();
+      map.flyTo([lat, lng], 16, { duration: 0.7 });
+      const inc = incidents.find(i => i.id === id);
+      if (inc) setTimeout(() => openSheet(inc, lat, lng), 350);
+    }
+
+    // Share Hazard & Trip Safety Summary
+    async function shareText(title, text, url) {
+      if (navigator.share) {
+        try { await navigator.share({ title, text, url }); return; } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(`${text} ${url || ''}`.trim());
+        showToast('Copied to clipboard');
+      } catch {
+        showToast('Ready to share');
+      }
+    }
+
+    function shareCurrentIncident() {
+      if (!selectedIncident) return;
+      const lat = selectedIncident.lat || (selectedIncident.gps ? selectedIncident.gps[0] : userPos[0]);
+      const lng = selectedIncident.lng || (selectedIncident.gps ? selectedIncident.gps[1] : userPos[1]);
+      const sev = selectedIncident.priority || selectedIncident.severity || 'P2';
+      const type = (selectedIncident.type || 'pothole').replace(/_/g, ' ');
+      const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+      shareText('ROADNETRA AI Hazard Alert', `ROADNETRA AI Alert (${sev} ${type}) at ${lat.toFixed(4)}, ${lng.toFixed(4)}:`, mapsUrl);
+    }
+
+    function shareRouteSummary() {
+      if (!lastRouteMeta) return;
+      const { query, mins, km, hazards, avoided } = lastRouteMeta;
+      shareText('ROADNETRA AI Safe Route', `Taking ROADNETRA AI Safe Route to ${query}: ${mins} min (${km} km), ${hazards} hazards (${avoided} avoided).`, window.location.href);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMap);
+    else initMap();
+  </script>
+</body>
+</html>

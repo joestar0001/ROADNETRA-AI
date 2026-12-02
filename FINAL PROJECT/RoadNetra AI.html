@@ -1,493 +1,211 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>RoadNetra AI</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="/config.js"></script>
-<script src="/static/rn-map.js"></script>
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mut:#6e6e73;--g:#0071e3;--grn:#30a14e;--gd:#000;--line:#d2d2d7;--soft:#f0f0f3;--red:#ff3b30;--org:#ff9f0a;--blue:#0071e3;--glass:rgba(255,255,255,.72)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#a1a1a6;--g:#2997ff;--grn:#30d158;--gd:#1c1c1e;--line:#38383a;--soft:#2c2c2e;--glass:rgba(28,28,30,.72)}}
-:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#a1a1a6;--g:#2997ff;--grn:#30d158;--gd:#1c1c1e;--line:#38383a;--soft:#2c2c2e;--glass:rgba(28,28,30,.72)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}[hidden]{display:none!important}p{margin:0 0 6px;color:var(--mut)}h1,h2,h3,h4{margin:0;letter-spacing:-.022em;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif}
-button,select,input{font:inherit;color:inherit}.b{border:0;background:var(--g);color:#fff;font-weight:400;font-size:14px;padding:8px 18px;border-radius:980px;cursor:pointer;transition:opacity .2s}.b:hover{opacity:.85}.b.g{background:transparent;color:var(--g);border:1px solid var(--g)}.b.sm{padding:4px 12px;font-size:12px}.b.dk{background:var(--ink);color:var(--bg)}.b:focus-visible,a:focus-visible,.lk:focus-visible{outline:3px solid #0071e366;outline-offset:2px}
-.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 12px;border-radius:980px;background:var(--soft);color:var(--mut);font-weight:500;font-size:12px}
-.nav{position:sticky;top:0;margin:0;width:100%;z-index:20;display:flex;gap:2px;align-items:center;padding:0 max(16px,calc((100% - 1000px)/2));height:48px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);overflow:hidden}
-.logo{display:flex;gap:8px;align-items:center;font-weight:600;font-size:16px;margin-right:18px}.logo i{width:24px;height:24px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px}.nav a{padding:4px 12px;font-size:12px;color:var(--ink);opacity:.82;text-decoration:none;cursor:pointer;white-space:nowrap}.nav a:hover{opacity:1}.nav .sp{flex:1}.nav .b{padding:4px 14px;font-size:12px}
-.hero{text-align:center;padding:48px 20px 20px;max-width:820px;margin:0 auto}.hero h1{font-size:clamp(34px,5.4vw,56px);line-height:1.07;font-weight:700;margin:14px 0}.hero h1 em{font-style:normal;background:linear-gradient(90deg,#2997ff,#bf5af2,#ff375f);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{font-size:19px;line-height:1.4;max-width:620px;margin:0 auto 20px}
-.scene{position:relative;max-width:980px;margin:20px auto;height:380px;border-radius:24px;overflow:hidden;background:#000}.scene svg{position:absolute;inset:0;width:100%;height:100%}.fl{position:absolute;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);border-radius:16px;padding:10px 14px;animation:fy 6s ease-in-out infinite;max-width:230px;font-size:12px}.fl b{font-size:17px;display:block;font-weight:600}.fl small{color:var(--mut)}@keyframes fy{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.fl,.dot{animation:none!important}}
-.strip{background:#000;color:#f5f5f7;text-align:center;padding:22px 16px;margin:36px 0}.strip small{letter-spacing:.14em;font-size:11px;opacity:.6}.strip div{font-weight:600;font-size:13px;margin-top:8px;display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;opacity:.9}
-.sec{max-width:980px;margin:0 auto;padding:36px 20px;text-align:center}.sec h2{font-size:clamp(26px,3.6vw,40px);font-weight:700;margin:10px 0 8px}.sec>p{max-width:560px;margin:0 auto 16px;font-size:17px}.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0;background:var(--soft);padding:4px;border-radius:980px;width:fit-content;margin-inline:auto}.tabs button{border:0;background:none;padding:6px 16px;border-radius:980px;cursor:pointer;font-size:13px;color:var(--ink)}.tabs button.on{background:var(--card);box-shadow:0 1px 4px #0002}
-.g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));text-align:left}.fc{background:var(--card);border-radius:20px;padding:22px;transition:transform .25s}.fc:hover{transform:scale(1.015)}.fc .ic2{font-size:26px;margin-bottom:10px}.fc h3{margin-bottom:6px;font-size:19px;font-weight:600}.fc a{color:var(--g);font-size:14px;cursor:pointer}.fc a:hover{text-decoration:underline}
-.cta{max-width:980px;margin:20px auto;background:#000;color:#f5f5f7;border-radius:24px;padding:40px 24px;text-align:center}.cta h2{font-size:clamp(26px,3.4vw,36px)}.cta p{color:#a1a1a6;margin:8px 0 16px}
-.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}.side{background:var(--glass);backdrop-filter:blur(20px);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
-.side .lk{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 12px;border-radius:8px;font-size:14px;cursor:pointer;color:var(--ink)}.side .lk.on{background:var(--g);color:#fff}.side .lk:hover:not(.on){background:var(--soft)}.side h5{margin:12px 12px 2px;font-size:11px;font-weight:600;color:var(--mut)}
-.prof{background:var(--card);border-radius:14px;padding:12px;font-size:14px}.prof select{width:100%;margin-top:8px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px}
-.stc{margin-top:auto;border-radius:14px;padding:12px;font-size:12px;color:var(--mut);background:var(--card)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--org);margin-right:6px;animation:fy 2s infinite}.sos{background:var(--red);color:#fff;border:0;border-radius:14px;padding:11px 14px;font-weight:600;font-size:13px;cursor:pointer;text-align:left}
-.main{min-width:0}.top{display:flex;gap:8px;align-items:center;padding:8px 20px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;flex-wrap:wrap}.top h3{margin-right:auto;font-size:17px;font-weight:600}.top input,.top select{padding:6px 14px;border-radius:980px;border:1px solid var(--line);background:var(--card);font-size:13px}.top .on{padding:4px 12px;border-radius:980px;background:#ff3b3022;color:var(--red);font-size:12px;border:0;cursor:pointer}.top .on.up{background:#30d15822;color:var(--grn)}
-.pgs{padding:20px 20px 50px;max-width:1180px}.card{background:var(--card);border-radius:20px;padding:20px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.g4{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:14px 0}.sc{background:var(--card);border-radius:18px;padding:16px}.sc b{font-size:30px;font-weight:600;letter-spacing:-.03em}.sc h4{font-size:14px;font-weight:600}.sc p{margin:0;font-size:12px}
-.ban{background:#000;color:#f5f5f7;border-radius:20px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;cursor:pointer}.ban h2{font-size:24px}.ban p{color:#a1a1a6;margin:4px 0 0}.ban .b{margin-left:auto}.two{display:grid;gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);margin-top:14px}@media(max-width:1000px){.two,.lab,.mapw{grid-template-columns:1fr!important}}
-.dz{border:1.5px dashed var(--line);border-radius:16px;padding:22px;text-align:center;cursor:pointer;margin:10px 0}.dz.hot{border-color:var(--g);background:var(--soft)}.chip{display:inline-block;margin:3px 3px 0 0;padding:4px 12px;border-radius:980px;background:var(--soft);cursor:pointer;font-size:12px}
-.stepper{display:flex;gap:6px;margin:0 0 12px}.stepper span{flex:1;text-align:center;padding:6px;border-radius:980px;background:var(--card);color:var(--mut);font-size:12px;transition:.3s}.stepper span.on{background:var(--g);color:#fff}
-.lab{display:grid;gap:14px;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr)}canvas{width:100%;border-radius:14px;background:#000;display:block}video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}.drop{position:relative}.dh{position:absolute;inset:0;display:grid;place-items:center;color:#8e8e93;pointer-events:none;font-size:13px}.tel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.tel div{background:var(--soft);border-radius:12px;padding:8px;text-align:center}.tel b{display:block;font-size:18px;font-weight:600}.tel span{font-size:11px;color:var(--mut)}
-.feed{max-height:400px;overflow:auto;display:flex;flex-direction:column;gap:6px}.jc{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:6px 8px;border-left:3px solid var(--mut);cursor:pointer;font-size:13px}.jc.ok{border-color:var(--grn)}.jc.no{border-color:var(--red)}.jc img{width:56px;height:42px;border-radius:6px}.jc small{display:block;color:var(--mut);line-height:1.3}
-.bd{font-size:10px;padding:2px 8px;border-radius:980px;margin-left:8px;color:#fff;background:var(--mut);font-weight:500}.bd.HIGH,.bd.CRITICAL{background:var(--red)}.bd.MEDIUM{background:var(--org)}.bd.LOW{background:var(--grn)}
-.ic{display:flex;gap:12px;background:var(--card);border-radius:18px;padding:12px;margin-bottom:10px;font-size:14px}.ic img,.ph{width:130px;height:88px;border-radius:12px;object-fit:cover;flex:none;background:#2c2c2e;color:#8e8e93;display:grid;place-items:center;font-size:11px}.ib{flex:1;min-width:0}.stp{display:flex;gap:4px;margin:4px 0 6px;flex-wrap:wrap}.stp i{font-style:normal;font-size:10px;padding:2px 8px;border-radius:980px;background:var(--soft);color:var(--mut)}.stp i.on{background:var(--grn);color:#fff}@media(max-width:560px){.ic{flex-direction:column}.ic img,.ph{width:100%;height:140px}}
-.pipe{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:stretch}.node{flex:1 1 140px;background:var(--soft);border-radius:14px;padding:12px;text-align:center;font-size:14px}.node.pend{outline:1.5px dashed var(--line);opacity:.65}.node p{font-size:12px;margin:3px 0 0}.bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--g)}
-.mapw{display:grid;gap:14px;grid-template-columns:minmax(0,2fr) minmax(240px,1fr)}svg.map{width:100%;border-radius:20px;background:var(--soft)}.pulse{animation:pl 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pl{from{transform:scale(.6);opacity:.8}to{transform:scale(2.2);opacity:0}}
-#mdl{position:fixed;inset:0;background:#0007;backdrop-filter:blur(10px);display:none;place-items:center;z-index:50;padding:20px}#mdl.on{display:grid}.mc{max-width:400px;width:100%}.mc img{width:100%;border-radius:12px;margin-bottom:10px}.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:980px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none;max-width:90%}.toast.on{opacity:1}
-@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:6px;border:0}.side .lk{width:auto;white-space:nowrap}.side .prof,.side .stc,.side .sos,.side h5,.side .logo,.side #bk{display:none}.nav a{display:none}.nav .sp+*{display:block}}
-.lmap{height:540px;border-radius:20px;overflow:hidden;background:var(--soft);z-index:0}.leaflet-container{font:inherit}.loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:13px;color:var(--mut)}.loc select{padding:6px 10px;border-radius:980px;border:1px solid var(--line);background:var(--card);font-size:13px;max-width:100%}.tel{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important}.li{display:flex;gap:10px;background:var(--soft);border-radius:14px;padding:10px;margin-bottom:10px;font-size:13px;border-left:3px solid var(--red)}.li img{width:120px;height:90px;object-fit:cover;border-radius:10px;flex:none}.li p{margin:2px 0;font-size:12.5px}@media(max-width:560px){.li{flex-direction:column}.li img{width:100%;height:160px}}.jc{border-left-color:var(--org)}
-.svc{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}.svc .fc{padding:18px}
-.lab>*,.two>*,.mapw>*,.main,.pgs{min-width:0}#locTxt{word-break:break-word}.tel b{font-variant-numeric:tabular-nums}
-.ic{border-left:4px solid var(--org);align-items:flex-start;box-shadow:0 1px 2px #0000000d;transition:box-shadow .2s}.ic:hover{box-shadow:0 6px 24px #0000001a}.ic.CRITICAL{border-left-color:var(--red)}.ic.HIGH{border-left-color:#ff6a3d}.ic.LOW{border-left-color:var(--grn)}.ic.done{opacity:.72}
-.ic img,.ic .ph{width:168px;height:116px}.ih{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.ih b{font-size:15px}.ih .tp{font-weight:600}.ih .bd{margin-left:0}.ih time{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
-.st{font-size:10.5px;padding:2px 8px;border-radius:980px;background:var(--soft);color:var(--mut);font-weight:600}.st.Resolved{background:#30d15822;color:var(--grn)}.st.Crew{background:#2997ff22;color:var(--g)}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 2px;font-size:13px;color:var(--mut)}.meta span{white-space:nowrap}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.why{font-size:12.5px;margin:4px 0 0}
-.auths{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:10px 0 8px}.au{background:var(--soft);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}.au .ah{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:600}.au .ah small{font-weight:500;color:var(--mut)}
-.seg{display:flex;gap:3px}.seg i{flex:1;height:5px;border-radius:9px;background:var(--line)}.seg i.on{background:var(--grn)}.au .b{align-self:flex-start;margin-top:2px}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}.kpi div{background:var(--soft);border-radius:14px;padding:10px 12px}.kpi b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em}.kpi span{font-size:12px;color:var(--mut)}
-@media(max-width:560px){.ic img,.ic .ph{width:100%;height:170px}.ih time{margin-left:0}}
-table.bm-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}table.bm-tbl th{padding:8px 6px;text-align:left;border-bottom:2px solid var(--line);color:var(--mut);font-weight:600}table.bm-tbl td{padding:9px 6px;border-bottom:1px solid var(--line)}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ROADNETRA AI — Intelligent Road Safety</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="rn-sentra-wrap">
 
-:root{--b1:rgba(0,113,227,.2);--b2:rgba(191,90,242,.18);--b3:rgba(48,209,88,.16)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--b1:rgba(41,151,255,.28);--b2:rgba(191,90,242,.26);--b3:rgba(255,55,95,.18)}}
-:root[data-theme=dark]{--b1:rgba(41,151,255,.28);--b2:rgba(191,90,242,.26);--b3:rgba(255,55,95,.18)}
-.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.bgfx i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;will-change:transform}
-.bgfx i:nth-child(1){left:-18vmax;top:-22vmax;background:radial-gradient(closest-side,var(--b1),transparent);animation:d1 26s ease-in-out infinite alternate}
-.bgfx i:nth-child(2){right:-22vmax;top:8vh;background:radial-gradient(closest-side,var(--b2),transparent);animation:d2 32s ease-in-out infinite alternate}
-.bgfx i:nth-child(3){left:22vw;bottom:-34vmax;background:radial-gradient(closest-side,var(--b3),transparent);animation:d3 38s ease-in-out infinite alternate}
-@keyframes d1{to{transform:translate(20vmax,14vmax) scale(1.2)}}@keyframes d2{to{transform:translate(-18vmax,12vmax) scale(.85)}}@keyframes d3{to{transform:translate(-16vmax,-10vmax) scale(1.15)}}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
-.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
-.fc{position:relative;overflow:hidden}.fc>*{position:relative}.fc::before{content:"";position:absolute;inset:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,0),rgba(41,151,255,.2),transparent 65%);opacity:0;transition:opacity .3s}.fc:hover::before{opacity:1}
-.fc .ic2{color:var(--g);animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
-.fc.st::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--g);opacity:0;animation:stg 8s infinite;animation-delay:var(--d);pointer-events:none}@keyframes stg{0%,25%{opacity:1}30%,100%{opacity:0}}
-.fc.st:nth-child(2) .ic2{color:#bf5af2}.fc.st:nth-child(3) .ic2{color:#ff9f0a}.fc.st:nth-child(4) .ic2{color:var(--grn)}
-.hero h1 em{background:linear-gradient(90deg,#2997ff,#bf5af2,#ff375f,#ff9f0a,#2997ff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gs 7s linear infinite}@keyframes gs{to{background-position:250% 0}}
-.b:active{transform:scale(.95)}.g4 .sc:nth-child(1) b{color:var(--g)}.g4 .sc:nth-child(2) b{color:var(--grn)}.g4 .sc:nth-child(3) b{color:var(--red)}.g4 .sc:nth-child(4) b{color:#bf5af2}.sc{transition:transform .25s}.sc:hover{transform:translateY(-3px)}
-.scene::after{content:"";position:absolute;top:0;bottom:0;width:90px;left:-100px;background:linear-gradient(90deg,transparent,rgba(41,151,255,.18),transparent);animation:scan 6s linear infinite;pointer-events:none}@keyframes scan{to{left:105%}}
-.tw{animation:tw 3.5s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}.hl{animation:hd 18s ease-in-out infinite alternate}.hl.h2{animation-duration:11s}@keyframes hd{to{transform:translateX(-34px)}}
-.dsh{animation:dsh 1s linear infinite}@keyframes dsh{to{stroke-dashoffset:-30}}.bl{animation:bk 1.2s infinite}@keyframes bk{50%{opacity:.2}}.sw2{animation:sw2 5s ease-in-out infinite alternate}@keyframes sw2{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-.car{animation:drv 9s ease-in infinite;transform:translate(512px,296px) scale(.12)}@keyframes drv{0%{transform:translate(512px,296px) scale(.12);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translate(640px,425px) scale(1.15);opacity:0}}
-.cb,.cbt{animation:kc 9s infinite}@keyframes kc{0%,45%{opacity:0}52%,90%{opacity:1}100%{opacity:0}}
-.lb{font:600 14px -apple-system,Inter,sans-serif}.pb1{animation:ka 9s infinite}.pb2{animation:kg 9s infinite}.ta{animation:k1 9s infinite}.tb{animation:k2 9s infinite}.tc{animation:k3 9s infinite}.td{animation:kg 9s infinite}
-.ta,.tb,.tc,.pb1,.pb2,.td{opacity:0}@keyframes ka{0%,4%{opacity:0}6%,58%{opacity:1}60%,100%{opacity:0}}@keyframes kg{0%,60%{opacity:0}64%,94%{opacity:1}100%{opacity:0}}@keyframes k1{0%,4%{opacity:0}6%,19%{opacity:1}21%,100%{opacity:0}}@keyframes k2{0%,20%{opacity:0}22%,36%{opacity:1}38%,100%{opacity:0}}@keyframes k3{0%,38%{opacity:0}40%,58%{opacity:1}60%,100%{opacity:0}}
-.mv{animation:mv 2.4s ease-in-out infinite alternate}@keyframes mv{to{transform:translate(9px,9px)}}.sw{animation:swg 2.4s ease-in-out infinite alternate;transform-origin:20px 14px}@keyframes swg{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}.rg{animation:rg 2s ease-out infinite;transform-origin:20px 26px;transform-box:view-box}.rg.d2{animation-delay:1s}@keyframes rg{from{transform:scale(.4);opacity:1}to{transform:scale(2);opacity:0}}
-.flow{width:100%;height:auto;border-radius:16px;background:var(--soft)}.flow .bx{fill:var(--card);stroke:var(--line);stroke-width:1.5;transition:fill .4s,stroke .3s}.flow .bx2{fill:none;stroke:var(--line);stroke-width:1.5}.flow text{fill:var(--ink);font:600 13px -apple-system,Inter,sans-serif}.flow .sm{fill:var(--mut);font-weight:500;font-size:11px}.flow .lbl{paint-order:stroke;stroke:var(--soft);stroke-width:4px}
-.flow .ln{stroke:var(--mut);stroke-width:1.6;fill:none;stroke-dasharray:5 5;animation:dm 1.2s linear infinite}@keyframes dm{to{stroke-dashoffset:-20}}.flow .nd{cursor:pointer}.flow .nd:hover .bx{stroke:var(--g)}.flow .pend{opacity:.7}
-.flow .ok .bx{stroke:var(--grn)}.flow .no .bx{stroke:var(--red)}.flow .ok.hit .bx{fill:rgba(48,209,88,.35)}.flow .no.hit .bx{fill:rgba(255,59,48,.3)}.flow #jd .bx{stroke:var(--g);animation:jp 2.4s ease-in-out infinite}@keyframes jp{50%{stroke-width:4}}
-.xr .hm,.xr .dt,.xr .jd{opacity:0;transition:opacity .5s}.xr[data-ly=hm] .hm,.xr[data-ly=dt] .dt,.xr[data-ly=jd] .jd{opacity:1}.pu{animation:pu 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{50%{transform:scale(1.18)}}.scn{animation:sc2 3s linear infinite}@keyframes sc2{from{transform:translateY(-10px)}to{transform:translateY(250px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-</style></head><body><div class="bgfx"><i></i><i></i><i></i></div>
-<div id="land">
-<div class="nav"><div class="logo"><i>◉</i>RoadNetra</div><a data-s="feat">Features</a><a data-s="how">How it works</a><a data-l="lab">Live Lab</a><a data-l="arch">AI Model</a><a data-l="city">City Map</a><span class="sp"></span><button class="b dk" data-l="ov">Launch console</button></div>
-<div class="hero"><span class="pill">IEEE Hackathon 2026 · Problem 03.1 · Vision in the Wild</span><h1>Sadak Ko Dekho,<br><em>Jaan Bachao</em></h1><p>RoadNetra turns passive CCTV into a guardian. It finds potholes and accidents, double-checks itself with a Judge Engine, and alerts the right authority in seconds.</p><div class="row" style="justify-content:center"><button class="b" data-l="lab">Try the Live Lab ↗</button><button class="b g" data-s="how">How it works ▶</button></div></div>
-<div class="scene"><svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset=".6" stop-color="#1b2450"/><stop offset="1" stop-color="#3a2f63"/></linearGradient><radialGradient id="cone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#2997ff" stop-opacity=".6"/><stop offset="1" stop-color="#2997ff" stop-opacity="0"/></radialGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3f"/><stop offset="1" stop-color="#1c1c1e"/></linearGradient></defs><rect width="1000" height="440" fill="url(#sk)"/><circle class="tw" cx="263" cy="161" r="1.8" fill="#fff" style="animation-delay:-0.5s"/><circle class="tw" cx="957" cy="164" r="1.4" fill="#fff" style="animation-delay:-2.5s"/><circle class="tw" cx="87" cy="165" r="1" fill="#fff" style="animation-delay:-3.6s"/><circle class="tw" cx="500" cy="76" r="1.8" fill="#fff" style="animation-delay:-0.9s"/><circle class="tw" cx="754" cy="130" r="1.8" fill="#fff" style="animation-delay:-3.3s"/><circle class="tw" cx="507" cy="111" r="1.8" fill="#fff" style="animation-delay:-3.4s"/><circle class="tw" cx="257" cy="172" r="1" fill="#fff" style="animation-delay:-3.5s"/><circle class="tw" cx="555" cy="109" r="1.8" fill="#fff" style="animation-delay:-0.1s"/><circle class="tw" cx="815" cy="26" r="1" fill="#fff" style="animation-delay:-3.0s"/><circle class="tw" cx="625" cy="20" r="1.4" fill="#fff" style="animation-delay:-3.1s"/><circle class="tw" cx="863" cy="78" r="1.4" fill="#fff" style="animation-delay:-2.4s"/><circle class="tw" cx="962" cy="109" r="1.8" fill="#fff" style="animation-delay:-3.2s"/><circle class="tw" cx="457" cy="111" r="1.8" fill="#fff" style="animation-delay:-3.2s"/><circle class="tw" cx="475" cy="44" r="1.4" fill="#fff" style="animation-delay:-0.4s"/><circle class="tw" cx="159" cy="136" r="1" fill="#fff" style="animation-delay:-1.0s"/><circle class="tw" cx="708" cy="121" r="1.8" fill="#fff" style="animation-delay:-3.4s"/><circle class="tw" cx="451" cy="139" r="1.4" fill="#fff" style="animation-delay:-2.3s"/><circle class="tw" cx="566" cy="159" r="1.4" fill="#fff" style="animation-delay:-2.3s"/><circle class="tw" cx="945" cy="96" r="1.8" fill="#fff" style="animation-delay:-3.7s"/><circle class="tw" cx="49" cy="81" r="1.8" fill="#fff" style="animation-delay:-2.7s"/><circle class="tw" cx="187" cy="188" r="1.4" fill="#fff" style="animation-delay:-3.9s"/><circle class="tw" cx="946" cy="156" r="1.8" fill="#fff" style="animation-delay:-0.4s"/><circle class="tw" cx="691" cy="64" r="1.8" fill="#fff" style="animation-delay:-3.3s"/><circle class="tw" cx="607" cy="78" r="1.4" fill="#fff" style="animation-delay:-0.5s"/><circle class="tw" cx="513" cy="173" r="1.4" fill="#fff" style="animation-delay:-0.4s"/><circle class="tw" cx="839" cy="27" r="1.4" fill="#fff" style="animation-delay:-3.6s"/><circle class="tw" cx="40" cy="85" r="1.4" fill="#fff" style="animation-delay:-3.1s"/><circle class="tw" cx="913" cy="40" r="1" fill="#fff" style="animation-delay:-2.4s"/><circle cx="860" cy="80" r="28" fill="#f5f5f7"/><circle cx="848" cy="72" r="26" fill="#1b2450"/><rect x="20" y="255" width="50" height="65" fill="#161a3a"/><rect class="tw" x="61" y="282" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.8s"/><rect class="tw" x="41" y="276" width="4" height="5" fill="#ffd60a" style="animation-delay:-5.0s"/><rect class="tw" x="43" y="261" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.4s"/><rect class="tw" x="62" y="263" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.7s"/><rect class="tw" x="50" y="279" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.1s"/><rect x="74" y="255" width="48" height="65" fill="#161a3a"/><rect class="tw" x="98" y="284" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.8s"/><rect class="tw" x="102" y="285" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.3s"/><rect class="tw" x="111" y="285" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.2s"/><rect class="tw" x="113" y="267" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.1s"/><rect x="136" y="226" width="42" height="94" fill="#161a3a"/><rect class="tw" x="160" y="278" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.6s"/><rect class="tw" x="169" y="251" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.2s"/><rect class="tw" x="148" y="265" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.5s"/><rect class="tw" x="150" y="232" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.9s"/><rect class="tw" x="158" y="252" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.1s"/><rect x="189" y="243" width="44" height="77" fill="#161a3a"/><rect class="tw" x="214" y="278" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.8s"/><rect class="tw" x="215" y="287" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.5s"/><rect x="246" y="258" width="41" height="62" fill="#161a3a"/><rect class="tw" x="271" y="264" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.8s"/><rect class="tw" x="258" y="284" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.3s"/><rect x="298" y="220" width="45" height="100" fill="#161a3a"/><rect class="tw" x="325" y="249" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.6s"/><rect class="tw" x="325" y="259" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.5s"/><rect class="tw" x="326" y="239" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.9s"/><rect x="345" y="244" width="44" height="76" fill="#161a3a"/><rect class="tw" x="381" y="264" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.3s"/><rect class="tw" x="366" y="265" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.6s"/><rect class="tw" x="376" y="291" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.5s"/><rect class="tw" x="355" y="288" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.6s"/><rect x="396" y="232" width="47" height="88" fill="#161a3a"/><rect class="tw" x="410" y="243" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.7s"/><rect class="tw" x="413" y="274" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.3s"/><rect class="tw" x="414" y="288" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.6s"/><rect class="tw" x="433" y="250" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.6s"/><rect class="tw" x="411" y="255" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.7s"/><rect x="458" y="250" width="46" height="70" fill="#161a3a"/><rect class="tw" x="470" y="282" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.5s"/><rect class="tw" x="479" y="285" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.7s"/><rect class="tw" x="488" y="274" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.1s"/><rect class="tw" x="488" y="258" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.6s"/><rect x="508" y="260" width="32" height="60" fill="#161a3a"/><rect class="tw" x="531" y="282" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.2s"/><rect class="tw" x="519" y="267" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.7s"/><rect class="tw" x="528" y="275" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.7s"/><rect class="tw" x="519" y="268" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.3s"/><rect class="tw" x="521" y="269" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.1s"/><rect x="542" y="195" width="27" height="125" fill="#161a3a"/><rect class="tw" x="559" y="274" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.2s"/><rect class="tw" x="561" y="216" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.9s"/><rect class="tw" x="555" y="231" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.3s"/><rect x="579" y="208" width="43" height="112" fill="#161a3a"/><rect class="tw" x="590" y="257" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.6s"/><rect class="tw" x="613" y="221" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.8s"/><rect x="627" y="192" width="29" height="128" fill="#161a3a"/><rect class="tw" x="636" y="228" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.0s"/><rect class="tw" x="635" y="198" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.4s"/><rect x="667" y="209" width="53" height="111" fill="#161a3a"/><rect class="tw" x="688" y="246" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.3s"/><rect class="tw" x="704" y="281" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.1s"/><rect x="729" y="260" width="36" height="60" fill="#161a3a"/><rect class="tw" x="757" y="270" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.2s"/><rect class="tw" x="734" y="268" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.4s"/><rect x="767" y="249" width="53" height="71" fill="#161a3a"/><rect class="tw" x="791" y="265" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.6s"/><rect class="tw" x="793" y="279" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.2s"/><rect class="tw" x="808" y="274" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.8s"/><rect class="tw" x="783" y="276" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.1s"/><rect class="tw" x="779" y="290" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.0s"/><rect x="833" y="250" width="38" height="70" fill="#161a3a"/><rect class="tw" x="838" y="279" width="4" height="5" fill="#ffd60a" style="animation-delay:-2.3s"/><rect class="tw" x="857" y="290" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.9s"/><rect class="tw" x="862" y="258" width="4" height="5" fill="#ffd60a" style="animation-delay:-3.1s"/><rect x="879" y="213" width="27" height="107" fill="#161a3a"/><rect class="tw" x="893" y="272" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.8s"/><rect class="tw" x="896" y="277" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.1s"/><rect class="tw" x="889" y="287" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.4s"/><rect class="tw" x="885" y="273" width="4" height="5" fill="#ffd60a" style="animation-delay:-1.1s"/><rect class="tw" x="887" y="222" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.7s"/><rect x="913" y="227" width="54" height="93" fill="#161a3a"/><rect class="tw" x="946" y="277" width="4" height="5" fill="#ffd60a" style="animation-delay:-0.6s"/><rect class="tw" x="959" y="287" width="4" height="5" fill="#ffd60a" style="animation-delay:-4.4s"/><path class="hl" d="M-60 300C200 220 330 290 520 250S850 200 1060 260V440H-60Z" fill="#1d2145"/><path class="hl h2" d="M-60 345C250 295 500 355 1060 305V440H-60Z" fill="#14172f"/><path d="M455 292H565L735 440H345Z" fill="url(#rd)"/><path d="M458 292L350 440M562 292L730 440" stroke="#f5f5f7" stroke-opacity=".4" stroke-width="3" fill="none"/><path class="dsh" d="M510 292L540 440" stroke="#ffd60a" stroke-width="5" fill="none" stroke-dasharray="16 14"/>
-<rect x="190" y="150" width="7" height="190" fill="#f5f5f7"/><rect x="160" y="140" width="70" height="26" rx="9" fill="#f5f5f7"/><circle class="bl" cx="195" cy="153" r="7" fill="#2997ff"/><polygon class="sw2" style="transform-origin:195px 160px" points="195,160 80,340 310,340" fill="url(#cone)"/>
-<ellipse cx="445" cy="402" rx="34" ry="11" fill="#050505"/><rect class="pb1" x="405" y="384" width="80" height="36" rx="4" fill="none" stroke="#ff9f0a" stroke-width="3"/><rect class="pb2" x="405" y="384" width="80" height="36" rx="4" fill="rgba(48,209,88,.2)" stroke="#30d158" stroke-width="3"/>
-<text class="lb ta" x="405" y="376" fill="#ff9f0a">candidate 1/3</text><text class="lb tb" x="405" y="376" fill="#ff9f0a">candidate 2/3</text><text class="lb tc" x="405" y="376" fill="#ff9f0a">candidate 3/3</text><text class="lb td" x="405" y="376" fill="#30d158">approved ✓ PWD notified</text>
-<g class="car"><ellipse cx="0" cy="4" rx="48" ry="6" fill="#0006"/><rect x="-40" y="-26" width="80" height="26" rx="8" fill="#e5484d"/><rect x="-26" y="-42" width="52" height="20" rx="8" fill="#c2383d"/><rect x="-20" y="-38" width="40" height="12" rx="4" fill="#9ad0ff"/><circle cx="-24" cy="0" r="7" fill="#111"/><circle cx="24" cy="0" r="7" fill="#111"/><rect x="-38" y="-18" width="8" height="5" rx="2" fill="#ffd60a"/><rect x="30" y="-18" width="8" height="5" rx="2" fill="#ffd60a"/><rect class="cb" x="-52" y="-50" width="104" height="64" fill="none" stroke="#ff453a" stroke-width="3" stroke-dasharray="6 4"/><text class="lb cbt" x="-52" y="-56" fill="#ff453a">car 91% ✕ rejected</text></g></svg>
-<div class="fl" style="left:24px;top:24px"><small>Cam 07 · MG Road</small><b>3/3 frames</b><small>conf ≥ 0.55 · alert raised</small></div><div class="fl" style="right:24px;top:30px;animation-delay:-2s"><small>Judge Engine</small><b>Car = 91% ✕ rejected</b><small>Not a road defect</small></div><div class="fl" style="right:24px;bottom:20px;animation-delay:-1s"><small>Dispatched to</small><b>Municipal PWD</b><small>SLA 24 h · work order #RN-1004</small></div></div>
-<div class="strip"><small>DISPATCHES TO</small><div><span>MUNICIPAL PWD</span><span>·</span><span>NHAI</span><span>·</span><span>EMERGENCY 112</span><span>·</span><span>TRAFFIC POLICE</span><span>·</span><span>HOSPITALS</span></div></div>
-<div class="sec" id="feat"><span class="pill">Overview</span><h2>Simplify How You Watch Every Road.</h2><p>Fewer false alarms, faster response, one connected platform for every authority.</p><div class="tabs" id="tabs"></div><div class="g3" id="tc"></div></div>
-<div class="sec" id="how"><span class="pill">How it works</span><h2>Four steps from pixel to action</h2><div class="g3"><div class="fc st" style="--d:0s"><div class="ic2"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="24" height="18" rx="4"/><path d="M28 18l8-5v14l-8-5z"/><circle class="bl" cx="10" cy="17" r="2" fill="#ff3b30" stroke="none"/></svg></div><h3>Capture</h3><p>Upload a clip or use your laptop camera.</p></div><div class="fc st" style="--d:2s"><div class="ic2"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="5" stroke-dasharray="3 3"/><g class="mv"><circle cx="16" cy="16" r="7"/><path d="M21 21l8 8"/></g></svg></div><h3>Detect</h3><p>Model A finds road damage. Model B flags severe accidents.</p></div><div class="fc st" style="--d:4s"><div class="ic2"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sw"><path d="M20 8v24M8 14h24"/><path d="M8 14l-4 10h8zM32 14l-4 10h8z"/></g><path d="M12 34h16"/></svg></div><h3>Judge</h3><p>Cars, people and shadows are rejected. Real hazards are approved after 3 frames.</p></div><div class="fc st" style="--d:6s"><div class="ic2"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="26" r="3" fill="currentColor"/><circle class="rg" cx="20" cy="26" r="6"/><circle class="rg d2" cx="20" cy="26" r="6"/><path d="M20 26L32 8"/></svg></div><h3>Dispatch</h3><p>Severity is scored and the right team is alerted with evidence.</p></div></div></div>
-<div class="cta"><h2>Ready to turn cameras into guardians?</h2><p>Open the console, run the demo road, and watch an alert travel from detection to resolution.</p><button class="b" data-l="ov">Launch console ↗</button></div><div style="height:50px"></div></div>
+<div class="rn-frame"><div class="rn-frame-pad">
+  <section class="rn-hero-stage" id="stage">
+    <div class="rn-bg-atmo">
+      <div class="rn-orb"></div>
+      <div class="rn-contour rn-c3"></div><div class="rn-contour rn-c1"></div><div class="rn-contour rn-c2"></div>
+      <svg class="rn-rays" viewBox="0 0 1000 700" preserveAspectRatio="none">
+        <g>
+          <line x1="470" y1="330" x2="0" y2="40"/><line x1="450" y1="470" x2="0" y2="250"/><line x1="440" y1="610" x2="0" y2="470"/>
+          <line x1="530" y1="330" x2="1000" y2="40"/><line x1="550" y1="470" x2="1000" y2="250"/><line x1="560" y1="610" x2="1000" y2="470"/>
+        </g>
+      </svg>
+      <div class="rn-sweep"></div>
+    </div>
 
-<div id="app" class="shell" hidden>
-<aside class="side"><div class="logo"><i>◉</i>RoadNetra</div><button class="b g sm" id="bk">← Landing page</button>
-<div class="prof"><b>Control Room</b><p style="margin:0;font-size:13px">Team ESPADA</p><select id="role" aria-label="Role"><option value="ops">Main Operations</option><option value="pwd">Municipal · PWD · NHAI</option><option value="hosp">Hospital</option><option value="pol">Traffic Police</option></select></div>
-<h5>MAIN</h5><button class="lk on" data-pg="ov">Overview</button><button class="lk" data-pg="lab">Live Lab</button><button class="lk" data-pg="arch">Architecture &amp; Benchmarks</button><button class="lk" data-pg="city">City Map</button><h5>AUTHORITY</h5><button class="lk" data-pg="inc">My Dashboard</button><a href="/pwd" target="_blank" class="lk" style="text-decoration:none">🏗️ PWD / NHAI ↗</a><a href="/hospital" target="_blank" class="lk" style="text-decoration:none">🏥 Hospital 108 ↗</a><a href="/police" target="_blank" class="lk" style="text-decoration:none">🚔 Traffic Police ↗</a>
-<div class="stc"><span class="dot"></span><b>YOLOv8 Edge: Online</b><br>Judge Engine: Connected<br>Multi-Agency Relays: Active</div><button class="sos" id="sos">🚑 112 Emergency<br><small>Tap to call (demo)</small></button></aside>
-<div class="main"><div class="top"><h3 id="ttl">Overview</h3><input id="q" placeholder="Search incidents…" aria-label="Search"><button class="b sm" id="bNew">+ New scan</button><button class="on up" id="net">● Online</button><button class="b g sm" id="thm">◐</button></div>
-<div class="pgs">
-<section id="g-ov"><div class="card"><span class="pill">AI-Assisted Road Intelligence</span><h2 style="font-size:36px;margin:12px 0">Smart road safety, powered by AI.</h2><p>Detect, verify and dispatch road hazards with one connected platform.</p><div class="row"><button class="b" data-pg="lab">Open Live Lab ↗</button><button class="b g" data-pg="city">City Map</button><button class="b g" data-pg="inc">My dashboard</button></div></div>
-<div class="g4" id="st1"></div><div class="two"><div><div class="ban" data-pg="lab"><div style="font-size:42px">📹</div><div><span class="pill" style="background:#2c2c2e;color:#2997ff">Live vision</span><h2 style="margin-top:8px">Scan new road footage</h2><p>Judge-verified detections with severity and automatic routing.</p></div><button class="b">→</button></div><h3 style="margin:26px 0 12px">Services</h3><div class="g3 svc"><div class="fc" data-pg="lab" style="cursor:pointer"><div class="ic2">🎬</div><h3>Live Lab</h3><p>Video &amp; webcam</p></div><div class="fc" data-pg="arch" style="cursor:pointer"><div class="ic2">🧠</div><h3>Architecture</h3><p>Pipeline &amp; benchmarks</p></div><div class="fc" data-pg="city" style="cursor:pointer"><div class="ic2">🗺️</div><h3>City Map</h3><p>Live incident pins</p></div><div class="fc" data-pg="inc" style="cursor:pointer"><div class="ic2">🛡️</div><h3>Authorities</h3><p>PWD, NHAI, hospital, police</p></div></div></div>
-<div class="card"><h3>Instant Hazard Identifier</h3><p>Drop a road video to start scanning.</p><div class="dz" id="dz"><div style="font-size:32px">⬆️</div><b>Upload or take video</b><p style="margin:0;font-size:14px">Click or drop a file</p></div><b>Quick samples:</b><div><span class="chip" data-sm="day">Demo road</span><span class="chip" data-sm="acc">Accident photo</span><span class="chip" data-sm="night">Night glare</span><span class="chip" data-sm="rain">Monsoon rain</span></div></div></div></section>
+    <div class="rn-notch">
+      <svg viewBox="0 0 430 84"><path d="M0 30H20C48 30 54 34 70 50L86 66Q96 78 116 78H314Q334 78 344 66L360 50C376 34 382 30 410 30H430V0H0Z"/></svg>
+      <a href="/">ROADNETRA AI</a>
+    </div>
 
-<section id="g-lab" hidden><div class="stepper" id="stp"><span>Capture</span><span>Detect</span><span>Judge</span><span>Dispatch</span></div><div class="lab"><div class="card"><div class="drop" id="drop"><canvas id="cv" width="640" height="360"></canvas><div class="dh" id="dh">Drop a video here, or press Run demo road</div></div><video id="vid" muted playsinline></video>
-<div class="loc"><span>Camera / location</span><select id="camSel" aria-label="Camera or location"></select></div>
-<div class="loc" id="locTxt">📍 Loading location…</div>
-<div class="row"><button class="b" id="bDemo">Run demo road</button><button class="b g" id="bUpload">Upload video / photo</button><input id="file" type="file" accept="video/*,image/*,.mp4,.mov,.avi,.mkv,.webm,.m4v,.jpg,.jpeg,.png,.webp" style="display:none"><button class="b g" id="bCam">Laptop camera</button><button class="b g" id="bAcc">Try accident photo</button><button class="b g" id="bStop">Stop</button></div>
-<div class="tel"><div><b id="tF">0</b><span>render FPS</span></div><div><b id="tB">0</b><span>Model B FPS</span></div><div><b id="tL">0</b><span>Model B ms</span></div><div><b id="tA">0</b><span>Model A ms</span></div><div><b id="tC">0</b><span>candidates</span></div><div><b id="tR">0%</b><span>false alarms cut</span></div></div><p style="margin-top:10px;font-size:12.5px" id="mStat">Connecting to models…</p></div>
-<div class="card"><h3>Latest incident</h3><div id="lastInc"><p>Confirmed detections appear here with confidence, location and routing.</p></div><h3 style="margin-top:14px">Judge Engine</h3><p>Tap a card to inspect or override.</p><div class="feed" id="judge"><p>Waiting for video…</p></div></div></div><div id="st2"></div></section>
+    <nav class="rn-vexo-nav" style="width:100%;padding:16px 28px 0" aria-label="Primary">
+      <div class="rn-nav-side hide-sm">
+        <a href="/static/how-it-works.html">How It Works</a>
+        <a href="/static/architecture.html">Architecture</a>
+        <a href="/static/benchmarks.html">Benchmarks</a>
+      </div>
+      <div class="rn-nav-side hide-sm" style="margin-left:auto;margin-right:14px">
+        <a href="/static/cctv.html">CCTV Lab</a>
+        <a href="/static/live-map.html">Live Map</a>
+        <a href="/static/authorities.html">Authorities</a>
+      </div>
+      <div class="rn-vexo-actions">
+        <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+        <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+        <a href="/static/control-room.html" class="b dk sm">Control Room</a>
+        <a href="/mobile/" class="rn-round-icon" title="Public Mobile Map" aria-label="Public Mobile Map">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+        </a>
+        <button class="rn-mob-toggle" id="mobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
 
-<section id="g-arch" hidden>
-<div class="g4" style="margin-bottom:16px" id="bmKpi"></div>
-<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-top:0"><h3>Two-stage verification pipeline</h3><span class="pill"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAflBMVEUAAALy9foACl6syvgLJlEBHEkDIEs3gfQAASkACTlabo0zS28qePOgtdaSoLZzhaEAWFhZlvV7e3tEWnpqCyJ/fz//AAC0ah//fx////9uAG4AAP8ADTtVVap/f/+qqlUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmVc+MAAAAIHRSTlMA/Qr+16No/1eV//T//v7/Av8C/QYEAQMDAQIByQMCA7dJEAAAAANySURBVHja7ZfZmpswDEaNbbEZEwjZp+28/1tWkheWEHDma+/iiySjgR8t1rEQ4rM+618vSR9HOTcd70chf6CzbnpTSVTaaCjnJlha9v2pjM1wHXTwQN4r06KlNVW6T6hzyNxSWlzk3HRIVpKirLOwFNBt3mR78rMuE5WOF00KtOg2FxyZiqZpCvzWaVnH/5sghEq2Cg71TVEUTc/aKVLuLhWEMhCdECUmmnRQCRP+C2jlUvxAyGbKC6msrXJauBk2nXKhqWlozqPCLayb30wStHwv2U7bNrSwbkZ8o400ci3lbvmdjoIrXtqJCgVU3/fRR3clwHZwcfdllAfykuvv9yjI8crt4KYtAsAGqXXLOq2mgOKlkO9tS9DGcItqYJ1clNrURpMpBiRFDskYkaSk5w8OSvgE2NuWHWfGXQtPAQCIRKGpV+wT/wjFll4pxSP66KTLc+4y3nmTKxcEod8723v0Jx99wvXlv8lMu3uvewNqWYeVSpjQ1xVSlhptVco+KrleFIJ2tKtBjkqaN659hd8ZajkA8ThB602tPj1CdNxEL/EbuUqNpeDGGa9YR7GSu0veQGXKDLWpX+D3GLlKrV4L7NqzmAJB499CXgUKsE81/bgc13nEXCUceh4dJojyPEIgDJxJ+jLPpXOROYiRS5poSJFFIU9IdNL4tNXhjNgWwg5ZClHXzIXKFSExpIZm1EZoHrVjsm9SnscTKiPUnnEX3TDZinF3GFaTHcrf+/JfX5X/iuW3pn5d/jXUiou23mL16eSfR/7YdmMewNFjUFPUMkpCi0y62bfIsDVXrKAWZiMTU5ObFpKgFlG7eKY/AXYxElHLXHUImIDN6zDY/nQ7jIyH6Ig1ufTHe7Qlc2fW+mQsURtOtjT4v0AtOko6qccRnYYDQXQFtVFn94D8En7TWI9aDAlRyzysq1Fn78hG9gWuZqZ8Rq2chLk9RFCv+7EGcXjhsaaNY01buiKQ3OZYc59xtS5vHrVx0GLU7us4HkX4qMijonka/UC+MYwG1C6HUb/fN9tsIeRRO47HiFpUkvsz+2xgL0NocWAPoe3pdAJmXL0G1IZXCEatSJqLTHypsZUYUeteahC13duvR1YLPugfpyfUJirxDGvrSSc9oTbxlRZbFOaDzwK1770cv/smvFq85bv5DLWf9Vn/ef0FtnYkcFTD6QEAAAAASUVORK5CYII=" width="16" height="16"> live data flow · tap any block</span></div><svg class="flow" id="flow" viewBox="0 0 900 690" role="img" aria-label="Two-stage verification pipeline"><rect class="bx2" x="150" y="8" width="600" height="116" rx="16"/><text class="sm" x="168" y="30">STAGE 1 · PRIMARY DETECTORS (HIGH RECALL)</text><rect class="bx2" x="20" y="318" width="860" height="364" rx="16"/><text class="sm" x="38" y="668">STAGE 2 · SEMANTIC VERIFICATION (PRIORS + GEOMETRY)</text><path id="pA" class="ln" d="M310 106V180H400V220"/><path id="pB" class="ln" d="M590 106V180H500V220"/><path id="pL" class="ln" d="M400 272V300H215V372"/><path id="pR" class="ln" d="M500 272V300H685V372"/><path id="oL1" class="ln" d="M155 492V545H125V600"/><path id="oL2" class="ln" d="M275 492V545H345V600"/><path id="oR1" class="ln" d="M625 492V545H565V600"/><path id="oR2" class="ln" d="M745 492V545H785V600"/><g class="nd" data-i="a"><rect class="bx" x="180" y="46" width="260" height="60" rx="12"/><image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAflBMVEUAAALy9foACl6syvgLJlEBHEkDIEs3gfQAASkACTlabo0zS28qePOgtdaSoLZzhaEAWFhZlvV7e3tEWnpqCyJ/fz//AAC0ah//fx////9uAG4AAP8ADTtVVap/f/+qqlUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmVc+MAAAAIHRSTlMA/Qr+16No/1eV//T//v7/Av8C/QYEAQMDAQIByQMCA7dJEAAAAANySURBVHja7ZfZmpswDEaNbbEZEwjZp+28/1tWkheWEHDma+/iiySjgR8t1rEQ4rM+618vSR9HOTcd70chf6CzbnpTSVTaaCjnJlha9v2pjM1wHXTwQN4r06KlNVW6T6hzyNxSWlzk3HRIVpKirLOwFNBt3mR78rMuE5WOF00KtOg2FxyZiqZpCvzWaVnH/5sghEq2Cg71TVEUTc/aKVLuLhWEMhCdECUmmnRQCRP+C2jlUvxAyGbKC6msrXJauBk2nXKhqWlozqPCLayb30wStHwv2U7bNrSwbkZ8o400ci3lbvmdjoIrXtqJCgVU3/fRR3clwHZwcfdllAfykuvv9yjI8crt4KYtAsAGqXXLOq2mgOKlkO9tS9DGcItqYJ1clNrURpMpBiRFDskYkaSk5w8OSvgE2NuWHWfGXQtPAQCIRKGpV+wT/wjFll4pxSP66KTLc+4y3nmTKxcEod8723v0Jx99wvXlv8lMu3uvewNqWYeVSpjQ1xVSlhptVco+KrleFIJ2tKtBjkqaN659hd8ZajkA8ThB602tPj1CdNxEL/EbuUqNpeDGGa9YR7GSu0veQGXKDLWpX+D3GLlKrV4L7NqzmAJB499CXgUKsE81/bgc13nEXCUceh4dJojyPEIgDJxJ+jLPpXOROYiRS5poSJFFIU9IdNL4tNXhjNgWwg5ZClHXzIXKFSExpIZm1EZoHrVjsm9SnscTKiPUnnEX3TDZinF3GFaTHcrf+/JfX5X/iuW3pn5d/jXUiou23mL16eSfR/7YdmMewNFjUFPUMkpCi0y62bfIsDVXrKAWZiMTU5ObFpKgFlG7eKY/AXYxElHLXHUImIDN6zDY/nQ7jIyH6Ig1ufTHe7Qlc2fW+mQsURtOtjT4v0AtOko6qccRnYYDQXQFtVFn94D8En7TWI9aDAlRyzysq1Fn78hG9gWuZqZ8Rq2chLk9RFCv+7EGcXjhsaaNY01buiKQ3OZYc59xtS5vHrVx0GLU7us4HkX4qMijonka/UC+MYwG1C6HUb/fN9tsIeRRO47HiFpUkvsz+2xgL0NocWAPoe3pdAJmXL0G1IZXCEatSJqLTHypsZUYUeteahC13duvR1YLPugfpyfUJirxDGvrSSc9oTbxlRZbFOaDzwK1770cv/smvFq85bv5DLWf9Vn/ef0FtnYkcFTD6QEAAAAASUVORK5CYII=" x="190" y="56" width="40" height="40"/><text x="240" y="72">Model A</text><text class="sm" x="240" y="90">Infrastructure defects</text></g><g class="nd" data-i="b"><rect class="bx" x="460" y="46" width="260" height="60" rx="12"/><g transform="translate(478,56)"><rect width="40" height="40" rx="10" fill="#ff2d5522"/><path d="M8 27l4-10h16l4 10v5H8z" fill="none" stroke="#ff453a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="32" r="3" fill="#ff453a"/><circle cx="26" cy="32" r="3" fill="#ff453a"/><path d="M20 4v6M12 7l3 4M28 7l-3 4" stroke="#ff9f0a" stroke-width="2.5" stroke-linecap="round"/></g><text x="528" y="72">Model B</text><text class="sm" x="528" y="90">Severe accidents · live</text></g><text class="sm lbl" x="310" y="150" text-anchor="middle">candidate box</text><text class="sm lbl" x="590" y="150" text-anchor="middle">candidate box</text><g class="nd" data-i="j" id="jd"><rect class="bx" x="330" y="220" width="240" height="52" rx="26"/><text x="450" y="251" text-anchor="middle">Unified Judge Engine</text></g><text class="sm lbl" x="300" y="294" text-anchor="middle">for infrastructure</text><text class="sm lbl" x="600" y="294" text-anchor="middle">for accidents</text><g class="nd" data-i="d1"><polygon class="bx" points="215,372 335,452 215,532 95,452"/><text x="215" y="448" text-anchor="middle">Vehicle, person</text><text x="215" y="466" text-anchor="middle">or normal road?</text></g><g class="nd" data-i="d2"><polygon class="bx" points="685,372 805,452 685,532 565,452"/><text x="685" y="448" text-anchor="middle">Vehicles intact</text><text x="685" y="466" text-anchor="middle">or crumpled?</text></g><text class="sm lbl" x="125" y="538" text-anchor="middle">yes (car = 90%)</text><text class="sm lbl" x="345" y="538" text-anchor="middle">no (asphalt / sign)</text><text class="sm lbl" x="565" y="538" text-anchor="middle">intact, in lane</text><text class="sm lbl" x="785" y="538" text-anchor="middle">deformed / rolled</text><g class="nd no" id="bx1" data-i="r1"><rect class="bx" x="30" y="600" width="190" height="46" rx="12"/><text x="125" y="628" text-anchor="middle" style="font-size:12px">✕ Reject · car is not a defect</text></g><g class="nd ok" id="bx2" data-i="r2"><rect class="bx" x="250" y="600" width="190" height="46" rx="12"/><text x="345" y="628" text-anchor="middle" style="font-size:12px">✓ Approve defect</text></g><g class="nd no" id="bx3" data-i="r3"><rect class="bx" x="470" y="600" width="190" height="46" rx="12"/><text x="565" y="628" text-anchor="middle" style="font-size:12px">✕ Reject · traffic jam</text></g><g class="nd ok" id="bx4" data-i="r4"><rect class="bx" x="690" y="600" width="190" height="46" rx="12"/><text x="785" y="628" text-anchor="middle" style="font-size:12px">✓ Approve emergency alert</text></g><g id="tk"></g></svg><p id="fcap" style="margin-top:8px">Packets are candidate boxes. Watch them split at the Judge and land on an approve or reject outcome.</p><p id="fcnt" style="font-size:12px;margin:0">Processed 0 · Approved 0 · Rejected 0</p></div><div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:center;margin-top:0"><h3>Model X-ray</h3><div id="xb" class="tabs" style="margin:0"><button data-x="in" class="on">Input</button><button data-x="hm">Heatmap</button><button data-x="dt">Detect</button><button data-x="jd">Judge</button></div></div><svg class="flow xr" id="xr" data-ly="in" viewBox="0 0 520 250" role="img" aria-label="Model X-ray"><defs><radialGradient id="hg"><stop offset="0" stop-color="#ff3b30" stop-opacity=".9"/><stop offset=".5" stop-color="#ff9f0a" stop-opacity=".5"/><stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/></radialGradient></defs><rect width="520" height="250" fill="#14172f"/><path d="M200 90H320L470 250H50Z" fill="#3a3a3f"/><path class="dsh" d="M260 90L262 250" stroke="#ffd60a" stroke-width="4" stroke-dasharray="14 12"/><ellipse cx="215" cy="190" rx="30" ry="9" fill="#050505"/><g transform="translate(335 175)"><rect x="-34" y="-22" width="68" height="22" rx="7" fill="#e5484d"/><rect x="-22" y="-36" width="44" height="17" rx="7" fill="#c2383d"/><circle cx="-20" cy="0" r="6" fill="#111"/><circle cx="20" cy="0" r="6" fill="#111"/></g><g class="hm"><circle class="pu" cx="215" cy="190" r="52" fill="url(#hg)"/><circle class="pu" cx="335" cy="160" r="40" fill="url(#hg)" opacity=".7"/></g>
-<g class="dt"><rect x="175" y="172" width="80" height="36" fill="none" stroke="#ff9f0a" stroke-width="2.5"/><text x="175" y="166" fill="#ff9f0a" class="lb">pothole 0.87</text><rect x="293" y="132" width="86" height="50" fill="none" stroke="#ff9f0a" stroke-width="2.5"/><text x="293" y="126" fill="#ff9f0a" class="lb">car 0.91</text></g><g class="jd"><rect x="175" y="172" width="80" height="36" fill="rgba(48,209,88,.2)" stroke="#30d158" stroke-width="2.5"/><text x="175" y="166" fill="#30d158" class="lb">approved ✓</text><rect x="293" y="132" width="86" height="50" fill="rgba(255,59,48,.18)" stroke="#ff453a" stroke-width="2.5"/><text x="293" y="126" fill="#ff453a" class="lb">rejected ✕ car</text></g><rect class="scn" x="0" y="0" width="520" height="3" fill="#2997ff" opacity=".7"/></svg><p id="xcap" style="margin-top:8px">Input: the raw CCTV frame the detector receives.</p></div>
+    <div class="rn-nav-drawer" id="navDrawer">
+      <a href="/static/how-it-works.html">How It Works</a>
+      <a href="/static/architecture.html">Architecture</a>
+      <a href="/static/benchmarks.html">Benchmarks</a>
+      <a href="/static/cctv.html">CCTV Lab</a>
+      <a href="/static/live-map.html">Live Map</a>
+      <a href="/static/authorities.html">Authorities</a>
+      <a href="/mobile/">Mobile App</a>
+    </div>
 
-<div class="two" style="margin-top:18px">
-  <div class="card">
-    <h4>Detection Performance · Model A + Model B</h4>
-    <p style="font-size:13px;color:var(--mut);margin-bottom:12px">Model A: Unified Infrastructure validation set (7,639 annotations, 4 classes). Model B: untouched held-out test split (273 images: 244 accident, 29 normal traffic).</p>
-    <table class="bm-tbl">
-      <thead>
-        <tr><th>Class Name</th><th>Instances</th><th>Precision</th><th>Recall</th><th>mAP50</th></tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="5" style="font-size:12px;color:var(--mut);padding-top:4px">MODEL A · ROAD INFRASTRUCTURE (YOLOv8s @ 960)</td></tr>
-        <tr><td><strong>Damaged Traffic Signs</strong></td><td>1,240</td><td>93.4%</td><td>91.2%</td><td><span class="pill" style="background:#30d15822;color:#30d158">96.1%</span></td></tr>
-        <tr><td><strong>Faded Zebra Crossings</strong></td><td>1,080</td><td>78.5%</td><td>74.0%</td><td><span class="pill" style="background:#30d15822;color:#30d158">76.1%</span></td></tr>
-        <tr><td><strong>Potholes &amp; Road Cracks</strong></td><td>5,247</td><td>76.1%</td><td>72.8%</td><td><span class="pill" style="background:#30d15822;color:#30d158">74.7%</span></td></tr>
-        <tr><td><strong>Damaged Dividers / Barriers</strong></td><td>72</td><td>88.2%</td><td>70.1%</td><td><span class="pill" style="background:#ff9f0a22;color:#ff9f0a">82.3%*</span></td></tr>
-      </tbody>
-      <tbody id="bmModelB"></tbody>
-    </table>
-    <p style="font-size:12px;color:var(--mut);margin-top:10px">*The Stage-2 Judge Model eliminates 100% of moving vehicle false alarms on dividers. †Model B precision / recall are image-level on the test split at the pipeline threshold.</p>
+    <h1 class="rn-hero-h1" id="hl" data-t="Every road camera,&#10;verified safety action.">Every road camera,<br>verified safety action.</h1>
+    <p class="rn-hero-lead">AI road hazard surveillance. Real-time verification across CCTV, command room, authorities, and mobile.</p>
+    <div class="rn-hero-cta">
+      <a href="/static/cctv.html" class="b dk">Open CCTV Lab</a>
+      <a href="/static/live-map.html" class="b g">Live City Map</a>
+    </div>
+
+    <div class="rn-hero-about">
+      <div class="rn-avs"><i></i><i></i><i></i></div>
+      <div id="liveStat">Unified Judge Engine · PWD, NHAI, Police &amp; 108 Trauma synced live.</div>
+    </div>
+
+    <a href="/static/cctv.html" class="rn-vid-card" title="Open CCTV Detection">
+      <span class="rn-vid-rec">REC</span>
+      <b class="rn-vid-play"></b>
+      <span class="rn-vid-sub">CCTV Detection</span>
+    </a>
+
+    <div class="rn-fig" id="fig"></div>
+  </section>
+</div></div>
+
+<div class="rn-frame"><section class="rn-picks">
+  <div class="rn-eyebrow">Dual Vision Pipeline</div>
+  <div class="rn-head-split">
+    <h2 data-t="Two models working together,&#10;zero false noise.">Two models working together,<br>zero false noise.</h2>
+    <p>Trained detectors propose candidates; COCO context rules approve only real incidents.</p>
   </div>
-  <div class="card">
-    <h4>Pipeline Latency Profile</h4>
-    <p style="font-size:13px;color:var(--mut);margin:4px 0 0">Live = measured on this server right now (refreshes every 3 s while a scan runs).</p>
-    <div style="margin-top:12px" id="bmLatency"></div>
+  <div class="rn-cards-2">
+    <article class="rn-metal-card rv">
+      <iframe class="rn-anim-frame" src="/static/anim/anim1-cctv-detection.html" title="CCTV detection animation" loading="lazy"></iframe>
+      <a href="/static/cctv.html" class="rn-card-cta-float" style="top:auto;bottom:14px;left:16px;right:auto">Open CCTV Lab ↗</a>
+    </article>
+    <article class="rn-metal-card alt rv">
+      <iframe class="rn-anim-frame" src="/static/anim/anim2-ai-models-judge.html" title="Model A, Model B and Judge Engine animation" loading="lazy"></iframe>
+      <a href="/static/architecture.html" class="rn-card-cta-float" style="top:14px;right:16px">Inspect Judge ↗</a>
+    </article>
   </div>
+</section></div>
+
+<div class="rn-frame"><section class="rn-word-sec" id="word">
+  <div class="rn-big-word" id="big"></div>
+  <div class="rn-tile rn-t1">
+    <iframe class="rn-anim-frame" src="/static/anim/anim3-camera-view.html" title="Straight camera view detecting pothole and accident" loading="lazy"></iframe>
+  </div>
+  <div class="rn-tile rn-t2">
+    <iframe class="rn-anim-frame" src="/static/anim/anim4-agencies-notified.html" title="Government agencies notified after detection" loading="lazy"></iframe>
+  </div>
+  <div class="rn-tile rn-t3">
+    <iframe class="rn-anim-frame" src="/static/anim/anim5-public-app-map.html" title="Public app map live update" loading="lazy"></iframe>
+  </div>
+  <p class="rn-wp l">One SQLite WAL ledger connects roadside CCTV and citizen reports.</p>
+  <p class="rn-wp rt">Real-time SSE updates keep authorities and drivers synchronized.</p>
+</section></div>
+
+<div class="rn-feat3">
+  <div class="rv"><strong>98.2% Precision</strong>Held-out Model B evaluation across 266 test images.</div>
+  <div class="rv"><strong>3-Frame Filter</strong>Sustained confirmation suppresses single-frame noise.</div>
+  <div class="rv"><strong>4-Agency Sync</strong>Direct dispatch to PWD, NHAI, Police, and 108 Trauma.</div>
 </div>
 
-<div class="card" style="margin-top:18px">
-  <h4>Model B · Severe Accident · held-out test set</h4>
-  <div class="g4" style="margin-top:12px" id="bmModelBCard"></div>
+<div class="rn-frame" style="padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div style="font-size:12px;color:var(--mut)">ROADNETRA AI · <a href="/pwd" style="color:inherit">PWD</a> · <a href="/static/nhai.html" style="color:inherit">NHAI</a> · <a href="/police" style="color:inherit">Police</a> · <a href="/hospital" style="color:inherit">Hospital 108</a> · <a href="/mobile/" style="color:inherit">Mobile PWA</a></div>
+  <div style="font-size:11.5px;color:var(--dim);text-transform:uppercase">© 2026 ROADNETRA AI</div>
 </div>
 
-<h3 style="margin:28px 0 12px">Operational Robustness ('Vision in the Wild')</h3>
-<div class="g3">
-  <div class="fc">
-    <div style="font-size:24px;margin-bottom:6px">☀️ / 🌙</div>
-    <h3>Night Glare &amp; Illumination</h3>
-    <p style="font-size:13px;color:var(--mut)">Trained with heavy HSV saturation &amp; brightness jitter (<code>hsv_v=0.4, hsv_s=0.7</code>) to withstand blinding oncoming vehicle high-beams and dark unlit highway stretches.</p>
-  </div>
-  <div class="fc">
-    <div style="font-size:24px;margin-bottom:6px">💨 / 🌧️</div>
-    <h3>Camera Sway &amp; Motion Blur</h3>
-    <p style="font-size:13px;color:var(--mut)">Injected synthetic Gaussian &amp; motion blur with rotational jitter (<code>degrees=10.0</code>) to remain resilient when roadside poles sway in heavy monsoons and high winds.</p>
-  </div>
-  <div class="fc">
-    <div style="font-size:24px;margin-bottom:6px">🔍 / 🚗</div>
-    <h3>Occlusion &amp; Moving Vehicles</h3>
-    <p style="font-size:13px;color:var(--mut)">Full mosaic augmentations (<code>mosaic=1.0</code>) enable extraction of road defects partially hidden behind trucks, while Stage-2 Judge vetoes vehicle reflections.</p>
-  </div>
-</div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#6b6f73"/></linearGradient>
+    <g id="dome"><ellipse cx="150" cy="252" rx="92" ry="14" fill="#101012"/><path d="M60 236a90 100 0 01180 0z" fill="#dcdde0"/><path d="M60 236a90 100 0 01180 0z" fill="url(#shade)" opacity=".5"/><path d="M85 236a65 70 0 01130 0z" fill="#111"/><circle cx="150" cy="200" r="34" fill="#222" stroke="#666" stroke-width="3"/><circle cx="150" cy="200" r="16" fill="#050606"/><circle cx="144" cy="194" r="5" fill="#d97706" opacity=".9"/></g>
+    <g id="bullet"><rect x="40" y="110" width="190" height="80" rx="40" fill="#cfd1d4"/><rect x="70" y="100" width="130" height="14" rx="7" fill="#eceef0"/><rect x="190" y="118" width="50" height="64" rx="28" fill="#111"/><circle cx="215" cy="150" r="20" fill="#050606" stroke="#777" stroke-width="3"/><circle cx="210" cy="145" r="5" fill="#ef4444" opacity=".9"/><rect x="60" y="190" width="14" height="50" fill="#8b8d91"/><rect x="40" y="236" width="54" height="10" rx="5" fill="#8b8d91"/></g>
+  </defs>
+</svg>
 
-<div class="card" style="margin-top:16px;border-left:5px solid var(--g)">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <h4 style="margin:0">Model B Architectural Slot Status: READY FOR WEIGHTS</h4>
-    <span class="pill" style="background:#0071e322;color:#0071e3">PLUG-AND-PLAY DUAL-STREAM</span>
-  </div>
-  <p style="color:var(--mut);font-size:13px;margin:8px 0 12px 0">
-    The inference engine has been engineered with dual-stream architecture. Model B (<code>models/accident_best.pt</code>) runs on every frame the backend can process and confirms multi-vehicle pileups, rollovers and highway collisions over 3 frames.
-  </p>
-  <div style="display:flex;gap:18px;font-size:12px;flex-wrap:wrap">
-    <div><strong>Target Class:</strong> <code>severe_accident</code></div>
-    <div><strong>Input Resolution:</strong> <code>640x640 / 960x960</code></div>
-    <div><strong>Dispatch Pipeline:</strong> Hospital Trauma Bay &amp; Traffic Police</div>
-  </div>
-</div>
-</section>
-
-<section id="g-city" hidden><div id="mapRoot"></div></section><section id="g-inc" hidden><div id="incRoot"></div></section>
-</div></div></div>
-<div id="mdl"></div><div class="toast" id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const CFG=window.RN_CONFIG||{map:{center:[28.3589,76.9387],zoom:11},stream:{accidentWidth:640,infraWidth:1280,infraIntervalMs:1000,incidentPollMs:3000},cameras:[],defaultCameraId:'CAM-084'};
-const AU={pwd:'Municipal / State PWD',nhai:'NHAI',hosp:'108 Emergency & Hospital',pol:'Traffic Police'},ST=['Notified','Acknowledged','En route','Resolved'];
-const LABEL={pothole:'Pothole',damaged_sign:'Damaged sign',damaged_divider:'Damaged divider',faded_zebra_crossing:'Faded zebra crossing',severe_accident:'Severe accident'};
-const lbl=k=>LABEL[k]||String(k||'').replace(/_/g,' ');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* ---------- shared store: incidents always come from the backend ---------- */
-const S={inc:[],v:0,role:'ops',q:'',ok:0,rej:0,cand:0,sel:null,uniqueCounts:{pothole:0,damaged_sign:0,damaged_divider:0,faded_zebra_crossing:0,severe_accident:0},allUnique:[],loc:null,locCtx:{camera_id:CFG.defaultCameraId}},subs=new Set(),emit=()=>{S.v++;subs.forEach(f=>f())},sub=f=>(subs.add(f),()=>subs.delete(f));
-function mapInc(x){return{id:x.id,type:x.type,cat:x.category,sev:String(x.severity||'Medium').toUpperCase(),prio:x.priority||'P3',conf:Math.round(x.confidence_pct??(x.confidence||0)*100),
-  loc:x.location_name,lat:x.lat??(x.gps||[])[0],lng:x.lng??(x.gps||[])[1],cam:x.camera_id,thumb:x.image_url,crop:x.crop_url,a:{...(x.authority_status||{})},why:x.judge_reason,agency:x.assigned_agency,
-  status:x.status,time:x.timestamp,at:x.detected_at,sla:x.sla_due,slaH:x.sla_hours,frames:x.frames_confirmed,cost:x.repair_cost_est,model:x.model,merged:x.merged_count||0,sample:x.source==='seed',title:x.title}}
-const OPS_PORTAL={pwd:'pwd',hosp:'hospital',pol:'police'};S.ops={};
-async function syncOps(){const p=OPS_PORTAL[S.role];if(!p)return;try{const r=await fetch('/api/operations?portal='+p,{cache:'no-store'});if(r.ok){S.ops[S.role]=await r.json();emit()}}catch(e){}}
-async function syncIncidents(){try{const r=await fetch('/api/incidents',{cache:'no-store'});if(r.ok){S.inc=(await r.json()).map(mapInc);emit()}}catch(e){}syncOps()}
-syncIncidents();setInterval(syncIncidents,CFG.stream.incidentPollMs||3000);
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3500)}
-const fmtTime=iso=>{try{return new Date(iso).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return iso||''}};
-const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
-const gpsTxt=i=>i.lat!=null?`${(+i.lat).toFixed(5)}, ${(+i.lng).toFixed(5)}`:'—';
-/* ---------- React + htm components ---------- */
-const html=htm.bind(React.createElement),useS=()=>React.useSyncExternalStore(sub,()=>S.v),mount=(s,C)=>ReactDOM.createRoot($(s)).render(html`<${C}/>`);
-async function adv(i,k){
-  try{
-    const r=await fetch(`/api/incidents/${i.id}/action`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({authority:k,note:'Updated from command center'})});
-    const d=await r.json();
-    if(d.incident){const n=mapInc(d.incident);S.inc=S.inc.map(x=>x.id===n.id?n:x);toast(AU[k]+': '+ST[n.a[k]]);emit()}
-  }catch(e){toast('Could not reach the server')}
-}
-const Card=({i,ks})=>html`<div className=${'ic '+i.sev+(i.status==='Resolved'?' done':'')}>${i.thumb?html`<img alt=${'Evidence for '+i.id} src=${i.thumb} loading="lazy"/>`:html`<div className="ph">${lbl(i.type)} evidence</div>`}<div className="ib">
-<div className="ih"><b>${i.id}</b><span className="tp">${lbl(i.type)}</span><span className=${'bd '+i.sev}>${i.prio} ${i.sev}</span><span className=${'st '+String(i.status).split(' ')[0]}>${i.status}</span>${i.sample&&html`<span className="st">SAMPLE</span>`}<time>${fmtTime(i.at)}</time></div>
-<div className="meta"><span>📍 ${i.loc}</span><span className="mono">${gpsTxt(i)}</span><span>📷 ${i.cam}</span><span>🎯 ${i.conf}% · ${i.frames||1} frame${(i.frames||1)>1?'s':''}</span>${i.cost?html`<span>₹${i.cost.toLocaleString('en-IN')} est.</span>`:''}${i.merged?html`<span>🔁 ${i.merged} merged</span>`:''}</div>
-<p className="why">⚖️ ${i.why}</p>
-<div className="auths">${ks.map(k=>{const s=i.a[k]??0;return html`<div className="au" key=${k}><div className="ah"><span>${AU[k]}</span><small>${ST[s]}</small></div><div className="seg">${ST.map((x,j)=>html`<i key=${j} className=${j<=s?'on':''} title=${x}></i>`)}</div>${s<3&&html`<button className="b sm" onClick=${()=>adv(i,k)}>${s==2?'Mark resolved':'Mark '+ST[s+1].toLowerCase()}</button>`}</div>`})}</div>
-<div className="row" style=${{margin:0}}><button className="b g sm" onClick=${()=>{S.sel=i.id;emit();go('city')}}>Open on map</button><a className="b g sm" style=${{textDecoration:'none'}} href=${i.thumb} target="_blank">Evidence ↗</a></div></div></div>`;
-function Stats(){useS();const T=[[S.inc.length,'Total incidents',S.inc.filter(i=>i.status!=='Resolved').length+' open · '+S.inc.filter(i=>i.type==='severe_accident').length+' accidents'],[S.ok,'Judge approved','This session'],[S.rej,'Judge rejected','False alarms stopped'],[new Set(S.inc.flatMap(i=>Object.keys(i.a))).size+' / 4','Authorities informed','PWD · NHAI · Hospital · Police']];return T.map(t=>html`<div className="sc" key=${t[1]}><b>${t[0]}</b><h4>${t[1]}</h4><p>${t[2]}</p></div>`)}
-function AuditReport(){
-  useS();
-  const uc=S.uniqueCounts||{};
-  const metrics=[[uc.severe_accident||0,'🚨 Accidents','Model B · severe collisions'],[uc.pothole||0,'🕳️ Potholes','Road surface cavities'],[uc.damaged_sign||0,'🛑 Signs','Traffic & warning signage'],[uc.damaged_divider||0,'🛡️ Dividers','Crash barriers & medians'],[uc.faded_zebra_crossing||0,'🚸 Crossings','Faded zebra crossings']];
-  const list=S.allUnique||[];
-  return html`<div>
-    <div className="g4">${metrics.map(t=>html`<div className="sc" key=${t[1]}><b>${t[0]}</b><h4>${t[1]}</h4><p>${t[2]}</p></div>`)}</div>
-    <div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',margin:'26px 0 12px',flexWrap:'wrap',gap:8}}>
-      <div><span className="pill" style=${{background:'rgba(48,209,88,.15)',color:'#30d158',fontWeight:600}}>MULTI-FRAME VERIFIED · ZERO DUPLICATES</span>
-        <h3 style=${{fontSize:'20px',margin:'8px 0 2px'}}>📸 Verified evidence from this scan</h3>
-        <p style=${{color:'var(--mut)',fontSize:'13px'}}>Each unique hazard is confirmed across frames, logged once as an incident and routed automatically.</p></div>
-      <span className="pill">${list.length} confirmed</span></div>
-    ${list.length>0?html`<div className="g3">${list.map(d=>html`<div className="card" key=${d.kind+d.track_id} style=${{padding:14,border:'1px solid var(--line)',borderRadius:16}}>
-        ${d.crop?html`<img src=${d.image||d.crop} alt="" style=${{width:'100%',height:140,objectFit:'cover',borderRadius:10,display:'block',marginBottom:10}}/>`:html`<div className="ph" style=${{width:'100%',height:140,borderRadius:10,marginBottom:10}}>${lbl(d.kind)}</div>`}
-        <div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6,gap:6}}><b>${d.incident_id||('Track #'+d.track_id)}</b><span className=${'bd '+String(d.severity||'').toUpperCase()}>${d.severity||'VERIFIED'}</span></div>
-        <p style=${{fontSize:13,margin:'2px 0'}}><strong>${lbl(d.kind)}</strong> · peak confidence ${d.conf}% · ${d.hits} frame(s)</p>
-        <p style=${{fontSize:13,margin:'2px 0'}}>📍 ${d.location_name}</p>
-        <p style=${{fontSize:12,color:'var(--mut)',margin:'4px 0 8px',lineHeight:1.3}}>⚖️ ${d.why}</p>
-        <div style=${{fontSize:12,color:'var(--g)',fontWeight:600}}>🏛️ ${d.authority}</div></div>`)}</div>`
-      :html`<div className="card" style=${{textAlign:'center',padding:'28px 16px'}}><p style=${{color:'var(--mut)',margin:0}}>No confirmed hazards in this scan yet. Run the demo road, try a sample accident image, or upload your own video or photo.</p></div>`}
-  </div>`;
-}
-function Inc(){useS();const[sf,setSf]=React.useState('all'),[tb,setTb]=React.useState('pwd'),r=S.role,key=r=='pwd'?tb:r,O=S.ops[r];
-const L=S.inc.filter(i=>(r=='ops'||i.a[key]!==undefined)&&(sf=='all'||i.sev==sf||(sf=='HIGH'&&i.sev=='CRITICAL'))&&(!S.q||(i.id+i.loc+i.type+i.cam).toLowerCase().includes(S.q))),open=L.filter(i=>i.status!=='Resolved').length;
-const now=Date.now(),od=S.inc.filter(i=>i.status!=='Resolved'&&i.sla&&new Date(i.sla).getTime()<now).length;
-const X={ops:html`<div className="kpi" style=${{gridColumn:'1/-1',marginTop:0}}><div><b>${S.inc.filter(i=>i.status!=='Resolved').length}</b><span>Open</span></div><div><b style=${{color:'var(--red)'}}>${S.inc.filter(i=>i.sev==='CRITICAL'&&i.status!=='Resolved').length}</b><span>Critical (P1)</span></div><div><b style=${{color:'var(--org)'}}>${od}</b><span>SLA overdue</span></div><div><b style=${{color:'var(--grn)'}}>${S.inc.filter(i=>i.status==='Resolved').length}</b><span>Resolved</span></div><div><b>${S.inc.filter(i=>i.type==='severe_accident').length}</b><span>Accidents</span></div></div>`,pwd:O?html`<div className="sc"><h4>Open repair budget</h4><b>${inr(O.budget.open_total)}</b><p>${O.kpi.open} open work orders · ${inr(O.budget.spent)} spent</p></div><div className="sc"><h4>Cold-mix asphalt</h4><b>${O.budget.tons_open.toFixed(2)} T</b><p>${O.estimator.count} open potholes · ${Math.round(O.budget.bitumen_open)} L tack coat</p></div><div className="sc"><h4>SLA on-time</h4><b>${O.kpi.sla_rate==null?'—':O.kpi.sla_rate+'%'}</b><p>${O.kpi.overdue} overdue · ${inr(O.kpi.penalty)} penalty exposure</p></div><div className="sc"><h4>Crews</h4><b>${O.crews.filter(c=>c.incident_id).length} / ${O.crews.length}</b><p>${O.crews.map(c=>c.id+': '+(c.incident_id||'standby')).join(' · ')}</p></div>`:html`<div className="sc"><p>Loading PWD operations…</p></div>`,
-hosp:O?html`<div className="sc"><h4>Ambulances</h4><b>${O.kpi.ambulances_free} / ${O.kpi.fleet}</b><p>available · ${O.kpi.active} active collision(s)</p><div className="row"><button className="b sm" disabled=${!O.incidents.some(i=>i.ops.step<2)} onClick=${async()=>{const n=O.incidents.filter(i=>i.ops.step<2).sort((a,b)=>a.ops.golden_left_s-b.ops.golden_left_s)[0];if(!n)return;try{const d=await post('/api/action/ambulance',{incident_id:n.id});toast(d.success?`🚑 ${d.ambulance} → ${n.id} · ETA ${d.eta_mins} min`:(d.error||'Dispatch failed'));syncIncidents()}catch(e){toast('No ambulance available')}}}>Dispatch to most urgent</button></div></div><div className="sc"><h4>Avg ETA to scene</h4><b>${O.kpi.avg_eta==null?'—':O.kpi.avg_eta+' min'}</b><p>From ${O.hospital.name}</p></div><div className="sc"><h4>Golden hour</h4><b>${O.golden?Math.floor(O.golden.seconds_left/60)+' min':'—'}</b><p>${O.golden?'left for '+O.golden.incident_id:'No active collision'} · success ${O.kpi.golden_rate==null?'—':O.kpi.golden_rate+'%'}</p></div><div className="sc"><h4>Resus bays free</h4><b>${O.beds.bays_free} / ${O.beds.bays_total}</b><p>${O.beds.incoming} reserved for incoming</p></div>`:html`<div className="sc"><p>Loading hospital operations…</p></div>`,
-pol:O?html`<div className="sc"><h4>Active hazards</h4><b>${O.kpi.active}</b><p>${O.kpi.accidents} accident(s)</p></div><div className="sc"><h4>PCR deployed</h4><b>${O.kpi.pcr_deployed} / ${O.kpi.pcr_fleet}</b><p>vans at incidents</p></div><div className="sc"><h4>VMS gantries</h4><b>${O.kpi.vms_active} / ${O.kpi.vms_total}</b><p>warning drivers near hazards</p></div><div className="sc"><h4>Avg clearance</h4><b>${O.kpi.avg_clearance_min==null?'—':O.kpi.avg_clearance_min+' min'}</b><p><a href="/police" style=${{color:'var(--g)'}}>Open police portal ↗</a></p></div>`:html`<div className="sc"><p>Loading police operations…</p></div>`}[r];
-return html`<div className="card"><h2>${{ops:'Main operations',pwd:'Municipal · PWD · NHAI',hosp:'Hospital desk',pol:'Traffic Police control room'}[r]}</h2><p>Change role in the sidebar. ${open} open incidents.</p>${r=='pwd'&&html`<div className="row">${['pwd','nhai'].map(t=>html`<button key=${t} className=${'b sm '+(tb==t?'':'g')} onClick=${()=>setTb(t)}>${t=='pwd'?'Municipal / PWD':'NHAI highways'}</button>`)}</div>`}<div className="row">${[['all','All'],['CRITICAL','Critical'],['HIGH','High'],['MEDIUM','Medium'],['LOW','Low']].map(a=>html`<button key=${a[0]} className=${'b sm '+(sf==a[0]?'':'g')} onClick=${()=>setSf(a[0])}>${a[1]}</button>`)}</div><div className="g4">${X}</div></div><div style=${{marginTop:16}}>${L.map(i=>html`<${Card} key=${i.id} i=${i} ks=${r=='ops'?Object.keys(i.a):[key]}/>`)}${!L.length&&html`<p>No incidents match. Run the Live Lab to create some.</p>`}</div>`}
-/* ---------- live map (Leaflet + provider/key from frontend/.env) ---------- */
-const SEVCOL={CRITICAL:'#e5484d',HIGH:'#ff6a3d',MEDIUM:'#f5a524',LOW:'#4ca154'};
-let LM=null,LMfit=false;
-function MapV(){useS();const[f,setF]=React.useState('all'),ref=React.useRef(null),layer=React.useRef(null),sel=S.inc.find(i=>i.id==S.sel),st=window.RNMap?RNMap.status():{label:'—',ready:true};
-  React.useEffect(()=>{if(LM||!window.L)return;LM=L.map(ref.current,{scrollWheelZoom:true}).setView(CFG.map.center,CFG.map.zoom);RNMap.addDetailed(LM,'streets');
-    L.layerGroup((CFG.cameras||[]).map(c=>L.circleMarker([c.lat,c.lng],{radius:4,color:'#8e8e93',weight:1,fillColor:c.status==='online'?'#2997ff':'#8e8e93',fillOpacity:.8}).bindTooltip(`${c.id} · ${c.name} (${c.road} KM ${c.km})`))).addTo(LM);
-    layer.current=L.layerGroup().addTo(LM)},[]);
-  React.useEffect(()=>{if(!LM||!layer.current)return;const g=layer.current;g.clearLayers();const pts=[];
-    const seen={};S.inc.filter(i=>f=='all'||(f=='accident'?i.type==='severe_accident':f=='pothole'?i.type==='pothole':i.cat==='damage')).forEach(i=>{if(i.lat==null)return;
-      const key=(+i.lat).toFixed(5)+','+(+i.lng).toFixed(5),n=seen[key]=(seen[key]||0)+1,ang=n*2.4,rad=n>1?0.00045*Math.sqrt(n-1):0,pos=[+i.lat+rad*Math.sin(ang),+i.lng+rad*Math.cos(ang)];
-      const m=L.circleMarker(pos,{radius:S.sel==i.id?12:8,color:'#fff',weight:2.5,fillColor:SEVCOL[i.sev]||'#f5a524',fillOpacity:i.status==='Resolved'?.35:.95})
-        .bindTooltip(`${i.id} · ${lbl(i.type)} · ${i.prio}`).on('click',()=>{S.sel=i.id;emit()});g.addLayer(m);pts.push([i.lat,i.lng])});
-    if(!LMfit&&pts.length&&ref.current.offsetWidth>0){LM.fitBounds(pts,{padding:[40,40],maxZoom:13});LMfit=true}
-    if(sel&&sel.lat!=null)LM.panTo([sel.lat,sel.lng])});
-  return html`<div className="row">${[['all','All'],['accident','Accidents'],['pothole','Potholes'],['damage','Road damage']].map(a=>html`<button key=${a[0]} className=${'b sm '+(f==a[0]?'':'g')} onClick=${()=>setF(a[0])}>${a[1]}</button>`)}<span className="pill" title="Set MAP_PROVIDER and MAP_API_KEY in FINAL PROJECT/frontend/.env">🗺️ ${st.label}${st.ready?'':' · add MAP_API_KEY'}</span></div>
-  <div className="mapw"><div ref=${ref} className="lmap"></div>
-  <div><div className="card">${sel?html`<h3>${sel.id} · ${lbl(sel.type)}</h3><p><span className=${'bd '+sel.sev} style=${{marginLeft:0}}>${sel.prio} ${sel.sev}</span> · ${sel.status}</p><p>📍 ${sel.loc}<br/>🧭 ${gpsTxt(sel)} · ${sel.cam}<br/>🎯 ${sel.conf}% confidence · 🕒 ${fmtTime(sel.at)}</p>${sel.thumb&&html`<img alt="" src=${sel.thumb} style=${{width:'100%',borderRadius:14,margin:'6px 0'}}/>`}<p style=${{fontSize:12}}>⚖️ ${sel.why}</p><p style=${{marginTop:8}}>${Object.keys(sel.a).map(k=>html`<span key=${k}>${AU[k]}: <b>${ST[sel.a[k]]}</b><br/></span>`)}</p><a className="b g sm" style=${{textDecoration:'none',display:'inline-block'}} target="_blank" href=${'https://www.google.com/maps?q='+sel.lat+','+sel.lng}>Open in Google Maps ↗</a>`:html`<p>Tap a pin to see its details and response chain. Blue dots are cameras.</p>`}</div>
-  <div className="card" style=${{marginTop:14}}><h3>Authority activity</h3>${Object.keys(AU).map(k=>{const L2=S.inc.filter(i=>i.a[k]!==undefined);return html`<p key=${k}>${AU[k]}: ${L2.filter(i=>i.a[k]<3).length} active · ${L2.filter(i=>i.a[k]>=3).length} resolved</p>`})}</div></div></div>`}
-mount('#st1',Stats);mount('#st2',AuditReport);mount('#incRoot',Inc);mount('#mapRoot',MapV);
-/* ---------- navigation & landing (vanilla) ---------- */
-const TT={ov:'Overview',lab:'Live Lab',arch:'Architecture & Benchmarks',city:'City Map',inc:'My Dashboard'};
-function go(p){$('#land').hidden=true;$('#app').hidden=false;$$('.pgs section').forEach(s=>s.hidden=s.id!='g-'+p);$$('.side .lk').forEach(b=>b.classList.toggle('on',b.dataset.pg==p));$('#ttl').textContent=TT[p];scrollTo(0,0);if(p==='city'&&LM)setTimeout(()=>{LM.invalidateSize();emit()},60);if(p==='arch'&&window.benchmarks)benchmarks()}
-const SAMPLES={day:['/static/sample_road_day.mp4','Demo road (potholes)','video'],night:['/static/sample_highway_drive.mp4','Night glare highway','video'],rain:['/static/sample_highway_drive.mp4','Monsoon rain highway','video'],acc:['/static/samples/accident_1.jpg','Sample accident image','image']};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pg],[data-l],[data-s],[data-sm]');if(!t)return;const d=t.dataset;if(d.pg)go(d.pg);else if(d.l)go(d.l);else if(d.s)document.getElementById(d.s).scrollIntoView({behavior:'smooth'});else if(d.sm){go('lab');const s=SAMPLES[d.sm]||SAMPLES.day;s[2]==='image'?loadImageUrl(s[0],s[1]):loadStreamVideo(s[0],s[1],false)}});
-$('#bk').onclick=()=>{$('#app').hidden=true;$('#land').hidden=false;scrollTo(0,0)};
-$('#role').onchange=e=>{S.role=e.target.value;emit();syncOps();go('inc')};$('#q').oninput=e=>{S.q=e.target.value.toLowerCase();emit()};
-$('#net').onclick=async()=>{const b=$('#net');try{const r=await fetch('/api/health');const h=await r.json();b.classList.add('up');b.textContent='● Online';toast(`Backend online · ${h.device.toUpperCase()} · ${h.incidents} incidents`)}catch(e){b.classList.remove('up');b.textContent='● Offline';toast('Backend unreachable')}};
-$('#sos').onclick=()=>toast('Calling 112 (demo only)');$('#thm').onclick=()=>{const r=document.documentElement,d=r.dataset.theme=='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
-const TABS={'AI Detection':[['🕳️','Pothole & road damage','Model A samples 1 frame per second in its own worker, so video never stutters.','lab'],['🚗','Accident detection','Model B checks every frame it can (latest-frame-wins) and confirms a crash over 3 frames.','lab'],['🌧️','Built for the wild','Night glare, shake, rain and occlusion are covered in training.','arch']],
-'Judge Engine':[['⚖️','Semantic verification','A COCO YOLOv8n judge rejects cars, people and paint mistaken for defects.','lab'],['🧱','Geometry checks','Oversized or impossible boxes are vetoed before any alert is raised.','arch'],['🔁','Multi-frame filter','A hazard must persist across frames before an incident is created.','lab']],
-'Dispatch':[['🏛️','PWD & NHAI work orders','Severity-scored incidents with GPS, evidence and an SLA clock.','inc'],['🚑','Hospitals & Police','Accidents go straight to 108 Emergency and Traffic Police.','inc'],['🗺️','Live city map','Every pin shows who was informed and who is acting.','city']]};
-function tabs(k){$('#tabs').innerHTML=Object.keys(TABS).map(x=>`<button class="${x==k?'on':''}" data-t="${x}">${x}</button>`).join('');$('#tc').innerHTML=TABS[k].map((c,i)=>`<div class="fc pop" style="animation-delay:${i*90}ms"><div class="ic2">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p><a data-l="${c[3]}">Open ↗</a></div>`).join('')}
-$('#tabs').onclick=e=>{if(e.target.dataset.t)tabs(e.target.dataset.t)};tabs('AI Detection');
-if($('#bm'))$('#bm').innerHTML=[['Model B mAP@50 (held-out test set)',83],['Model B precision',99.5],['Model B recall',83.6],['Accident false-alarm rate (lower is better)',3.4],['Model A sampling saves vs every frame',97]].map(a=>`<div style="font-size:14px">${a[0]} · ${a[1]}%</div><div class="bar"><i style="width:${a[1]}%"></i></div>`).join('');
-/* ---------- Live Lab: dual-stream architecture ----------
-   Render loop (requestAnimationFrame) never waits for AI.
-   Model B (accident): latest-frame-wins loop, one request in flight, as fast as the backend allows.
-   Model A (infrastructure): every INFRA_INTERVAL_MS, non-blocking, updates cached boxes.          */
-const cv=$('#cv'),cx=cv.getContext('2d'),vid=$('#vid'),md=$('#mdl'),grabC=document.createElement('canvas'),grabX=grabC.getContext('2d');
-let media=null,mode=null,srcName='',SID=null,GEN=0,accPool=[],infraPool=[],accT=0,infraT=0,V={},rf=0,rfLast=0,accTs=[];
-const CLASS_COLORS={faded_zebra_crossing:'#ffd60a',pothole:'#ff3b30',damaged_sign:'#ffd60a',damaged_divider:'#ff9f0a',severe_accident:'#ff2d55'};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-sub(()=>$('#tR').textContent=(S.ok+S.rej)>0?Math.round(S.rej/(S.ok+S.rej)*100)+'%':'0%');
-function setStep(i){$$('#stp span').forEach((e,j)=>e.classList.toggle('on',j<=i))}
-function mediaReady(){if(!media)return false;if(media===vid)return vid.readyState>=2;return media.complete&&media.naturalWidth>0}
-function mediaSize(){return media===vid?[vid.videoWidth||960,vid.videoHeight||540]:[media.naturalWidth,media.naturalHeight]}
-function grab(maxW,q){const[w,h]=mediaSize(),s=Math.min(1,maxW/w);grabC.width=Math.round(w*s);grabC.height=Math.round(h*s);grabX.drawImage(media,0,0,grabC.width,grabC.height);return grabC.toDataURL('image/jpeg',q)}
-async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
-function body(frame){return{frame,stream_id:SID,mode,source_name:srcName,video_time:media===vid?+vid.currentTime.toFixed(2):null,location:S.locCtx}}
-function idle(){return media===vid&&(vid.paused||vid.ended)}
-async function accidentLoop(g){
-  while(g===GEN){
-    if(!mediaReady()||idle()){await sleep(120);continue}
-    const t0=performance.now();
-    try{const r=await post('/api/detect/accident',body(grab(CFG.stream.accidentWidth||640,.8)));if(g!==GEN)return;accPool=r.detections||[];accT=performance.now();handle(r);$('#tL').textContent=Math.round(r.latency_ms);accTs.push(performance.now());if(accTs.length>12)accTs.shift()}catch(e){await sleep(500)}
-    if(mode==='image')return;
-    await sleep(Math.max(0,33-(performance.now()-t0)));   // never faster than the 30 FPS source
+if (location.search.includes('theme=dark')) document.documentElement.dataset.theme = 'dark';
+document.getElementById('mobBtn').onclick = () => document.getElementById('navDrawer').classList.toggle('open');
+(function(){
+  var CH = "ABCDEFGHKMNOPRSTUVWXZ/#", R = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function sc(el, delay){
+    var t = el.dataset.t.replace(/&#10;/g, "\n"), n = t.length, f = 0;
+    el.textContent = t;
+    if (!R) return;
+    setTimeout(function(){
+      var iv = setInterval(function(){
+        var o = "";
+        for (var i = 0; i < n; i++){
+          var c = t[i];
+          if (c !== " " && c !== "\n" && i >= f && i < f + 3) o += '<span style="opacity:.45">' + CH[Math.random() * CH.length | 0] + '</span>';
+          else o += c === "\n" ? "<br>" : c;
+        }
+        el.innerHTML = o; f++;
+        if (f > n + 2) { clearInterval(iv); el.innerHTML = t.replace(/\n/g, "<br>"); }
+      }, 16);
+    }, delay || 0);
   }
-}
-async function infraLoop(g){
-  while(g===GEN){
-    if(!mediaReady()||idle()){await sleep(150);continue}
-    const t0=performance.now();
-    try{const r=await post('/api/detect/infra',body(grab(CFG.stream.infraWidth||1280,.85)));if(g!==GEN)return;infraPool=r.detections||[];infraT=performance.now();handle(r);$('#tA').textContent=Math.round(r.latency_ms)}catch(e){await sleep(500)}
-    if(mode==='image')return;
-    await sleep(Math.max(0,(CFG.stream.infraIntervalMs||1000)-(performance.now()-t0)));
+  var cam = '<svg viewBox="0 0 360 280"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3b3f"/><stop offset="1" stop-color="#08090a"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9bdc1"/><stop offset=".45" stop-color="#fafafa"/><stop offset="1" stop-color="#8f949a"/></linearGradient></defs><rect x="164" y="0" width="32" height="70" fill="url(#w)"/><rect x="128" y="64" width="104" height="22" rx="9" fill="#868a8f"/><path d="M76 280V176a104 104 0 01208 0v104z" fill="url(#b)"/><path d="M104 178a76 76 0 01152 0z" fill="url(#w)" transform="translate(0,-34)"/><circle cx="180" cy="172" r="52" fill="#17181a" stroke="#74787c" stroke-width="4"/><circle cx="180" cy="172" r="34" fill="#050606"/><circle cx="180" cy="172" r="18" fill="#0e1420"/><circle cx="172" cy="164" r="5.5" fill="#d97706" opacity=".92"/><circle cx="180" cy="172" r="44" fill="none" stroke="#d97706" stroke-width="1.3" stroke-dasharray="3 6"/><rect x="18" y="196" width="94" height="24" rx="6" fill="#161616"/><text x="65" y="212" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">POTHOLE DETECTED</text><rect x="248" y="196" width="96" height="24" rx="6" fill="#dc2626"/><text x="296" y="212" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">CRASH VERIFIED</text></svg>';
+  var fig = document.getElementById('fig'), N = 8;
+  for (var i = 0; i < N; i++){
+    var d = document.createElement('div'); d.className = 'rn-fig-slice';
+    d.style.clipPath = 'inset(' + (i * 100 / N) + '% 0 ' + (100 - (i + 1) * 100 / N) + '% 0)';
+    d.style.animationDelay = (i * 0.04) + 's';
+    d.innerHTML = '<div class="rn-fig-in">' + cam + '</div>';
+    fig.appendChild(d);
   }
-}
-let sumBusy=0;async function refreshSummary(){if(!SID||sumBusy)return;sumBusy=1;try{const r=await fetch('/api/stream/'+SID+'/summary');if(r.ok){const d=await r.json();S.uniqueCounts=d.unique_counts;S.allUnique=d.all_unique_defects;emit()}}catch(e){}sumBusy=0}
-setInterval(()=>{if(SID&&media)refreshSummary()},2500);
-function showLoc(l){if(!l)return;S.loc=l;$('#locTxt').innerHTML=`📍 <b>${esc(l.location_name)}</b> · <span style="font-family:ui-monospace,monospace">${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}</span> · ${esc(l.camera_id)} · ${esc(l.road_type)} road`}
-function handle(r){
-  if(r.location)showLoc(r.location);
-  setStep(2);
-  (r.detections||[]).forEach(o=>{
-    const k=o.ok?'t_'+o.id:'r_'+o.id;
-    if(V[k]&&(o.ok||performance.now()-V[k].t<6000)){if(o.ok&&V[k].pending&&o.is_confirmed)confirmCard(k,o);return}
-    S.cand++;$('#tC').textContent=S.cand;if(o.ok)S.ok++;else S.rej++;
-    const im=o.crop||'';V[k]={t:performance.now(),im,o,pending:o.ok&&!o.is_confirmed};
-    const j=document.createElement('div');j.className='jc '+(o.ok?(o.is_confirmed?'ok':''):'no');j.dataset.k=k;
-    j.innerHTML=`${im?`<img alt="" src="${im}" style="width:58px;height:48px;object-fit:cover;border-radius:8px">`:''}<div style="flex:1;min-width:0"><b>${o.ok?(o.is_confirmed?'APPROVED':'VERIFYING'):'REJECTED'} · ${esc(lbl(o.kind).toUpperCase())} · ${o.conf}%</b><small style="display:block;white-space:normal;line-height:1.25;margin-top:2px">Model ${o.model} · ${esc(o.why)}</small><span class="js" style="font-size:11px;font-weight:600;display:block;margin-top:3px;color:${o.ok?'#30d158':'#ff453a'}">${o.ok?(o.is_confirmed?'🏛️ '+esc(o.authority):`⏳ Seen ${o.hits}/${o.needed} frames`):'🛡️ Suppressed false alarm'}</span></div>`;
-    const jFeed=$('#judge');if(jFeed.querySelector('p'))jFeed.innerHTML='';jFeed.prepend(j);while(jFeed.children.length>60)jFeed.lastChild.remove();
-    emit();
+
+  var st = document.getElementById('stage'), tx = 0, ty = 0, cx = 0, cy = 0;
+  st.addEventListener('pointermove', function(e){
+    var r = st.getBoundingClientRect();
+    tx = (e.clientX - r.left) / r.width - 0.5;
+    ty = (e.clientY - r.top) / r.height - 0.5;
   });
-  (r.new_incidents||[]).forEach(n=>{
-    setStep(3);
-    if(n.merged){toast(`🔁 Duplicate merged into ${n.id}`)}else{toast(`🚨 ${n.priority} ${lbl(n.type)} ${n.id} · ${n.confidence_pct}% → ${n.assigned_agency}`)}
-    lastIncident(n);syncIncidents();refreshSummary();
-    const o=(r.detections||[]).find(d=>d.incident_id===n.id);if(o){const k='t_'+o.id;if(V[k])confirmCard(k,o)}
-  });
-}
-function confirmCard(k,o){const v=V[k];v.pending=false;v.o=o;const c=document.querySelector(`.jc[data-k="${k}"]`);if(!c)return;c.className='jc ok';c.querySelector('b').textContent=`APPROVED · ${lbl(o.kind).toUpperCase()} · ${o.conf}%`;c.querySelector('.js').textContent='🏛️ '+(o.incident_id?o.incident_id+' → ':'')+o.authority}
-function lastIncident(n){$('#lastInc').innerHTML=`<div class="li"><img alt="Evidence" src="${n.image_url}"><div><b>${esc(n.id)} · ${esc(lbl(n.type))}</b> <span class="bd ${String(n.severity).toUpperCase()}">${esc(n.priority)} ${esc(n.severity)}</span>${n.merged?' <span class="bd">MERGED</span>':''}
-<p>🎯 <b>${n.confidence_pct}%</b> confidence · ${n.frames_confirmed} frame(s)</p><p>📍 ${esc(n.location_name)}<br>🧭 ${(+n.lat).toFixed(5)}, ${(+n.lng).toFixed(5)} · ${esc(n.camera_id)}</p><p>🕒 ${fmtTime(n.detected_at)} · SLA ${n.sla_hours} h</p><p>🏛️ ${esc(n.assigned_agency)}</p><p style="font-size:12px">⚖️ ${esc(n.judge_reason)}</p></div></div>`}
-async function newStream(m,name){
-  GEN++;const g=GEN;mode=m;srcName=name;SID=null;accPool=[];infraPool=[];V={};S.allUnique=[];S.uniqueCounts={};emit();
-  $('#judge').innerHTML='<p>Processing frames through Model B (accidents), Model A (road damage) and the Stage-2 Judge…</p>';setStep(0);
-  const dh=$('#dh');if(dh)dh.style.display='none';
-  try{const r=await post('/api/stream/start',{mode:m,source_name:name,location:S.locCtx});if(g!==GEN)return;SID=r.stream_id;showLoc(r.location)}catch(e){toast('Backend unreachable: start the server');return}
-  setStep(1);accidentLoop(g);infraLoop(g);
-}
-function stopAll(){GEN++;media=null;vid.pause();if(vid.srcObject){vid.srcObject.getTracks().forEach(t=>t.stop());vid.srcObject=null}accPool=[];infraPool=[]}
-function playVideo(url,loop){vid.srcObject=null;vid.muted=true;vid.loop=!!loop;vid.playsInline=true;vid.src=url;vid.load();vid.onloadedmetadata=()=>vid.play().catch(()=>{});vid.play().catch(()=>{})}
-function loadStreamVideo(url,label,loop){stopAll();media=vid;playVideo(url,loop);newStream('video',label);toast('Started: '+label)}
-function loadImageUrl(url,label){stopAll();const im=new Image();im.onload=()=>{media=im;newStream('image',label);toast('Analysing image: '+label)};im.onerror=()=>toast('Could not open image');im.src=url}
-function loadFile(f){
-  if(!f)return;go('lab');
-  if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|bmp)$/i.test(f.name)){if(vid._blobUrl)URL.revokeObjectURL(vid._blobUrl);const u=URL.createObjectURL(f);vid._blobUrl=u;loadImageUrl(u,f.name);return}
-  stopAll();if(vid._blobUrl){try{URL.revokeObjectURL(vid._blobUrl)}catch(e){}}const u=URL.createObjectURL(f);vid._blobUrl=u;media=vid;playVideo(u,false);newStream('video',f.name);
-  vid.onerror=async()=>{toast('Browser cannot decode this video, uploading for server-side playback…');const fd=new FormData();fd.append('video',f);
-    try{const r=await fetch('/api/upload_video',{method:'POST',body:fd});const d=await r.json();if(d.video_url){loadStreamVideo(d.video_url,f.name,false);return}}catch(e){}toast('⚠️ Unsupported video. Try MP4 (H.264).')};
-  toast('Loaded: '+f.name);
-}
-vid.addEventListener('ended',()=>{if(media===vid&&!vid.loop){refreshSummary().then(()=>toast('✅ Scan complete · '+S.allUnique.length+' confirmed hazard(s) · press Run demo road to scan again'));setStep(3)}});
-$('#bDemo').onclick=()=>loadStreamVideo('/static/sample_road_day.mp4','Demo road (potholes)',false);
-$('#bStop').onclick=()=>{stopAll();toast('Processing stopped')};
-function resetScan(){
-  stopAll();SID=null;V={};S.cand=0;S.ok=0;S.rej=0;S.allUnique=[];S.uniqueCounts={};accTs=[];
-  cx.clearRect(0,0,cv.width,cv.height);const dh=$('#dh');if(dh)dh.style.display='';
-  $('#judge').innerHTML='<p>Waiting for video…</p>';
-  $('#lastInc').innerHTML='<p>Confirmed detections appear here with confidence, location and routing.</p>';
-  ['tF','tB','tL','tA','tC'].forEach(k=>$('#'+k).textContent='0');$('#tR').textContent='0%';
-  setStep(-1);emit();
-}
-$('#bNew').onclick=()=>{resetScan();go('lab');toast('New scan: choose a video or photo, or run a sample');fileInput.click()};
-let accIdx=0;$('#bAcc').onclick=()=>{accIdx=accIdx%3+1;loadImageUrl(`/static/samples/accident_${accIdx}.jpg`,`Sample accident image ${accIdx}`)};
-const fileInput=$('#file');$('#bUpload').onclick=()=>fileInput.click();const dz=$('#dz');if(dz)dz.onclick=()=>fileInput.click();
-fileInput.onchange=e=>{if(e.target.files&&e.target.files[0]){loadFile(e.target.files[0]);e.target.value=''}};
-window.addEventListener('dragenter',e=>e.preventDefault());window.addEventListener('dragover',e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy'});window.addEventListener('dragleave',e=>e.preventDefault());
-window.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)loadFile(e.dataTransfer.files[0])});
-[$('#drop'),$('#dz'),$('#cv')].forEach(z=>{if(!z)return;z.addEventListener('dragenter',e=>{e.preventDefault();z.classList.add('hot')});z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('hot')});z.addEventListener('dragleave',()=>z.classList.remove('hot'));z.addEventListener('drop',()=>z.classList.remove('hot'))});
-$('#bCam').onclick=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({video:true});go('lab');stopAll();media=vid;vid.srcObject=stream;vid.play().catch(()=>{});newStream('live','Laptop camera');toast('Live camera stream active')}catch(e){toast('Camera unavailable, using demo road video');loadStreamVideo('/static/sample_road_day.mp4','Demo road',false)}};
-/* ---------- camera / location picker ---------- */
-const camSel=$('#camSel');
-camSel.innerHTML=(CFG.cameras||[]).map(c=>`<option value="${c.id}">${c.id} · ${esc(c.name)} (${esc(c.road)} KM ${esc(c.km)})${c.status!=='online'?' · offline':''}</option>`).join('')+'<option value="__gps">📍 My current location (GPS)</option><option value="__custom">✏️ Custom coordinates…</option>';
-camSel.value=CFG.defaultCameraId;
-async function reverseName(lat,lng){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat=${lat}&lon=${lng}`,{headers:{'Accept-Language':'en'}});const d=await r.json();const a=d.address||{};return[a.road,a.suburb||a.neighbourhood,a.city||a.town||a.village||a.state_district].filter(Boolean).join(', ')||d.display_name}catch(e){return''}}
-function applyLoc(ctx,msg){S.locCtx=ctx;if(SID)post('/api/stream/start',{mode,source_name:srcName,location:ctx}).then(r=>showLoc(r.location)).catch(()=>{});
-  else{const c=(CFG.cameras||[]).find(x=>x.id===ctx.camera_id);showLoc(c?{location_name:`${c.name}, ${c.road} KM ${c.km}`,lat:c.lat,lng:c.lng,camera_id:c.id,road_type:c.road_type}:{location_name:ctx.place||'Custom location',lat:ctx.lat,lng:ctx.lng,camera_id:ctx.camera_id,road_type:ctx.road_type||'city'})}
-  if(msg)toast(msg)}
-camSel.onchange=()=>{const v=camSel.value;
-  if(v==='__gps'){if(!navigator.geolocation){toast('GPS not available in this browser');return}toast('Getting your location…');
-    navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(6),lng=+p.coords.longitude.toFixed(6);const name=await reverseName(lat,lng);applyLoc({camera_id:'GPS',lat,lng,place:name||'My location',road_type:'city'},'Location set from GPS (±'+Math.round(p.coords.accuracy)+' m)')},e=>toast('Location permission denied'),{enableHighAccuracy:true,timeout:10000});return}
-  if(v==='__custom'){const s=prompt('Enter latitude, longitude (e.g. 23.2599, 77.4126)');if(!s)return;const m=s.split(/[ ,]+/).map(Number);if(m.length<2||m.some(isNaN)){toast('Invalid coordinates');return}
-    const name=prompt('Place name (optional)','')||'';const rt=(prompt('Road type: city, state or national','city')||'city').toLowerCase();
-    reverseName(m[0],m[1]).then(n=>applyLoc({camera_id:'CUSTOM',lat:m[0],lng:m[1],place:name||n||'Custom location',road_type:['city','state','national'].includes(rt)?rt:'city'},'Custom location set'));return}
-  applyLoc({camera_id:v},null)};
-applyLoc({camera_id:CFG.defaultCameraId},null);
-/* ---------- render loop: draws the media + cached boxes from both models ---------- */
-function drawBoxes(pool,age){
-  const fade=Math.max(.35,1-age/2500);
-  pool.forEach(o=>{
-    if(!o.ok)return;
-    const c=CLASS_COLORS[o.kind]||'#ffd60a',bx=o.x*cv.width,by=o.y*cv.height,bw=o.w*cv.width,bh=o.h*cv.height,lw=Math.max(2,cv.width/320);
-    cx.globalAlpha=fade;cx.strokeStyle=c;cx.lineWidth=o.is_confirmed?lw*1.3:lw;cx.setLineDash(o.is_confirmed?[]:[lw*4,lw*3]);cx.strokeRect(bx,by,bw,bh);cx.setLineDash([]);
-    const txt=o.is_confirmed?`${lbl(o.kind).toUpperCase()} ${Math.round(o.conf)}%`:`${lbl(o.kind).toUpperCase()} ${Math.round(o.conf)}% · ${o.hits}/${o.needed}`;
-    const fs=Math.max(12,Math.round(cv.width/70));cx.font=`600 ${fs}px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif`;
-    const tw=cx.measureText(txt).width,ty=by-fs-10>0?by-fs-10:by+bh;
-    cx.fillStyle=c;cx.fillRect(bx,ty,tw+12,fs+10);cx.fillStyle='#000';cx.fillText(txt,bx+6,ty+fs+2);cx.globalAlpha=1;
-  });
-}
-function loop(t){
-  requestAnimationFrame(loop);
-  if(!media||!mediaReady())return;
-  const[w,h]=mediaSize();if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  cx.drawImage(media,0,0,cv.width,cv.height);
-  const now=performance.now();drawBoxes(infraPool,now-infraT);drawBoxes(accPool,now-accT);
-  rf++;if(t-rfLast>1000){$('#tF').textContent=rf;const n=accTs.filter(x=>t-x<4000);$('#tB').textContent=n.length>1?((n.length-1)*1000/(n[n.length-1]-n[0])).toFixed(1):'0';rf=0;rfLast=t}
-}
-/* ---------- judge card details + operator override ---------- */
-$('#judge').addEventListener('click',e=>{
-  const c=e.target.closest('.jc'),v=c&&V[c.dataset.k];if(!v)return;const o=v.o,inc=o.incident_id&&S.inc.find(i=>i.id===o.incident_id);
-  md.innerHTML=`<div class="mc card">${inc&&inc.thumb?`<img alt="" src="${inc.thumb}" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px">`:v.im?`<img alt="" src="${v.im}" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#000">`:''}
-    <h3>${o.ok?(o.is_confirmed?'Approved':'Verifying'):'Rejected'} · ${esc(lbl(o.kind))}</h3>
-    <p style="margin:6px 0"><b>Confidence:</b> ${o.conf}% (raw model score ${o.raw_conf}%) · Model ${o.model}</p>
-    <p style="margin:6px 0"><b>Judge finding:</b> ${esc(o.why)}</p>
-    ${inc?`<p style="margin:6px 0"><b>${esc(inc.id)}</b> · ${esc(inc.prio)} ${esc(inc.sev)} · ${esc(inc.status)}<br>📍 ${esc(inc.loc)}<br>🧭 ${gpsTxt(inc)} · ${esc(inc.cam)}<br>🕒 ${fmtTime(inc.at)}<br>🏛️ ${esc(inc.agency)}</p>`:`<p style="font-size:13px;color:var(--mut)">${o.ok?'Waiting for multi-frame confirmation before dispatch.':'Suppressed from dispatch.'}</p>`}
-    <div class="row" style="margin-top:14px">${o.ok&&inc?`<button class="b" data-rv="${esc(inc.id)}">Revoke (false alarm)</button>`:''}${!o.ok?`<button class="b" data-ov="${c.dataset.k}">Approve & dispatch</button>`:''}<button class="b g" data-x="1">Close</button></div></div>`;
-  md.classList.add('on');
-});
-md.onclick=async e=>{
-  const d=e.target.dataset;if(e.target==md||d.x){md.classList.remove('on');return}
-  if(d.rv){await post(`/api/incidents/${d.rv}/action`,{status:'Resolved',note:'Revoked by operator as a false alarm'}).catch(()=>{});toast(d.rv+' revoked');syncIncidents();md.classList.remove('on')}
-  if(d.ov){const v=V[d.ov];const l=S.loc||{};
-    const r=await post('/api/incidents/create',{type:v.o.kind,conf:v.o.raw_conf/100,camera_id:S.locCtx.camera_id,gps:l.lat!=null?[l.lat,l.lng]:null,location_name:S.locCtx.place,judge_reason:'Approved by operator override: '+v.o.why}).catch(()=>null);
-    if(r&&r.incident){S.ok++;S.rej--;toast(`${r.incident.id} dispatched → ${r.incident.assigned_agency}`);lastIncident({...r.incident,frames_confirmed:1});syncIncidents()}md.classList.remove('on')}
-};
-/* model status line */
-async function health(){try{const h=await (await fetch('/api/health')).json(),a=h.models.accident,b=h.models.infra;
-  $('#mStat').innerHTML=`<b>Model B</b> · accident · every frame · ${a.fps?a.fps.toFixed(1)+' FPS · ':''}${a.avg_ms?Math.round(a.avg_ms)+' ms':'ready'} &nbsp;|&nbsp; <b>Model A</b> · road damage · ${(CFG.stream.infraIntervalMs||1000)/1000}s sampling · ${b.avg_ms?Math.round(b.avg_ms)+' ms':'ready'} &nbsp;|&nbsp; <b>Judge</b> · YOLOv8n &nbsp;|&nbsp; ${h.device.toUpperCase()}`}catch(e){$('#mStat').textContent='Backend offline: run python server.py'}}
-health();setInterval(()=>{if(!$('#g-lab').hidden)health();if(!$('#g-arch').hidden)benchmarks()},3000);
-/* ---------- Architecture & Benchmarks: Model B card from the server + live latency from /api/health ---------- */
-const MB=CFG.modelB||null,pc=v=>(v*100).toFixed(1)+'%';
-function benchStatic(){
-  if(!MB)return;const T=MB.test;
-  $('#bmModelB').innerHTML=`<tr><td colspan="5" style="font-size:12px;color:var(--mut);padding-top:14px">MODEL B · SEVERE ACCIDENT (${esc(MB.arch)} @ ${MB.imgsz})</td></tr>
-    <tr><td><strong>Severe Accident</strong></td><td>${MB.dataset.test} test images</td><td>${pc(T.precision)}†</td><td>${pc(T.recall)}†</td><td><span class="pill" style="background:#30d15822;color:#30d158">${pc(T.mAP50)}</span></td></tr>`;
-  $('#bmModelBCard').innerHTML=[[pc(T.mAP50),'mAP@50',`mAP@50-95 ${pc(T.mAP5095)}`],[pc(T.f1),'F1 score',`accuracy ${pc(T.accuracy)}`],[pc(T.specificity),'Specificity',`false-alarm rate ${pc(T.falseAlarm)}`],
-    [`${T.TP} / ${T.FP} / ${T.FN} / ${T.TN}`,'TP / FP / FN / TN',`threshold ${MB.pipelineConf} · ${MB.temporalFrames}-frame confirmation`]].map(t=>`<div class="sc"><b style="font-size:24px">${t[0]}</b><h4>${t[1]}</h4><p>${t[2]}</p></div>`).join('');
-}
-async function benchmarks(){
-  let h=null;try{h=await (await fetch('/api/health')).json()}catch(e){}
-  const a=h&&h.models.infra,b=h&&h.models.accident,ms=v=>v?Math.round(v)+' ms':'idle',live=v=>v?v:0;
-  const T=MB?MB.test:null;
-  $('#bmKpi').innerHTML=[['82.3%','Model A mAP50','Road infrastructure · 4 classes'],[T?pc(T.mAP50):'—','Model B mAP50','Severe accident · held-out test'],[T?pc(T.precision):'—','Model B precision',T?`false-alarm rate ${pc(T.falseAlarm)}`:''],
-    [b&&b.avg_ms?Math.round(b.avg_ms)+' ms':(MB?MB.latency.t4GpuMs+' ms':'—'),'Model B latency',b&&b.avg_ms?`live on ${h.device.toUpperCase()} · ${b.fps.toFixed(1)} FPS`:'T4 GPU reference']].map(t=>`<div class="sc"><b>${t[0]}</b><h4>${t[1]}</h4><p>${t[2]}</p></div>`).join('');
-  const rows=[['Model B · accident YOLOv8s @ '+(MB?MB.imgsz:640),MB?MB.latency.t4GpuMs+' ms T4 · '+MB.latency.laptopCpuMs+' ms laptop CPU':'',b&&b.avg_ms,'#ff2d55'],
-    ['Model A · infrastructure YOLOv8s @ '+((a&&a.imgsz)||960),'5.9 ms GPU · sampled every '+((CFG.stream.infraIntervalMs||1000)/1000)+' s',a&&a.avg_ms,'#34c759'],
-    ['Stage-2 Judge · COCO YOLOv8n crop vetting','2.3 ms GPU',null,'#ff9500'],['Deduplication & multi-agency dispatch','0.8 ms',null,'#af52de']];
-  const mx=Math.max(1,...rows.map(r=>r[2]||0));
-  $('#bmLatency').innerHTML=rows.map(r=>`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:2px;gap:8px"><span>${r[0]}</span><strong>${r[2]?'live '+ms(r[2]):'—'}</strong></div>
-    <div style="font-size:11px;color:var(--mut);margin-bottom:4px">Reference: ${r[1]}</div><div class="bar"><i style="width:${r[2]?Math.max(4,r[2]/mx*100):4}%;background:${r[3]}"></i></div>`).join('')+
-    `<hr style="margin:12px 0;border:0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700"><span>Model B per-frame (live)</span><span style="color:var(--g)">${b&&b.avg_ms?Math.round(b.avg_ms)+' ms (~'+(1000/b.avg_ms).toFixed(1)+' FPS)':'run a scan to measure'}</span></div>
-    <p style="font-size:12px;color:var(--mut);margin-top:6px">Model A runs in parallel on a 1 s sample, so it never slows the accident stream. Device: ${h?h.device.toUpperCase():'offline'}.</p>`;
-}
-benchStatic();benchmarks();
-/* reveal, spotlight */
-const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
-if(io)$$('#land .g3:not(#tc) .fc,#land .sec h2,#land .scene,#land .cta,#land .strip').forEach(e=>{e.classList.add('rv');io.observe(e)});
-let sp=0;document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.fc');if(!c||sp)return;sp=1;requestAnimationFrame(()=>{const b=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-b.left+'px');c.style.setProperty('--my',e.clientY-b.top+'px');sp=0})});
-/* animated pipeline: tokens travel along the diagram paths */
-const R=Math.random;
-const FD={a:'Model A samples 1 frame per second in its own worker and proposes road-damage boxes (pothole, damaged sign, damaged divider, faded zebra crossing).',b:'Model B checks every frame the backend can process (latest-frame-wins) for severe accidents, confirmed over 3 frames.',j:'The Stage-2 Judge receives every candidate box and routes it to the right check.',d1:'Infrastructure check: is the crop a vehicle, person or road paint? Then it is not a defect.',d2:'Accident check: confident Model B scores pass; borderline scores need a vehicle or person at the scene.',r1:'Rejected: a car is not a road divider or defect.',r2:'Approved: asphalt or sign defect goes to PWD / NHAI.',r3:'Rejected: an empty road or scenery is not an accident.',r4:'Approved: emergency alert goes to Police, Hospital and NHAI.'};
-$('#flow').addEventListener('click',e=>{const n=e.target.closest('.nd');if(n)$('#fcap').textContent=FD[n.dataset.i]});
-const FP={},BX={oL1:'bx1',oL2:'bx2',oR1:'bx3',oR2:'bx4'};let tk=[],ft=0,f0=0,fc={n:0,ok:0,no:0};
-function fl(t){requestAnimationFrame(fl);if($('#app').hidden||$('#g-arch').hidden||document.hidden){f0=0;return}
- if(!FP.pA){Object.keys({pA:1,pB:1,pL:1,pR:1,oL1:1,oL2:1,oR1:1,oR2:1}).forEach(i=>{const e=document.getElementById(i);FP[i]={e,len:e.getTotalLength()}})}
- const dt=Math.min(.05,(t-(f0||t))/1000);f0=t;
- if(t-ft>1400&&tk.length<7){ft=t;const acc=R()<.4,rej=R()<.45,el=document.createElementNS('http://www.w3.org/2000/svg','circle');el.setAttribute('r',6);el.setAttribute('fill',acc?'#ff453a':'#ff9f0a');$('#tk').appendChild(el);tk.push({el,rej,i:0,d:0,seq:acc?['pB','pR',rej?'oR1':'oR2']:['pA','pL',rej?'oL1':'oL2']})}
- tk=tk.filter(k=>{k.d+=dt*170;if(k.d>=FP[k.seq[k.i]].len){k.i++;k.d=0;if(k.i>=k.seq.length){const b=document.getElementById(BX[k.seq[2]]);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),700);fc.n++;fc[k.rej?'no':'ok']++;$('#fcnt').textContent='Processed '+fc.n+' · Approved '+fc.ok+' · Rejected '+fc.no;k.el.remove();return false}if(k.i==2)k.el.setAttribute('fill',k.rej?'#ff453a':'#30d158')}
-  const pt=FP[k.seq[k.i]].e.getPointAtLength(k.d);k.el.setAttribute('cx',pt.x);k.el.setAttribute('cy',pt.y);return true})}
-requestAnimationFrame(fl);
-/* model x-ray */
-const XC={in:'Input: the raw CCTV frame the detector receives.',hm:'Heatmap: where the network is paying attention (illustrative).',dt:'Detect: Stage 1 proposes candidate boxes with high recall.',jd:'Judge: the pothole is approved, the car is rejected as not a defect.'},XK=Object.keys(XC);let xm=0;
-function xs(k){$('#xr').dataset.ly=k;$$('#xb button').forEach(b=>b.classList.toggle('on',b.dataset.x==k));$('#xcap').textContent=XC[k]}
-$('#xb').onclick=e=>{if(e.target.dataset.x){xm=1;xs(e.target.dataset.x)}};
-setInterval(()=>{if(xm||$('#app').hidden||$('#g-arch').hidden)return;xs(XK[(XK.indexOf($('#xr').dataset.ly)+1)%4])},2800);
-requestAnimationFrame(loop);
-</script></body></html>
+
+  var big = document.getElementById('big'), ls = [];
+  "PROTECT".split("").forEach(function(c){ var s = document.createElement('span'); s.textContent = c; big.appendChild(s); ls.push(s); });
+  var tiles = document.querySelectorAll('.rn-tile'), word = document.getElementById('word'), sp = 0.5;
+  function tick(){
+    cx += (tx - cx) * 0.085;
+    cy += (ty - cy) * 0.085;
+    st.style.setProperty('--mx', cx.toFixed(4));
+    st.style.setProperty('--my', cy.toFixed(4));
+    var r = word.getBoundingClientRect(), vh = innerHeight;
+    if (r.bottom > -80 && r.top < vh + 80){
+      var tp = (vh - r.top) / (vh + r.height);
+      sp += (tp - sp) * 0.12;
+      ls.forEach(function(s, i){ var w = Math.sin(sp * 7.2 + i * 0.85); s.style.transform = 'translate3d(0,' + (w * 24).toFixed(1) + 'px,0) scaleY(' + (1 + w * 0.09).toFixed(3) + ')'; });
+      tiles.forEach(function(t, i){ t.style.transform = 'translate3d(0,' + ((0.5 - sp) * (i % 2 ? 52 : -68)).toFixed(1) + 'px,0)'; });
+    }
+    requestAnimationFrame(tick);
+  }
+  if (R) tick();
+
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.22 });
+  document.querySelectorAll('.rv,.rn-picks h2').forEach(function(el){ io.observe(el); });
+
+  fetch('/api/health', { cache: 'no-store' }).then(r => r.json()).then(h => {
+    if (h && h.ok) document.getElementById('liveStat').textContent = `Live Sync (${String(h.device || 'cpu').toUpperCase()}) · ${h.incidents} active incident(s) across 4 portals.`;
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Camera Grid · RoadNetra AI</title>
+  <title>Camera Grid · ROADNETRA AI</title>
   <meta name="description" content="Live CCTV camera grid for the NH-48 corridor with stream health and per-camera detections.">
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,7 +141,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const conf2 = i => (+i.conf || 0).toFixed(2);
   const detailHref = id => "incident-detail.html?id=" + encodeURIComponent(id);
-  if (LIVE) document.getElementById("cam-foot").textContent = "Cameras and incidents on this screen are live data from the RoadNetra backend. Incident frames are the annotated evidence saved at detection; idle tiles show a reference road frame, not a live stream.";
+  if (LIVE) document.getElementById("cam-foot").textContent = "Cameras and incidents on this screen are live data from the ROADNETRA AI backend. Incident frames are the annotated evidence saved at detection; idle tiles show a reference road frame, not a live stream.";
   // Page-local frame choices: several shared camera images are screenshots of older UI mock-ups, so this page
   // swaps them for clean road frames (and crops UI chrome off two of them). See report / demo-data.js camImgs.
   const IMG = D.IMG || "../assets/img/";
@@ -240,7 +240,7 @@
       INCIDENTS.filter(i => i.cam === c.id).slice(0, 8).forEach(i => rows.push({
         t: i.detected || "", icon: typeIcon[i.type] || "report", tone: sevText[i.sev] || "text-muted",
         title: `${esc(i.title)} · ${esc(i.sev)}`, sub: `${i.type === "accident" ? "Model B" : "Model A"} · ${esc(i.frames)} frame(s) · ${esc(i.status)} · <a class="text-brand-soft hover:underline" href="${detailHref(i.id)}">${esc(i.id)}</a>`, conf: +i.conf || null }));
-      if (!rows.length) rows.push({ t: "", icon: "check_circle", tone: "text-ok-soft", title: "No detections from this camera", sub: "Nothing has been reported to the RoadNetra backend for this feed", conf: null });
+      if (!rows.length) rows.push({ t: "", icon: "check_circle", tone: "text-ok-soft", title: "No detections from this camera", sub: "Nothing has been reported to the ROADNETRA AI backend for this feed", conf: null });
       return rows;
     }
     // Demo log per camera. The 1-frame spike rows show the temporal filter at work.
@@ -284,7 +284,7 @@
       ["Models", off ? "Paused" : "B 30 FPS · A 1 FPS"],
     ];
     document.getElementById("cd-meta").innerHTML = meta.map(([k, v]) => `<div class="rounded-xl border border-line bg-canvas/50 p-3 min-w-0"><dt class="rn-label">${k}</dt><dd class="mt-1 text-[13px] font-medium truncate">${v}</dd></div>`).join("");
-    document.getElementById("cd-dets-sub").textContent = LIVE ? "from the RoadNetra backend" : "last 2 h";
+    document.getElementById("cd-dets-sub").textContent = LIVE ? "from the ROADNETRA AI backend" : "last 2 h";
     document.getElementById("cd-dets").innerHTML = detections(c).map(d => `
       <li class="flex gap-3 rounded-xl border border-line bg-canvas/40 p-3">
         <span class="material-symbols-rounded ${d.tone} mt-0.5">${d.icon}</span>

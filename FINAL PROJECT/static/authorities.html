@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Authorities — ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="rn-sentra-wrap rn-page-enter">
+<div class="rn-frame"><div class="rn-frame-pad">
+  <div class="rn-sub-stage">
+    <div class="rn-notch">
+      <svg viewBox="0 0 430 84"><path d="M0 30H20C48 30 54 34 70 50L86 66Q96 78 116 78H314Q334 78 344 66L360 50C376 34 382 30 410 30H430V0H0Z"/></svg>
+      <a href="/">ROADNETRA AI</a>
+    </div>
+    <nav class="rn-vexo-nav" aria-label="Primary">
+      <div class="rn-nav-side hide-sm">
+        <a href="/static/how-it-works.html">How It Works</a>
+        <a href="/static/architecture.html">Architecture</a>
+        <a href="/static/benchmarks.html">Benchmarks</a>
+      </div>
+      <div class="rn-nav-side hide-sm" style="margin-left:auto;margin-right:14px">
+        <a href="/static/cctv.html">CCTV Lab</a>
+        <a href="/static/live-map.html">Live Map</a>
+        <a href="/static/authorities.html" class="on">Authorities</a>
+      </div>
+      <div class="rn-vexo-actions">
+        <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+        <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+        <a href="/static/control-room.html" class="b dk sm">Control Room</a>
+        <button class="rn-mob-toggle" id="mobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+    <div class="rn-nav-drawer" id="navDrawer">
+      <a href="/">Home</a><a href="/static/how-it-works.html">How It Works</a><a href="/static/architecture.html">Architecture</a><a href="/static/benchmarks.html">Benchmarks</a><a href="/static/cctv.html">CCTV Lab</a><a href="/static/live-map.html">Live Map</a><a href="/static/authorities.html" class="on">Authorities</a>
+    </div>
+
+    <div class="rn-page-head">
+      <div>
+        <div class="rn-eyebrow">Department Queues</div>
+        <h1>Authority Portals</h1>
+        <p>Four independent agency workspaces backed by live SQLite &amp; SSE dispatch.</p>
+      </div>
+      <span class="pill blue" id="authStat">Syncing…</span>
+    </div>
+  </div>
+
+  <div class="g2">
+    <a href="/pwd" class="card" style="text-decoration:none;display:block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="pill orange">CITY ROADS · PWD</span>
+        <span class="mono" style="font-size:12px" id="cntPwd">— open</span>
+      </div>
+      <h2 style="margin:12px 0 6px;font-size:19px">Municipal PWD ↗</h2>
+      <p style="margin:0;font-size:13px">Potholes, signs, lane markings, SLA &amp; repair estimates.</p>
+    </a>
+
+    <a href="/static/nhai.html" class="card" style="text-decoration:none;display:block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="pill blue">EXPRESSWAYS · NHAI</span>
+        <span class="mono" style="font-size:12px" id="cntNhai">— open</span>
+      </div>
+      <h2 style="margin:12px 0 6px;font-size:19px">NHAI Highways ↗</h2>
+      <p style="margin:0;font-size:13px">Highway barriers, carriageway hazards, and PIU lane clearance.</p>
+    </a>
+
+    <a href="/police" class="card" style="text-decoration:none;display:block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="pill">TRAFFIC POLICE</span>
+        <span class="mono" style="font-size:12px" id="cntPol">— open</span>
+      </div>
+      <h2 style="margin:12px 0 6px;font-size:19px">Traffic Police Control ↗</h2>
+      <p style="margin:0;font-size:13px">PCR dispatch, VMS warning gantries, and Green Wave overrides.</p>
+    </a>
+
+    <a href="/hospital" class="card" style="text-decoration:none;display:block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="pill red">108 TRAUMA</span>
+        <span class="mono" style="font-size:12px" id="cntHosp">— open</span>
+      </div>
+      <h2 style="margin:12px 0 6px;font-size:19px">Hospital / 108 EMS ↗</h2>
+      <p style="margin:0;font-size:13px">Golden Hour timer, ALS ambulance dispatch, and trauma bay prep.</p>
+    </a>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Live Connectors vs Simulated Units</h3>
+    <p style="margin:6px 0 0;font-size:13px">SQLite incident routing, evidence storage, VMS state, and optional webhooks run live; crew rosters and hospital bed telemetry use demonstration dispatch models.</p>
+  </div>
+</div></div>
+
+<script>
+document.getElementById('mobBtn').onclick = () => document.getElementById('navDrawer').classList.toggle('open');
+Promise.all([
+  fetch('/api/operations?portal=pwd', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+  fetch('/api/operations?portal=police', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+  fetch('/api/operations?portal=hospital', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+]).then(([pwd, pol, hosp]) => {
+  if (pwd) {
+    const pwdOpen = (pwd.incidents || []).filter(i => i.ops.step < 3 && (i.authorities || []).includes('pwd')).length;
+    const nhaiOpen = (pwd.incidents || []).filter(i => i.ops.step < 3 && ((i.authorities || []).includes('nhai') || (i.authority_status && i.authority_status.nhai !== undefined))).length;
+    document.getElementById('cntPwd').textContent = pwdOpen + ' active';
+    document.getElementById('cntNhai').textContent = nhaiOpen + ' active';
+  }
+  if (pol) document.getElementById('cntPol').textContent = (pol.kpi.active || 0) + ' active';
+  if (hosp) document.getElementById('cntHosp').textContent = (hosp.kpi.active || 0) + ' active';
+  const stat = document.getElementById('authStat');
+  if (pwd || pol || hosp) { stat.className = 'pill green'; stat.textContent = '● Connected · Live SQLite Portal Queues'; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CCTV Detection — ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="rn-sentra-wrap rn-page-enter">
+<div class="rn-frame"><div class="rn-frame-pad">
+  <div class="rn-sub-stage">
+    <div class="rn-notch">
+      <svg viewBox="0 0 430 84"><path d="M0 30H20C48 30 54 34 70 50L86 66Q96 78 116 78H314Q334 78 344 66L360 50C376 34 382 30 410 30H430V0H0Z"/></svg>
+      <a href="/">ROADNETRA AI</a>
+    </div>
+    <nav class="rn-vexo-nav" aria-label="Primary">
+      <div class="rn-nav-side hide-sm">
+        <a href="/static/how-it-works.html">How It Works</a>
+        <a href="/static/architecture.html">Architecture</a>
+        <a href="/static/benchmarks.html">Benchmarks</a>
+      </div>
+      <div class="rn-nav-side hide-sm" style="margin-left:auto;margin-right:14px">
+        <a href="/static/cctv.html" class="on">CCTV Lab</a>
+        <a href="/static/live-map.html">Live Map</a>
+        <a href="/static/authorities.html">Authorities</a>
+      </div>
+      <div class="rn-vexo-actions">
+        <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+        <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+        <a href="/static/control-room.html" class="b dk sm">Control Room</a>
+        <button class="rn-mob-toggle" id="mobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+    <div class="rn-nav-drawer" id="navDrawer">
+      <a href="/">Home</a><a href="/static/how-it-works.html">How It Works</a><a href="/static/architecture.html">Architecture</a><a href="/static/benchmarks.html">Benchmarks</a><a href="/static/cctv.html" class="on">CCTV Lab</a><a href="/static/live-map.html">Live Map</a><a href="/static/authorities.html">Authorities</a>
+    </div>
+
+    <div class="rn-page-head">
+      <div>
+        <div class="rn-eyebrow">Live Inference</div>
+        <h1>CCTV Detection Lab</h1>
+        <p>Scan uploaded video, corridor samples, or device camera via Model A, Model B, and Judge.</p>
+      </div>
+      <span class="pill blue" id="net">Connecting…</span>
+    </div>
+  </div>
+
+  <!-- Initial Physical CCTV Gateway -->
+  <div id="labGate" class="rr-cam-stage">
+    <div class="rr-cam-grid"></div>
+    <div class="rr-cam-hud"><i></i><span>SURVEILLANCE MEDIA GATEWAY · UPLOAD &amp; LOCAL WEBCAM</span></div>
+    <button class="rr-cam-btn" id="btnOpenCctv" aria-label="Open CCTV Detection">
+      <div class="rr-cam-rings" id="labCamSVG"></div>
+    </button>
+    <h2 style="color:#FAF9F6;font-size:clamp(20px,2.4vw,26px);margin:4px 0 6px;position:relative;z-index:2;letter-spacing:-0.025em">Open CCTV Workspace</h2>
+    <p style="color:#9CA3AF;max-width:440px;font-size:13px;position:relative;z-index:2">Launch live dual-YOLO scanning, Judge verification, and portal dispatch.</p>
+    <button class="rr-cam-cta" id="btnOpenCctvCta"><span>OPEN CCTV LAB</span><span>→</span></button>
+  </div>
+
+  <!-- Revealed Operational CCTV Workspace -->
+  <div id="labMonitor" hidden class="rr-map-enter">
+    <div class="rn-state-bar" id="labStateBar">
+      <span class="rn-state-pill active" data-st="IDLE">IDLE</span>
+      <span class="rn-state-pill" data-st="INPUT RECEIVED">INPUT RECEIVED</span>
+      <span class="rn-state-pill" data-st="PROCESSING">PROCESSING</span>
+      <span class="rn-state-pill" data-st="DETECTION">DETECTION</span>
+      <span class="rn-state-pill" data-st="VERIFICATION">VERIFICATION</span>
+      <span class="rn-state-pill" data-st="INCIDENT CREATED">INCIDENT CREATED</span>
+      <span class="rn-state-pill" data-st="DISPATCHED">DISPATCHED</span>
+      <span class="rn-state-pill" data-st="ERROR">ERROR</span>
+    </div>
+
+    <div class="stepper" id="stp"><span>1 · Capture</span><span>2 · Dual Detect</span><span>3 · Unified Judge</span><span>4 · SQLite &amp; Dispatch</span></div>
+
+    <div class="lab">
+      <div class="card">
+        <div class="rn-cctv-monitor">
+          <div class="rn-cctv-topbar">
+            <span id="cctvHudId">● CAM-084 · NH-48 KM 142.6</span>
+            <span id="cctvHudTime">--:--:-- IST</span>
+          </div>
+          <div class="vp" id="drop">
+            <video id="vid" playsinline muted style="display:none"></video>
+            <canvas id="cv"></canvas>
+            <div class="hint" id="dh"><b>CCTV Monitor Standby</b><span>Upload MP4 / JPG media, drop a file here, pick a sample preset, or activate webcam.</span></div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="b" id="bDemo">Sample Road Video</button>
+          <button class="b org" id="bAcc">Sample Accident Photo</button>
+          <button class="b g" id="bUpload">Upload File…</button>
+          <button class="b g" id="bCam">Device Camera</button>
+          <button class="b g" id="bStop">Stop</button>
+          <button class="b g" id="bNew">Reset Scan</button>
+          <button class="b g sm" id="btnCloseCctv" style="margin-left:auto">Reset Gateway</button>
+          <input id="file" type="file" accept="video/*,image/*" hidden>
+        </div>
+
+        <div class="locbar">
+          <select id="camSel"></select>
+          <span class="ltxt" id="locTxt">Location: corridor preset active</span>
+        </div>
+
+        <div class="kpi" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">
+          <div><b id="tF">0</b><span>Render FPS</span></div>
+          <div><b id="tB">0</b><span>Acc AI FPS</span></div>
+          <div><b id="tL">0</b><span>Acc ms</span></div>
+          <div><b id="tA">0</b><span>Infra ms</span></div>
+          <div><b id="tC">0</b><span>Candidates</span></div>
+          <div><b id="tR">0%</b><span>False Filtered</span></div>
+        </div>
+        <p id="mStat" style="font-size:12px;margin:10px 0 0;color:var(--mut)">Inspecting /api/health…</p>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>Latest Persisted Incident</h3>
+          <div id="lastInc"><p style="margin:6px 0 0">Confirmed incidents appear here with database ID, evidence thumbnail, GPS, and dispatched agencies.</p></div>
+        </div>
+        <div class="card">
+          <h3>Unified Judge Stream</h3>
+          <p style="font-size:12.5px">Select any candidate card below to inspect evidence or apply an operator override.</p>
+          <div class="feed" id="judge"><p>Waiting for media input…</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="st2"></div>
+  </div>
+</div></div>
+
+<div class="modal" id="mdl"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3/dist/htm.umd.js"></script>
+<script src="/config.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#mobBtn').onclick = () => $('#navDrawer').classList.toggle('open');
+const CFG = window.RN_CONFIG || { stream: { accidentWidth: 640, infraWidth: 1280, infraIntervalMs: 120 }, cameras: [], defaultCameraId: 'CAM-084' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LBL = { severe_accident: 'Severe Accident', pothole: 'Pothole', damaged_sign: 'Damaged Sign', damaged_divider: 'Damaged Divider', faded_zebra_crossing: 'Faded Zebra Crossing' };
+const lbl = k => LBL[k] || k;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 3500); }
+const fmtTime = iso => { try { return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) { return iso || ''; } };
+
+const camEl = document.getElementById('labCamSVG');
+if (camEl) {
+  camEl.innerHTML = `<svg class="rr-cam-hero-svg" viewBox="0 0 260 210" fill="none">
+    <rect x="170" y="96" width="38" height="72" rx="6" fill="#2A3038" stroke="#4B5563" stroke-width="2"/>
+    <path d="M126 128 C142 142 162 142 174 134" stroke="#6B7280" stroke-width="14" stroke-linecap="round"/>
+    <path d="M40 60 L152 38 L184 54 L168 106 L58 124 Z" fill="#E5E3DC" stroke="#1F242B" stroke-width="2"/>
+    <path d="M36 58 L158 34 L168 46 L48 68 Z" fill="#F9FAFB"/>
+    <rect x="44" y="64" width="84" height="58" rx="9" fill="#111316" stroke="#374151" stroke-width="2.5"/>
+    <circle cx="86" cy="93" r="22" fill="#1F242B" stroke="#E29422" stroke-width="2.2"/>
+    <circle cx="86" cy="93" r="14" fill="#0B0D10" stroke="#6E8FAD" stroke-width="1.5"/>
+    <circle cx="86" cy="93" r="6" fill="#15171A"/><circle cx="116" cy="111" r="3" fill="#22C55E"/>
+  </svg>`;
+}
+
+const S = { ok: 0, rej: 0, cand: 0, labCamUnlocked: false, labState: 'IDLE', uniqueCounts: {}, allUnique: [], loc: null, locCtx: { camera_id: CFG.defaultCameraId }, v: 0 };
+const subs = new Set(), emit = () => { S.v++; subs.forEach(f => f()); }, sub = f => (subs.add(f), () => subs.delete(f));
+function setLabState(st) {
+  S.labState = st;
+  $$('#labStateBar .rn-state-pill').forEach(el => {
+    const s = el.dataset.st; el.classList.remove('active', 'ok', 'err');
+    if (s === st) el.classList.add(st === 'ERROR' ? 'err' : (st === 'INCIDENT CREATED' || st === 'DISPATCHED') ? 'ok' : 'active');
+  });
+}
+function unlockLabCam() {
+  if (S.labCamUnlocked) return;
+  $('#labGate').classList.add('opening');
+  setTimeout(() => { $('#labGate').hidden = true; $('#labGate').classList.remove('opening'); $('#labMonitor').hidden = false; S.labCamUnlocked = true; }, 220);
+}
+$('#btnOpenCctv').onclick = unlockLabCam;
+$('#btnOpenCctvCta').onclick = unlockLabCam;
+$('#btnCloseCctv').onclick = () => { stopAll(); $('#labMonitor').hidden = true; $('#labGate').hidden = false; S.labCamUnlocked = false; };
+
+const html = htm.bind(React.createElement), useS = () => React.useSyncExternalStore(sub, () => S.v);
+function AuditReport() {
+  useS();
+  const uc = S.uniqueCounts || {}, list = S.allUnique || [];
+  const metrics = [[uc.severe_accident || 0, 'Accidents'], [uc.pothole || 0, 'Potholes'], [uc.damaged_sign || 0, 'Signs'], [uc.damaged_divider || 0, 'Dividers'], [uc.faded_zebra_crossing || 0, 'Crossings']];
+  return html`<div style=${{ marginTop: '18px' }}>
+    <div className="g4">${metrics.map(t => html`<div className="sc" key=${t[1]}><b>${t[0]}</b><h4>${t[1]}</h4></div>`)}</div>
+    <h3 style=${{ margin: '18px 0 10px' }}>Verified Scan Detections (${list.length})</h3>
+    ${list.length ? html`<div className="g3">${list.map(d => html`<div className="card" key=${d.kind + d.track_id} style=${{ padding: 14 }}>
+      ${(d.image || d.crop) ? html`<img src=${d.image || d.crop} alt="" style=${{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 8, marginBottom: 8 }}/>` : ''}
+      <b>${d.incident_id || ('Track #' + d.track_id)}</b> · ${lbl(d.kind)} · ${d.conf}%
+      <p style=${{ fontSize: 12.5, margin: '4px 0' }}>${d.location_name}</p>
+      <small style=${{ color: 'var(--grn)', fontWeight: 600 }}>${d.authority}</small>
+    </div>`)}</div>` : html`<div className="card"><p style=${{ margin: 0 }}>Run media scan to inspect confirmed detections.</p></div>`}
+  </div>`;
+}
+ReactDOM.createRoot($('#st2')).render(html`<${AuditReport}/>`);
+
+const cv = $('#cv'), cx = cv.getContext('2d'), vid = $('#vid'), md = $('#mdl'), grabC = document.createElement('canvas'), grabX = grabC.getContext('2d');
+let media = null, mode = null, srcName = '', SID = null, GEN = 0, accPool = [], infraPool = [], accT = 0, infraT = 0, V = {}, rf = 0, rfLast = 0, accTs = [];
+const CLASS_COLORS = { faded_zebra_crossing: '#E29422', pothole: '#B91C1C', damaged_sign: '#E29422', damaged_divider: '#C97A10', severe_accident: '#DC2626' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+sub(() => $('#tR').textContent = (S.ok + S.rej) > 0 ? Math.round(S.rej / (S.ok + S.rej) * 100) + '%' : '0%');
+function setStep(i) { $$('#stp span').forEach((e, j) => e.classList.toggle('on', j <= i)); }
+function mediaReady() { if (!media) return false; return media === vid ? vid.readyState >= 2 : (media.complete && media.naturalWidth > 0); }
+function mediaSize() { return media === vid ? [vid.videoWidth || 960, vid.videoHeight || 540] : [media.naturalWidth, media.naturalHeight]; }
+function grab(maxW, q) { const [w, h] = mediaSize(), s = Math.min(1, maxW / w); grabC.width = Math.round(w * s); grabC.height = Math.round(h * s); grabX.drawImage(media, 0, 0, grabC.width, grabC.height); return grabC.toDataURL('image/jpeg', q); }
+async function post(url, body) { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }
+function body(frame) { return { frame, stream_id: SID, mode, source_name: srcName, video_time: media === vid ? +vid.currentTime.toFixed(2) : null, location: S.locCtx }; }
+function idle() { return media === vid && (vid.paused || vid.ended); }
+setInterval(() => { $('#cctvHudTime').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false }) + ' IST'; }, 1000);
+
+async function accidentLoop(g) {
+  while (g === GEN) {
+    if (!mediaReady() || idle()) { await sleep(120); continue; }
+    const t0 = performance.now();
+    try { const r = await post('/api/detect/accident', body(grab(CFG.stream.accidentWidth || 640, 0.8))); if (g !== GEN) return; accPool = r.detections || []; accT = performance.now(); handle(r); $('#tL').textContent = Math.round(r.latency_ms); accTs.push(performance.now()); if (accTs.length > 12) accTs.shift(); } catch (e) { setLabState('ERROR'); await sleep(500); }
+    if (mode === 'image') return;
+    await sleep(Math.max(50, 120 - (performance.now() - t0)));
+  }
+}
+async function infraLoop(g) {
+  while (g === GEN) {
+    if (!mediaReady() || idle()) { await sleep(80); continue; }
+    const t0 = performance.now();
+    try { const r = await post('/api/detect/infra', body(grab(CFG.stream.infraWidth || 1280, 0.85))); if (g !== GEN) return; infraPool = r.detections || []; infraT = performance.now(); handle(r); $('#tA').textContent = Math.round(r.latency_ms); } catch (e) { setLabState('ERROR'); await sleep(500); }
+    if (mode === 'image') return;
+    await sleep(Math.max(0, (CFG.stream.infraIntervalMs || 120) - (performance.now() - t0)));
+  }
+}
+async function refreshSummary() { if (!SID) return; try { const r = await fetch('/api/stream/' + SID + '/summary'); if (r.ok) { const d = await r.json(); S.uniqueCounts = d.unique_counts; S.allUnique = d.all_unique_defects; emit(); } } catch (e) {} }
+setInterval(() => { if (SID && media) refreshSummary(); }, 2500);
+
+function showLoc(l) {
+  if (!l) return; S.loc = l;
+  $('#locTxt').innerHTML = `<b>${esc(l.location_name)}</b> · <span class="mono">${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}</span> · ${esc(l.camera_id)}`;
+  $('#cctvHudId').textContent = `● ${l.camera_id} · ${l.location_name}`;
+}
+
+function handle(r) {
+  if (r.location) showLoc(r.location);
+  setStep(2);
+  const dets = r.detections || [];
+  if (dets.length && !['INCIDENT CREATED', 'DISPATCHED'].includes(S.labState)) {
+    setLabState('DETECTION');
+    setTimeout(() => { if (S.labState === 'DETECTION') setLabState('VERIFICATION'); }, 180);
+  }
+  dets.forEach(o => {
+    const k = o.ok ? 't_' + o.id : 'r_' + o.id;
+    if (V[k] && (o.ok || performance.now() - V[k].t < 6000)) { if (o.ok && V[k].pending && o.is_confirmed) confirmCard(k, o); return; }
+    S.cand++; $('#tC').textContent = S.cand; if (o.ok) S.ok++; else S.rej++;
+    const im = o.crop || ''; V[k] = { t: performance.now(), im, o, pending: o.ok && !o.is_confirmed };
+    const j = document.createElement('div'); j.className = 'jc ' + (o.ok ? (o.is_confirmed ? 'ok' : '') : 'no'); j.dataset.k = k;
+    j.innerHTML = `${im ? `<img alt="" src="${im}">` : ''}<div style="flex:1;min-width:0"><b>${o.ok ? (o.is_confirmed ? 'APPROVED' : 'VERIFYING') : 'REJECTED'} · ${esc(lbl(o.kind).toUpperCase())} · ${o.conf}%</b><small>${'Model ' + o.model} · ${esc(o.why)}</small><span class="js" style="font-size:11px;font-weight:700;display:block;margin-top:3px;color:${o.ok ? 'var(--grn)' : 'var(--red)'}">${o.ok ? (o.is_confirmed ? esc(o.authority) : `Seen ${o.hits}/${o.needed} frames`) : 'Suppressed false alarm'}</span></div>`;
+    const jFeed = $('#judge'); if (jFeed.querySelector('p')) jFeed.innerHTML = ''; jFeed.prepend(j); while (jFeed.children.length > 60) jFeed.lastChild.remove();
+    emit();
+  });
+  (r.new_incidents || []).forEach(n => {
+    setStep(3);
+    setLabState(n.assigned_agency ? 'DISPATCHED' : 'INCIDENT CREATED');
+    toast(n.merged ? `Merged into ${n.id}` : `${n.priority} ${lbl(n.type)} ${n.id} → ${n.assigned_agency}`);
+    lastIncident(n); refreshSummary();
+    const o = dets.find(d => d.incident_id === n.id); if (o) { const k = 't_' + o.id; if (V[k]) confirmCard(k, o); }
+  });
+}
+function confirmCard(k, o) { const v = V[k]; v.pending = false; v.o = o; const c = document.querySelector(`.jc[data-k="${k}"]`); if (!c) return; c.className = 'jc ok'; c.querySelector('b').textContent = `APPROVED · ${lbl(o.kind).toUpperCase()} · ${o.conf}%`; c.querySelector('.js').textContent = (o.incident_id ? o.incident_id + ' → ' : '') + o.authority; }
+function lastIncident(n) {
+  $('#lastInc').innerHTML = `<div class="li"><img alt="Evidence" src="${n.image_url}"><div><b>${esc(n.id)} · ${esc(lbl(n.type))}</b> <span class="bd ${String(n.severity).toUpperCase()}">${esc(n.priority)} ${esc(n.severity)}</span>
+  <p><b>${n.confidence_pct}%</b> · ${n.frames_confirmed} frame(s) · ${esc(n.location_name)}</p>
+  <p class="mono">${(+n.lat).toFixed(5)}, ${(+n.lng).toFixed(5)} · ${fmtTime(n.detected_at)}</p>
+  <p><b>Dispatched:</b> ${esc(n.assigned_agency)}</p>
+  <a href="/static/live-map.html" class="b g sm" style="text-decoration:none;margin-top:6px">Inspect on Live Map ↗</a></div></div>`;
+}
+
+async function newStream(m, name) {
+  unlockLabCam(); GEN++; const g = GEN; mode = m; srcName = name; SID = null; accPool = []; infraPool = []; V = {}; S.allUnique = []; S.uniqueCounts = {}; emit();
+  setLabState('INPUT RECEIVED'); $('#judge').innerHTML = '<p>Analyzing frames through Model A + Model B + Stage-2 Judge…</p>'; setStep(0); $('#dh').style.display = 'none';
+  try {
+    const r = await post('/api/stream/start', { mode: m, source_name: name, location: S.locCtx });
+    if (g !== GEN) return;
+    SID = r.stream_id; showLoc(r.location); setLabState('PROCESSING');
+  } catch (e) { setLabState('ERROR'); toast('Backend unreachable: start server.py'); return; }
+  setStep(1); accidentLoop(g); infraLoop(g);
+}
+function stopAll() { GEN++; media = null; vid.pause(); if (vid.srcObject) { vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; } accPool = []; infraPool = []; }
+function playVideo(url, loop) { vid.srcObject = null; vid.muted = true; vid.loop = !!loop; vid.playsInline = true; vid.src = url; vid.load(); vid.onloadedmetadata = () => { vid.playbackRate = (!loop && vid.duration > 0 && vid.duration <= 10) ? 0.5 : 1.0; vid.play().catch(() => {}); }; vid.play().catch(() => {}); }
+function loadStreamVideo(url, label, loop) { stopAll(); media = vid; playVideo(url, loop); newStream('video', label); }
+function loadImageUrl(url, label) { stopAll(); const im = new Image(); im.onload = () => { media = im; newStream('image', label); }; im.onerror = () => { setLabState('ERROR'); toast('Could not open image'); }; im.src = url; }
+function loadFile(f) {
+  if (!f) return; unlockLabCam();
+  if (f.type.startsWith('image/') || /\.(jpe?g|png|webp|bmp)$/i.test(f.name)) { const u = URL.createObjectURL(f); loadImageUrl(u, f.name); return; }
+  stopAll(); const u = URL.createObjectURL(f); media = vid; playVideo(u, false); newStream('video', f.name);
+  vid.onerror = async () => { const fd = new FormData(); fd.append('video', f); try { const r = await fetch('/api/upload_video', { method: 'POST', body: fd }); const d = await r.json(); if (d.video_url) { loadStreamVideo(d.video_url, f.name, false); return; } } catch (e) {} setLabState('ERROR'); toast('Unsupported video format'); };
+}
+
+$('#bDemo').onclick = () => loadStreamVideo('/static/sample_road_day.mp4', 'Demo road (potholes)', false);
+$('#bStop').onclick = () => { stopAll(); setLabState('IDLE'); toast('Processing stopped'); };
+$('#bNew').onclick = () => { stopAll(); SID = null; V = {}; S.cand = 0; S.ok = 0; S.rej = 0; S.allUnique = []; S.uniqueCounts = {}; cx.clearRect(0, 0, cv.width, cv.height); $('#dh').style.display = ''; $('#judge').innerHTML = '<p>Waiting for media input…</p>'; ['tF', 'tB', 'tL', 'tA', 'tC'].forEach(k => $('#' + k).textContent = '0'); $('#tR').textContent = '0%'; setStep(-1); setLabState('IDLE'); emit(); };
+let accIdx = 0; $('#bAcc').onclick = () => { accIdx = accIdx % 3 + 1; loadImageUrl(`/static/samples/accident_${accIdx}.jpg`, `Sample accident image ${accIdx}`); };
+const fileInput = $('#file'); $('#bUpload').onclick = () => fileInput.click();
+fileInput.onchange = e => { if (e.target.files && e.target.files[0]) { loadFile(e.target.files[0]); e.target.value = ''; } };
+$('#drop').addEventListener('dragover', e => e.preventDefault());
+$('#drop').addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+$('#bCam').onclick = async () => { try { const stream = await navigator.mediaDevices.getUserMedia({ video: true }); unlockLabCam(); stopAll(); media = vid; vid.srcObject = stream; vid.play().catch(() => {}); newStream('live', 'Device camera'); } catch (e) { toast('Camera permission unavailable; loading demo road'); loadStreamVideo('/static/sample_road_day.mp4', 'Demo road', false); } };
+
+const camSel = $('#camSel');
+camSel.innerHTML = (CFG.cameras || []).map(c => `<option value="${c.id}">${c.id} · ${esc(c.name)} (${esc(c.road)} KM ${esc(c.km)})</option>`).join('') + '<option value="__gps">Browser GPS</option><option value="__custom">Custom Lat, Lng…</option>';
+camSel.value = CFG.defaultCameraId;
+camSel.onchange = () => {
+  const v = camSel.value;
+  if (v === '__gps' && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => { S.locCtx = { camera_id: 'GPS', lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), place: 'GPS Fix', road_type: 'city' }; showLoc({ ...S.locCtx, location_name: 'GPS Fix' }); });
+    return;
+  }
+  if (v === '__custom') {
+    const s = prompt('Enter latitude, longitude'); if (!s) return;
+    const m = s.split(/[ ,]+/).map(Number); if (m.length >= 2 && m.every(Number.isFinite)) { S.locCtx = { camera_id: 'CUSTOM', lat: m[0], lng: m[1], place: 'Custom Coordinates', road_type: 'city' }; showLoc({ ...S.locCtx, location_name: 'Custom Coordinates' }); }
+    return;
+  }
+  S.locCtx = { camera_id: v };
+  const c = (CFG.cameras || []).find(x => x.id === v); if (c) showLoc({ location_name: `${c.name}, ${c.road} KM ${c.km}`, lat: c.lat, lng: c.lng, camera_id: c.id });
+};
+const defCam = (CFG.cameras || []).find(x => x.id === CFG.defaultCameraId);
+if (defCam) showLoc({ location_name: `${defCam.name}, ${defCam.road} KM ${defCam.km}`, lat: defCam.lat, lng: defCam.lng, camera_id: defCam.id });
+
+function drawBoxes(pool, age) {
+  const fade = Math.max(0.35, 1 - age / 2500);
+  pool.forEach(o => {
+    if (!o.ok) return;
+    const c = CLASS_COLORS[o.kind] || '#E29422', bx = o.x * cv.width, by = o.y * cv.height, bw = o.w * cv.width, bh = o.h * cv.height, lw = Math.max(2, cv.width / 320);
+    cx.globalAlpha = fade; cx.strokeStyle = c; cx.lineWidth = o.is_confirmed ? lw * 1.3 : lw; cx.setLineDash(o.is_confirmed ? [] : [lw * 4, lw * 3]); cx.strokeRect(bx, by, bw, bh); cx.setLineDash([]);
+    const txt = o.is_confirmed ? `${lbl(o.kind).toUpperCase()} ${Math.round(o.conf)}%` : `${lbl(o.kind).toUpperCase()} ${Math.round(o.conf)}% · ${o.hits}/${o.needed}`;
+    const fs = Math.max(12, Math.round(cv.width / 70)); cx.font = `700 ${fs}px 'JetBrains Mono',monospace`;
+    const tw = cx.measureText(txt).width, ty = by - fs - 10 > 0 ? by - fs - 10 : by + bh;
+    cx.fillStyle = c; cx.fillRect(bx, ty, tw + 12, fs + 10); cx.fillStyle = '#FAF9F6'; cx.fillText(txt, bx + 6, ty + fs + 2); cx.globalAlpha = 1;
+  });
+}
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (!media || !mediaReady()) return;
+  const [w, h] = mediaSize(); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  cx.drawImage(media, 0, 0, cv.width, cv.height);
+  const now = performance.now(); drawBoxes(infraPool, now - infraT); drawBoxes(accPool, now - accT);
+  rf++; if (t - rfLast > 1000) { $('#tF').textContent = rf; const n = accTs.filter(x => t - x < 4000); $('#tB').textContent = n.length > 1 ? ((n.length - 1) * 1000 / (n[n.length - 1] - n[0])).toFixed(1) : '0'; rf = 0; rfLast = t; }
+}
+requestAnimationFrame(loop);
+
+$('#judge').addEventListener('click', e => {
+  const c = e.target.closest('.jc'), v = c && V[c.dataset.k]; if (!v) return; const o = v.o;
+  md.innerHTML = `<div class="mc card">${v.im ? `<img alt="" src="${v.im}" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#0B0D10">` : ''}
+    <h3>${o.ok ? (o.is_confirmed ? 'Approved' : 'Verifying') : 'Rejected'} · ${esc(lbl(o.kind))}</h3>
+    <p>Confidence: ${o.conf}% · Judge: ${esc(o.why)}</p>
+    <div class="row">${!o.ok ? `<button class="b" data-ov="${c.dataset.k}">Approve &amp; Dispatch Override</button>` : ''}<button class="b g" data-x="1">Close</button></div></div>`;
+  md.classList.add('on');
+});
+md.onclick = async e => {
+  const d = e.target.dataset; if (e.target === md || d.x) { md.classList.remove('on'); return; }
+  if (d.ov) {
+    const v = V[d.ov], l = S.loc || {};
+    const r = await post('/api/incidents/create', { type: v.o.kind, conf: v.o.raw_conf / 100, camera_id: S.locCtx.camera_id, gps: l.lat != null ? [l.lat, l.lng] : null, frame: mediaReady() ? grab(960, 0.88) : (v.im || null), source_name: 'operator_override', judge_reason: 'Operator override: ' + v.o.why }).catch(() => null);
+    if (r && r.incident) { S.ok++; S.rej--; setLabState('DISPATCHED'); toast(`${r.incident.id} dispatched → ${r.incident.assigned_agency}`); lastIncident({ ...r.incident, frames_confirmed: 1 }); }
+    md.classList.remove('on');
+  }
+};
+
+function health() {
+  fetch('/api/health', { cache: 'no-store' }).then(r => r.json()).then(h => {
+    $('#net').className = 'pill green'; $('#net').textContent = `● Online (${String(h.device || 'cpu').toUpperCase()})`;
+    const a = h.models.accident, b = h.models.infra;
+    $('#mStat').innerHTML = `<b>Model B</b> · ${a.fps ? a.fps.toFixed(1) + ' FPS · ' : ''}${a.avg_ms ? Math.round(a.avg_ms) + ' ms' : 'ready'} | <b>Model A</b> · ${b.avg_ms ? Math.round(b.avg_ms) + ' ms' : 'ready'} | <b>Judge</b> YOLOv8n`;
+  }).catch(() => { $('#net').className = 'pill orange'; $('#net').textContent = '● Offline'; });
+}
+health(); setInterval(health, 4000);
+</script>
+</body>
+</html>

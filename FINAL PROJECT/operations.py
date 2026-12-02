@@ -126,12 +126,14 @@ def pwd_view(incidents, now):
     budget = {"open_total": 0, "open_material": 0, "open_labour": 0, "spent": 0, "tons_open": 0.0, "bitumen_open": 0.0}
     open_potholes = []
     for inc in incidents:
+        if inc.get("status") == "Rejected":
+            continue
         step = step_of(inc, PWD_KEYS)
         if step is None or inc.get("type") not in INFRA_LABELS:
             continue
         est = estimate_repair(inc)
         due = _ts(inc.get("sla_due"))
-        done = step >= 3
+        done = step >= 3 or inc.get("status") in ("Resolved", "Closed")
         done_at = step_time(inc, PWD_KEYS, 3) if done else None
         overdue = bool(due and not done and now > due)
         late = bool(due and done and done_at and done_at > due)
@@ -199,6 +201,8 @@ def pwd_view(incidents, now):
 def hospital_view(incidents, now, green_wave):
     rows, units_busy = [], {}
     for inc in incidents:
+        if inc.get("status") == "Rejected":
+            continue
         step = step_of(inc, ("hosp",))
         if step is None:
             continue
@@ -261,6 +265,8 @@ def hospital_view(incidents, now, green_wave):
 def police_view(incidents, now, cameras, vms_text):
     rows = []
     for inc in incidents:
+        if inc.get("status") == "Rejected":
+            continue
         step = step_of(inc, ("pol",))
         if step is None:
             continue

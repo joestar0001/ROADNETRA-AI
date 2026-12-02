@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Analytics · RoadNetra AI</title>
-  <meta name="description" content="Corridor incident trends, authority response and real Model B test-set performance for RoadNetra AI.">
+  <title>Analytics · ROADNETRA AI</title>
+  <meta name="description" content="Corridor incident trends, authority response and real Model B test-set performance for ROADNETRA AI.">
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -71,12 +71,12 @@
       </div>
     </section>
 
-    <!-- Live now (only with the RoadNetra backend) -->
+    <!-- Live now (only with the ROADNETRA AI backend) -->
     <section id="an-live" class="rn-card p-5 hidden" aria-labelledby="an-live-h">
       <div class="flex flex-wrap items-center gap-3">
         <span class="rn-badge rn-ok"><span class="rn-dot rn-dot-pulse"></span>Live</span>
         <h3 id="an-live-h" class="font-display font-bold text-[16px]">Right now on the corridor</h3>
-        <span class="text-[12.5px] text-dim">Current incidents from the RoadNetra backend</span>
+        <span class="text-[12.5px] text-dim">Current incidents from the ROADNETRA AI backend</span>
       </div>
       <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
         <dl class="lg:col-span-5 grid grid-cols-2 gap-3 content-start" id="an-live-tiles"></dl>
@@ -219,7 +219,7 @@
             <span class="flex items-center gap-1.5"><span class="w-4 h-[3px] rounded bg-brand"></span>Precision</span>
             <span class="flex items-center gap-1.5"><span class="w-4 h-[3px] rounded bg-cyan"></span>Recall</span>
             <span class="flex items-center gap-1.5"><span class="w-4 h-[3px] rounded bg-ok"></span>F1</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white/80"></span>Measured on test</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-ink/80"></span>Measured on test</span>
             <span class="flex items-center gap-1.5"><span class="w-[2px] h-3 bg-ok"></span>Best F1 0.47</span>
             <span class="flex items-center gap-1.5"><span class="w-[2px] h-3 bg-warn"></span>Pipeline 0.55</span>
           </div>
@@ -286,9 +286,9 @@
         <span class="rn-mono text-[12px] text-cyan">${(+i.conf || 0).toFixed(2)}</span>
       </a></li>`).join("") || '<li class="text-[13px] text-muted py-6 text-center">No incidents reported yet.</li>';
     document.getElementById("an-live").classList.remove("hidden");
-    document.getElementById("an-foot").textContent = "The “Right now” panel and blackspot map use live data from the RoadNetra backend. Historical trends, corridor shares and response-time charts are illustrative. Model B figures are real results on the held-out test set.";
+    document.getElementById("an-foot").textContent = "The “Right now” panel and blackspot map use live data from the ROADNETRA AI backend. Historical trends, corridor shares and response-time charts are illustrative. Model B figures are real results on the held-out test set.";
   }
-  const C = { grid: "rgba(148,163,184,0.12)", text: "#94A3B8", brand: "#3B82F6", cyan: "#22D3EE", danger: "#EF4444", warn: "#F59E0B", ok: "#10B981", info: "#0EA5E9" };
+  const C = { grid: "rgba(229,227,220,0.10)", text: "#A1A7B0", brand: "#35526B", cyan: "#D98218", danger: "#B91C1C", warn: "#C97A10", ok: "#15803D", info: "#476A87" };
   const fmt = n => n.toLocaleString("en-IN");
   const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
 
@@ -614,7 +614,7 @@
   // limits
   const limits = [
     ["visibility_off", `Misses about 1 in 6 crash images (${T.FN} of ${pos} on test). Single-frame recall is ${pct(T.recall)}.`],
-    ["filter_3", `RoadNetra only alerts after ${M.temporalFrames} consecutive positive frames, so one missed frame inside a sustained crash scene rarely blocks the alert, and one-off false positives are suppressed.`],
+    ["filter_3", `ROADNETRA AI only alerts after ${M.temporalFrames} consecutive positive frames, so one missed frame inside a sustained crash scene rarely blocks the alert, and one-off false positives are suppressed.`],
     ["flight", "Weaker on top-down / drone-style viewpoints, which are rare in the training data. Pole-mounted CCTV angles match it best."],
     ["data_usage", `False-alarm rate is measured on only ${neg} no-accident images, so it has wide uncertainty; more negative footage from Indian highways is the next data priority.`],
   ];

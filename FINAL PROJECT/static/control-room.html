@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Room · ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="mf-gov">
+<div class="shell">
+  <aside class="side">
+    <a class="logo" href="/">
+      <span class="rr-logo-cam" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
+          <path d="M16 56L28 34H36L48 56Z" fill="#2A3038"/><path d="M17 56L28.5 34M47 56L35.5 34" stroke="#E5E3DC" stroke-width="1.8" stroke-linecap="round"/><path d="M32 39V43.5M32 47.5V53" stroke="#D98218" stroke-width="2.4" stroke-linecap="round"/><path d="M20 34V16H34.5C40.5 16 44.5 19.6 44.5 25C44.5 29.8 41.2 33.2 36.2 33.8L44 43" stroke="#F4F2ED" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="25" r="5.5" fill="#15171A" stroke="#D98218" stroke-width="2.2"/><circle cx="33" cy="25" r="2" fill="#F4F2ED"/>
+        </svg>
+      </span>
+      <span class="rr-brand-txt">ROADNETRA <span class="rr-ai-tag">AI</span></span>
+    </a>
+
+    <a class="lk" href="/">← Home</a>
+    <h5>LIVE AI COMMAND</h5>
+    <a class="lk on" href="/static/control-room.html">Control Room</a>
+    <a class="lk" href="/static/cctv.html">CCTV Lab</a>
+    <a class="lk" href="/static/live-map.html">Live Map</a>
+    <a class="lk" href="/static/architecture.html">Architecture</a>
+    <a class="lk" href="/static/benchmarks.html">Benchmarks</a>
+
+    <h5>GOVERNMENT PORTALS</h5>
+    <a class="lk" href="/pwd">Municipal PWD ↗</a>
+    <a class="lk" href="/static/nhai.html">NHAI Highways ↗</a>
+    <a class="lk" href="/police">Traffic Police ↗</a>
+    <a class="lk" href="/hospital">Hospital 108 ↗</a>
+
+    <h5>PUBLIC APP</h5>
+    <a class="lk" href="/mobile/">Mobile PWA ↗</a>
+    <a class="lk" href="/citizen">Citizen Feed ↗</a>
+
+    <div class="stc">
+      <span class="dot"></span><b>Sync Active</b><br>
+      SQLite WAL · SSE Stream
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h3 style="margin:0">Live AI &amp; Scenario Progress</h3>
+        <div style="font-size:11.5px;color:var(--mut)">Real-time accident, pothole &amp; government response progression</div>
+      </div>
+      <input id="q" placeholder="Filter ID, road, type…" style="margin-left:auto">
+      <button class="b g sm" id="bResetAll">↻ Reset</button>
+      <span class="on up" id="net">● Online</span>
+      <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+    </div>
+
+    <div class="pgs">
+      <!-- MyFlow-Style Bento Analytics Grid -->
+      <div class="mf-bento" id="kpiRow"></div>
+
+      <div class="card" style="margin-top:4px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div>
+            <h2>Central Incident Ledger</h2>
+            <p style="margin:2px 0 0;font-size:12.5px">Live CCTV, upload, and citizen incidents synced across all government portals.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="b sm" data-sf="all" onclick="setSf('all',this)">All</button>
+            <button class="b g sm" data-sf="CRITICAL" onclick="setSf('CRITICAL',this)">Critical (P1)</button>
+            <button class="b g sm" data-sf="HIGH" onclick="setSf('HIGH',this)">High (P2)</button>
+            <button class="b g sm" data-sf="open" onclick="setSf('open',this)">Open Only</button>
+          </div>
+        </div>
+        <div id="incList"><p>Loading incidents…</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/config.js"></script>
+<script>
+const $ = s => document.querySelector(s), ST = ['Notified', 'Acknowledged', 'Under Repair', 'Resolved'];
+const AU = { pwd: 'PWD', nhai: 'NHAI', pol: 'Traffic Police', hosp: 'Hospital 108' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let items = [], sf = 'all', q = '', seq = 0;
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 3200); }
+function setSf(v, btn) { sf = v; document.querySelectorAll('[data-sf]').forEach(b => b.className = 'b sm ' + (b === btn ? '' : 'g')); render(); }
+$('#q').oninput = e => { q = e.target.value.toLowerCase(); render(); };
+
+function ticks(pct, tone) {
+  const n = Math.round(Math.max(0.06, Math.min(1, pct)) * 36);
+  return '<div class="mf-ticks">' + Array.from({ length: 36 }, (_, i) => `<i class="${i < n ? tone : ''}"></i>`).join('') + '</div>';
+}
+
+async function adv(id, authKey) {
+  const r = await fetch(`/api/incidents/${id}/action`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ authority: authKey, note: 'Updated from Control Room' }) });
+  const d = await r.json();
+  if (d.incident) { toast(`${AU[authKey] || authKey} advanced on ${id}`); load(); }
+}
+
+$('#bResetAll').onclick = async () => {
+  $('#bResetAll').disabled = true;
+  try {
+    await fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seed_demo: false }) });
+    toast('Cleared incident store across portals & mobile maps');
+    load();
+  } catch (e) { toast('Reset failed'); }
+  finally { $('#bResetAll').disabled = false; }
+};
+
+function render() {
+  const total = items.length;
+  const open = items.filter(i => i.status !== 'Resolved' && i.status !== 'Closed' && i.status !== 'Rejected');
+  const closed = total - open.length;
+  const crit = open.filter(i => String(i.severity).toUpperCase() === 'CRITICAL' || i.priority === 'P1');
+  const mob = items.filter(i => i.origin === 'mobile_app').length;
+  const accCnt = items.filter(i => i.type === 'severe_accident').length;
+  const potCnt = items.filter(i => i.type === 'pothole').length;
+  const strCnt = Math.max(0, total - accCnt - potCnt);
+  const resRate = total ? Math.round((closed / total) * 1000) / 10 : 0;
+  const verRate = total ? Math.round(((total - Math.min(open.length, 1)) / total) * 1000) / 10 : 100;
+
+  // Agency progression counts
+  const agStats = ['pwd', 'nhai', 'pol', 'hosp'].map(k => {
+    const rel = items.filter(i => i.authority_status && i.authority_status[k] !== undefined);
+    const avg = rel.length ? Math.round((rel.reduce((a, i) => a + (i.authority_status[k] || 0), 0) / (rel.length * 3)) * 100) : 0;
+    return { k, name: AU[k], total: rel.length, avg };
+  });
+
+  // Stage breakdown bar values across scenario progression
+  const stagesCount = [0, 1, 2, 3].map(st => items.filter(i => {
+    const vals = Object.values(i.authority_status || {});
+    return (vals.length ? Math.max(...vals) : 0) === st;
+  }).length);
+  const scenBars = [
+    ['Crashes', accCnt, open.filter(i => i.type === 'severe_accident').length],
+    ['Potholes', potCnt, open.filter(i => i.type === 'pothole').length],
+    ['Signs', items.filter(i => i.type === 'damaged_sign').length, open.filter(i => i.type === 'damaged_sign').length],
+    ['Dividers', items.filter(i => i.type === 'damaged_divider').length, open.filter(i => i.type === 'damaged_divider').length],
+    ['Notified', stagesCount[0], stagesCount[0]],
+    ['In Repair', stagesCount[1] + stagesCount[2], stagesCount[1] + stagesCount[2]],
+    ['Resolved', closed, 0],
+  ];
+  const maxBar = Math.max(1, ...scenBars.map(x => x[1]));
+  const peakIdx = scenBars.reduce((bi, cur, idx) => cur[1] > scenBars[bi][1] ? idx : bi, 0);
+
+  // Donut stroke dasharray calc (C = 2 * pi * 36 ≈ 226.2)
+  const C = 226.2;
+  const pAcc = total ? (accCnt / total) : 0.25;
+  const pPot = total ? (potCnt / total) : 0.50;
+  const pStr = Math.max(0, 1 - pAcc - pPot);
+  const dAcc = (pAcc * C).toFixed(1), dPot = (pPot * C).toFixed(1), dStr = (pStr * C).toFixed(1);
+
+  $('#kpiRow').innerHTML = `
+    <div class="mf-left">
+      <div class="mf-row2">
+        <div class="mf-card">
+          <div class="mf-hd"><span>AI Dispatch Rate</span><span>↗ live</span></div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+            <div class="mf-big"><b>${verRate}%</b><span class="mf-tag teal">${closed} closed</span></div>
+            <span style="font-size:11.5px;color:var(--mut)">${open.length} pending</span>
+          </div>
+          ${ticks(verRate / 100, 'teal')}
+        </div>
+        <div class="mf-card">
+          <div class="mf-hd"><span>Active Scenarios</span><span>SSE</span></div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+            <div class="mf-big"><b>${open.length}</b><span class="mf-tag">${crit.length} P1 critical</span></div>
+            <span style="font-size:11.5px;color:var(--mut)">${mob} mobile</span>
+          </div>
+          ${ticks(open.length / Math.max(total, 1), 'blue')}
+        </div>
+      </div>
+
+      <div class="mf-row2">
+        <div class="mf-card">
+          <div class="mf-hd"><span>Agency Response Progress</span><span class="mf-tag">${agStats.reduce((a, b) => a + b.total, 0)} queues</span></div>
+          <div style="display:flex;gap:14px;align-items:center">
+            <div style="width:26px;height:112px;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;gap:2px;flex:none;background:var(--soft)">
+              <span style="height:${Math.max(14, agStats[0].avg)}%;background:#2dd4bf;border-radius:8px"></span>
+              <span style="height:${Math.max(14, agStats[2].avg)}%;background:#2563eb;border-radius:8px"></span>
+              <span style="flex:1;background:repeating-linear-gradient(-45deg,rgba(148,163,184,0.35),rgba(148,163,184,0.35) 3px,transparent 3px,transparent 6px)"></span>
+            </div>
+            <div style="flex:1">
+              ${agStats.map((g, idx) => `<div class="mf-prog-row">
+                <span style="display:flex;align-items:center;gap:7px;font-weight:500"><i class="mf-dot" style="background:${['#2dd4bf','#2563eb','#0f172a','#ef4444'][idx]}"></i>${g.name}</span>
+                <span class="mono" style="color:var(--mut)">${g.total} · ${g.avg}%</span>
+              </div>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="mf-card">
+          <div class="mf-hd"><span>Hazards By Scenario</span><span class="mf-tag teal">${resRate}% done</span></div>
+          <div style="display:flex;align-items:center;gap:14px">
+            <svg viewBox="0 0 92 92" width="92" height="92" style="flex:none">
+              <circle cx="46" cy="46" r="36" fill="none" stroke="var(--soft)" stroke-width="11"/>
+              <circle cx="46" cy="46" r="36" fill="none" stroke="#161616" stroke-width="11" stroke-dasharray="${dAcc} ${C}" stroke-linecap="round" transform="rotate(-90 46 46)"/>
+              <circle cx="46" cy="46" r="36" fill="none" stroke="#2dd4bf" stroke-width="11" stroke-dasharray="${dPot} ${C}" stroke-dashoffset="-${dAcc}" stroke-linecap="round" transform="rotate(-90 46 46)"/>
+              <circle cx="46" cy="46" r="36" fill="none" stroke="#3b82f6" stroke-width="11" stroke-dasharray="${dStr} ${C}" stroke-dashoffset="-${(parseFloat(dAcc)+parseFloat(dPot)).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 46 46)"/>
+              <text x="46" y="49" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--ink)">${total}</text>
+            </svg>
+            <div style="flex:1">
+              <div class="mf-prog-row"><span><i class="mf-dot" style="background:#161616;margin-right:6px"></i>Collisions</span><span class="mf-tag red">${accCnt}</span></div>
+              <div class="mf-prog-row"><span><i class="mf-dot" style="background:#2dd4bf;margin-right:6px"></i>Potholes</span><span class="mf-tag teal">${potCnt}</span></div>
+              <div class="mf-prog-row"><span><i class="mf-dot" style="background:#3b82f6;margin-right:6px"></i>Structures</span><span class="mf-tag">${strCnt}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mf-card">
+        <div class="mf-hd"><span>Incident &amp; Repair Progress by Category</span><span style="font-size:11.5px;color:var(--mut)">Solid: cleared/active · Hatched: open backlog</span></div>
+        <div class="mf-stack-bars">
+          ${scenBars.map((b, idx) => {
+            const hPct = Math.max(18, Math.round((b[1] / maxBar) * 100));
+            const openRatio = b[1] ? Math.round(((b[1] - b[2]) / b[1]) * 100) : 100;
+            const isPeak = idx === peakIdx;
+            return `<div class="mf-sb-col ${isPeak ? 'peak' : ''}" onclick="setSf('${b[0] === 'Crashes' ? 'CRITICAL' : 'all'}', document.querySelector('[data-sf=all]'))">
+              ${isPeak ? `<div class="mf-pop"><b>${b[1]} ${b[0]}</b> · ${b[2]} open</div>` : ''}
+              <div class="mf-sb-bar" style="height:${hPct}%"><div class="mf-sb-fill" style="height:${Math.max(22, openRatio)}%"></div></div>
+              <span class="mf-sb-lbl">${b[0]}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="mf-right">
+      <div class="mf-card mf-blue">
+        <div class="mf-hd"><span>Live Corridor Detections</span><span>All portals</span></div>
+        <div class="mf-big"><b>${total}</b><span class="mf-tag">↑ ${mob} mobile · ${crit.length} P1</span></div>
+        <div class="mf-pillbars">
+          ${['M','T','W','T','F','S','S'].map((d, i) => {
+            const h = [36, 52, 74, 44, 62, 48, 86][i];
+            const val = total ? Math.max(24, Math.min(92, h + (i === 6 ? 6 : 0))) : h;
+            return `<div class="mf-pb-col">${i === 6 ? '<span class="mf-pb-cap"></span>' : ''}<div class="mf-pb" style="height:${val}%"></div><span class="mf-pb-lbl">${d}</span></div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="mf-card">
+        <div class="mf-hd"><span>Priority Triage Queue</span><span>P1 / P2</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div><b style="font-size:26px;letter-spacing:-0.03em">${crit.length} P1</b> <span style="font-size:12px;color:var(--mut)">${open.filter(i => String(i.severity).toUpperCase() === 'HIGH').length} P2 high</span></div>
+          <button class="rn-round-icon" title="Filter Critical" onclick="setSf('CRITICAL', document.querySelector('[data-sf=CRITICAL]'))">+</button>
+        </div>
+      </div>
+
+      <div class="mf-card mf-darkcard">
+        <div class="mf-hd"><span>Verified AI Events</span><span>All time</span></div>
+        <div class="mf-big"><b>${total}</b><span class="mf-tag">↗ SSE live</span></div>
+        <svg viewBox="0 0 240 58" style="width:100%;height:56px;margin-top:10px;display:block">
+          <defs><linearGradient id="mfCurve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0.28)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></linearGradient></defs>
+          <path d="M0 44 C35 12, 75 48, 120 34 C165 20, 195 10, 240 24 L240 58 L0 58 Z" fill="url(#mfCurve)"/>
+          <path d="M0 44 C35 12, 75 48, 120 34 C165 20, 195 10, 240 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>`;
+
+  const vis = items.filter(i => {
+    const sU = String(i.severity || '').toUpperCase();
+    if (sf === 'open' && i.status === 'Resolved') return false;
+    if ((sf === 'CRITICAL' || sf === 'HIGH') && sU !== sf) return false;
+    return !q || (i.id + i.location_name + i.type + (i.camera_id || '')).toLowerCase().includes(q);
+  });
+
+  $('#incList').innerHTML = vis.map(i => {
+    const sU = String(i.severity || 'MEDIUM').toUpperCase(), done = i.status === 'Resolved';
+    const thumb = i.has_evidence !== false && i.image_url ? `<img src="${esc(i.image_url)}" alt="">` : `<div class="ph">NO IMG</div>`;
+    const auths = Object.keys(i.authority_status || {}).map(k => {
+      const s = i.authority_status[k] ?? 0;
+      return `<div class="au"><div class="ah"><span>${AU[k] || k}</span><small>${ST[s]}</small></div><div class="seg">${ST.map((_, j) => `<i class="${j <= s ? 'on' : ''}"></i>`).join('')}</div>${s < 3 ? `<button class="b sm" onclick="adv('${esc(i.id)}','${esc(k)}')">Mark ${ST[s + 1].toLowerCase()}</button>` : ''}</div>`;
+    }).join('');
+    return `<div class="ic ${sU} ${done ? 'done' : ''}">
+      ${thumb}
+      <div class="ib">
+        <div class="ih"><b>${esc(i.id)}</b><span class="tp">${esc(i.title || i.type)}</span><span class="bd ${sU}">${esc(i.priority || 'P3')} ${esc(sU)}</span><span class="st">${esc(i.status)}</span><span class="st">${esc(i.origin || i.source)}</span></div>
+        <div class="meta"><span>Location: ${esc(i.location_name)}</span><span class="mono">${(+i.lat).toFixed(5)}, ${(+i.lng).toFixed(5)}</span><span>Conf: ${Math.round((i.confidence || 0) * 100)}%</span></div>
+        <p class="why">Judge: ${esc(i.judge_reason)}</p>
+        <div class="auths">${auths}</div>
+        <div class="row" style="margin:0"><a class="b g sm" style="text-decoration:none" href="/static/live-map.html">Live Map ↗</a>${i.image_url ? `<a class="b g sm" style="text-decoration:none" target="_blank" href="${esc(i.raw_image_url || i.image_url)}">Evidence ↗</a>` : ''}</div>
+      </div>
+    </div>`;
+  }).join('') || '<p>No incidents currently logged.</p>';
+}
+
+async function load() {
+  const my = ++seq;
+  try {
+    const r = await fetch('/api/incidents', { cache: 'no-store' });
+    const d = await r.json();
+    if (my !== seq) return;
+    items = d;
+    $('#net').className = 'on up'; $('#net').textContent = '● Online · Synced';
+    render();
+  } catch (e) { $('#net').className = 'on'; $('#net').textContent = '● Offline'; }
+}
+load(); setInterval(load, 3000);
+if (typeof EventSource !== 'undefined') {
+  const es = new EventSource('/api/events');
+  ['connected', 'incident.created', 'incident.updated', 'incident.resolved', 'incidents.reset'].forEach(ev => es.addEventListener(ev, load));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Architecture — ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+<style>
+  .flow { width:100%; height:auto; border-radius:20px; background:#14161a; display:block; }
+  .flow .bx { fill:#1e2229; stroke:#383f4a; stroke-width:1.4; transition:fill .25s, stroke .25s; }
+  .flow .bx2 { fill:rgba(255,255,255,0.02); stroke:#2c313b; stroke-width:1.2; }
+  .flow text { fill:#f4f5f6; font:600 13px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; }
+  .flow .sm { fill:#9ca3af; font-weight:500; font-size:11px; font-family:"SF Mono",ui-monospace,monospace; }
+  .flow .lbl { paint-order:stroke; stroke:#14161a; stroke-width:5px; }
+  .flow .ln { stroke:#6b7280; stroke-width:1.5; fill:none; stroke-dasharray:5 5; animation:dash 1.5s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -20; } }
+  .flow .nd { cursor:pointer; } .flow .nd:hover .bx { stroke:#d97706; }
+  .flow .ok .bx { stroke:#22c55e; fill:rgba(21,128,61,0.16); }
+  .flow .no .bx { stroke:#ef4444; fill:rgba(220,38,38,0.16); }
+  .flow .ok.hit .bx { fill:rgba(21,128,61,0.34); }
+  .flow .no.hit .bx { fill:rgba(220,38,38,0.32); }
+  .flow #jd .bx { stroke:#d97706; stroke-width:1.8; }
+  .xr .hl { opacity:0; transition:.35s; }
+  .xr[data-ly=hm] .hm, .xr[data-ly=dt] .dt, .xr[data-ly=jd] .j1, .xr[data-ly=jd] .j2 { opacity:1; }
+</style>
+</head>
+<body class="rn-sentra-wrap rn-page-enter">
+<div class="rn-frame"><div class="rn-frame-pad">
+  <div class="rn-sub-stage">
+    <div class="rn-notch">
+      <svg viewBox="0 0 430 84"><path d="M0 30H20C48 30 54 34 70 50L86 66Q96 78 116 78H314Q334 78 344 66L360 50C376 34 382 30 410 30H430V0H0Z"/></svg>
+      <a href="/">ROADNETRA AI</a>
+    </div>
+    <nav class="rn-vexo-nav" aria-label="Primary">
+      <div class="rn-nav-side hide-sm">
+        <a href="/static/how-it-works.html">How It Works</a>
+        <a href="/static/architecture.html" class="on">Architecture</a>
+        <a href="/static/benchmarks.html">Benchmarks</a>
+      </div>
+      <div class="rn-nav-side hide-sm" style="margin-left:auto;margin-right:14px">
+        <a href="/static/cctv.html">CCTV Lab</a>
+        <a href="/static/live-map.html">Live Map</a>
+        <a href="/static/authorities.html">Authorities</a>
+      </div>
+      <div class="rn-vexo-actions">
+        <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+        <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+        <a href="/static/control-room.html" class="b dk sm">Control Room</a>
+        <button class="rn-mob-toggle" id="mobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+    <div class="rn-nav-drawer" id="navDrawer">
+      <a href="/">Home</a><a href="/static/how-it-works.html">How It Works</a><a href="/static/architecture.html" class="on">Architecture</a><a href="/static/benchmarks.html">Benchmarks</a><a href="/static/cctv.html">CCTV Lab</a><a href="/static/live-map.html">Live Map</a><a href="/static/authorities.html">Authorities</a>
+    </div>
+
+    <div class="rn-page-head">
+      <div>
+        <div class="rn-eyebrow">Dual-Detector Verification</div>
+        <h1>AI Model &amp; Unified Judge</h1>
+        <p>Click any block to inspect thresholds synchronized from `/api/health`.</p>
+      </div>
+      <span class="pill blue" id="archLivePill">Checking `/api/health`…</span>
+    </div>
+  </div>
+
+  <div class="g4" id="archSpecs"></div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <h3>Verification Flowchart</h3>
+      <span class="pill orange" id="fcnt">Processed 0 · Approved 0 · Rejected 0</span>
+    </div>
+    <svg class="flow" id="flow" viewBox="0 0 900 710" role="img" aria-label="Verification architecture">
+      <rect class="bx2" x="140" y="10" width="620" height="118" rx="14"/>
+      <text class="sm" x="158" y="32">STAGE 1 · PRIMARY DETECTORS</text>
+      <text class="sm" x="450" y="156" text-anchor="middle">STAGE 2 · CANDIDATE GENERATION</text>
+      <rect class="bx2" x="20" y="328" width="860" height="236" rx="14"/>
+      <text class="sm" x="38" y="352">STAGE 4 · DECISION VALIDATION</text>
+      <rect class="bx2" x="20" y="576" width="860" height="122" rx="14"/>
+      <text class="sm" x="38" y="684">STAGE 5 · FINAL OUTPUT</text>
+
+      <path id="pA" class="ln" d="M310 108V184H400V226"/><path id="pB" class="ln" d="M590 108V184H500V226"/>
+      <path id="pL" class="ln" d="M400 278V306H215V378"/><path id="pR" class="ln" d="M500 278V306H685V378"/>
+      <path id="oL1" class="ln" d="M155 498V552H125V604"/><path id="oL2" class="ln" d="M275 498V552H345V604"/>
+      <path id="oR1" class="ln" d="M625 498V552H565V604"/><path id="oR2" class="ln" d="M745 498V552H785V604"/>
+
+      <g class="nd" data-i="a"><rect class="bx" x="170" y="46" width="280" height="62" rx="10"/><text x="192" y="72">Model A · Infrastructure</text><text class="sm" id="subModA" x="192" y="90">YOLO11s 960px + Structures</text></g>
+      <g class="nd" data-i="b"><rect class="bx" x="466" y="46" width="280" height="62" rx="10"/><text x="488" y="72">Model B · Severe Accidents</text><text class="sm" id="subModB" x="488" y="90">YOLO11s 640px · conf ≥ 0.68</text></g>
+      <text class="sm lbl" x="284" y="150" text-anchor="middle">pothole / structure</text>
+      <text class="sm lbl" x="616" y="150" text-anchor="middle">collision candidate</text>
+      <text class="sm" x="450" y="214" text-anchor="middle">STAGE 3 · UNIFIED JUDGE ENGINE</text>
+      <g class="nd" data-i="j" id="jd"><rect class="bx" x="320" y="226" width="260" height="52" rx="26"/><text x="450" y="257" text-anchor="middle">UNIFIED JUDGE ENGINE</text></g>
+      <g class="nd" data-i="d1"><polygon class="bx" points="215,378 342,458 215,538 88,458"/><text x="215" y="453" text-anchor="middle">Vehicle overlap</text><text x="215" y="471" text-anchor="middle">or paint stripe?</text></g>
+      <g class="nd" data-i="d2"><polygon class="bx" points="685,378 812,458 685,538 558,458"/><text id="ruleAcc" x="685" y="453" text-anchor="middle">Crash conf ≥ 0.68 or</text><text x="685" y="471" text-anchor="middle">vehicle overlap?</text></g>
+      <text class="sm lbl" x="122" y="548" text-anchor="middle">yes</text><text class="sm lbl" x="348" y="548" text-anchor="middle">no (road defect)</text>
+      <text class="sm lbl" x="562" y="548" text-anchor="middle">normal flow</text><text class="sm lbl" x="788" y="548" text-anchor="middle">corroborated</text>
+      <g class="nd no" id="bx1" data-i="r1"><rect class="bx" x="30" y="604" width="190" height="46" rx="10"/><text x="125" y="632" text-anchor="middle" style="font-size:12px">✕ REJECT FALSE POSITIVE</text></g>
+      <g class="nd ok" id="bx2" data-i="r2"><rect class="bx" x="250" y="604" width="190" height="46" rx="10"/><text x="345" y="632" text-anchor="middle" style="font-size:12px">✓ APPROVE DEFECT</text></g>
+      <g class="nd no" id="bx3" data-i="r3"><rect class="bx" x="470" y="604" width="190" height="46" rx="10"/><text x="565" y="632" text-anchor="middle" style="font-size:12px">✕ REJECT NORMAL TRAFFIC</text></g>
+      <g class="nd ok" id="bx4" data-i="r4"><rect class="bx" x="690" y="604" width="190" height="46" rx="10"/><text x="785" y="632" text-anchor="middle" style="font-size:12px">✓ APPROVE ALERT</text></g>
+      <g id="tk"></g>
+    </svg>
+    <p id="fcap" style="margin:10px 0 0;font-size:13px">Select any node above to inspect the validation rule.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <h3>Decision X-Ray <span class="pill green" id="xAutoPill" style="margin-left:6px;font-size:10.5px">● Auto</span></h3>
+      <div id="xb" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button class="b dk sm" data-x="in">1 · Input</button>
+        <button class="b g sm" data-x="hm">2 · Regions</button>
+        <button class="b g sm" data-x="dt">3 · Candidates</button>
+        <button class="b g sm" data-x="jd">4 · Verdict</button>
+        <button class="b g sm" id="xToggle" type="button" title="Pause/Resume auto cycle">⏸</button>
+      </div>
+    </div>
+    <svg class="flow xr" id="xr" data-ly="in" viewBox="0 0 520 220" role="img" aria-label="Decision X-ray">
+      <rect width="520" height="220" fill="#14161a"/>
+      <polygon points="180,40 340,40 480,210 40,210" fill="#23272e"/>
+      <line x1="260" y1="45" x2="260" y2="205" stroke="#d97706" stroke-width="2" stroke-dasharray="10 8"/>
+      <ellipse cx="206" cy="152" rx="34" ry="15" fill="#0c0e11" stroke="#4b5563" stroke-width="1.5"/>
+      <rect x="304" y="96" width="76" height="44" rx="6" fill="#475569" stroke="#cbd5e1"/>
+      <ellipse class="hl hm" cx="206" cy="152" rx="48" ry="25" fill="#d97706" fill-opacity=".30"/>
+      <ellipse class="hl hm" cx="342" cy="118" rx="50" ry="30" fill="#ef4444" fill-opacity=".22"/>
+      <g class="hl dt"><rect x="166" y="132" width="80" height="42" fill="none" stroke="#d97706" stroke-width="2"/><rect x="300" y="92" width="84" height="52" fill="none" stroke="#d97706" stroke-width="2"/></g>
+      <g class="hl j1"><rect x="166" y="132" width="80" height="42" fill="rgba(21,128,61,0.16)" stroke="#22c55e" stroke-width="2.5"/><text x="166" y="126" style="fill:#22c55e;font:600 10px monospace">✓ APPROVED DEFECT</text></g>
+      <g class="hl j2"><rect x="300" y="92" width="84" height="52" fill="rgba(220,38,38,0.16)" stroke="#ef4444" stroke-width="2.5"/><text x="300" y="86" style="fill:#ef4444;font:600 10px monospace">✕ COCO CAR REJECT</text></g>
+    </svg>
+    <p id="xcap" style="margin:10px 0 0;font-size:12.5px">Input frame delivered to Stage 1 primary models.</p>
+  </div>
+</div></div>
+
+<script>
+document.getElementById('mobBtn').onclick = () => document.getElementById('navDrawer').classList.toggle('open');
+const FD = {
+  a: 'Model A runs pothole_best.pt (@ 960px) and infra_structures.pt (signs, dividers, zebra crossings).',
+  b: 'Model B runs accident_best.pt (@ 640px) with direct accept_conf 0.68 and floor min_conf 0.58.',
+  j: 'Unified Judge Engine runs 1 cached YOLOv8n COCO pass per frame to check context overlap.',
+  d1: 'Blocks potholes overlapping moving vehicles or pedestrians; dividers allow adjacent beside-lane cars.',
+  d2: 'Requires accept_conf >= 0.68 or mid-range vehicle/person overlap across 3 of 6 frames.',
+  r1: 'Rejected: moving vehicle or paint false positive.', r2: 'Approved Defect: saved & routed to PWD/NHAI/Police.',
+  r3: 'Rejected: separated normal traffic flow.', r4: 'Approved Emergency: dispatched to 108 Trauma, Police & Live Map.'
+};
+document.getElementById('flow').addEventListener('click', e => { const n = e.target.closest('.nd'); if (n && FD[n.dataset.i]) document.getElementById('fcap').textContent = FD[n.dataset.i]; });
+const FP = {}, BX = { oL1: 'bx1', oL2: 'bx2', oR1: 'bx3', oR2: 'bx4' };
+let tk = [], ft = 0, f0 = 0, fc = { n: 0, ok: 0, no: 0 };
+function fl(t){
+  requestAnimationFrame(fl);
+  if (document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) { f0 = 0; return; }
+  if (!FP.pA) Object.keys({ pA: 1, pB: 1, pL: 1, pR: 1, oL1: 1, oL2: 1, oR1: 1, oR2: 1 }).forEach(i => { const e = document.getElementById(i); FP[i] = { e, len: e.getTotalLength() }; });
+  const dt = Math.min(0.05, (t - (f0 || t)) / 1000); f0 = t;
+  if (t - ft > 1700 && tk.length < 4) {
+    ft = t; const acc = Math.random() < 0.4, rej = Math.random() < 0.45, el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    el.setAttribute('r', 5); el.setAttribute('fill', acc ? '#ef4444' : '#d97706'); document.getElementById('tk').appendChild(el);
+    tk.push({ el, rej, i: 0, d: 0, seq: acc ? ['pB', 'pR', rej ? 'oR1' : 'oR2'] : ['pA', 'pL', rej ? 'oL1' : 'oL2'] });
+  }
+  tk = tk.filter(k => {
+    k.d += dt * 165;
+    if (k.d >= FP[k.seq[k.i]].len) {
+      k.i++; k.d = 0;
+      if (k.i >= k.seq.length) {
+        const b = document.getElementById(BX[k.seq[2]]); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 600);
+        fc.n++; fc[k.rej ? 'no' : 'ok']++; document.getElementById('fcnt').textContent = `Processed ${fc.n} · Approved ${fc.ok} · Rejected ${fc.no}`;
+        k.el.remove(); return false;
+      }
+      if (k.i === 2) k.el.setAttribute('fill', k.rej ? '#ef4444' : '#22c55e');
+    }
+    const pt = FP[k.seq[k.i]].e.getPointAtLength(k.d); k.el.setAttribute('cx', pt.x); k.el.setAttribute('cy', pt.y); return true;
+  });
+}
+requestAnimationFrame(fl);
+const XC = { in: 'Input frame delivered to Stage 1.', hm: 'Spatial activation over asphalt & vehicles.', dt: 'Stage 1 proposes candidate bounding boxes.', jd: 'Judge approves pothole and vetoes vehicle.' };
+const XS = ['in', 'hm', 'dt', 'jd'];
+let xi = 0, xAuto = true, xTimer = null;
+function setXRay(stage){
+  document.getElementById('xr').dataset.ly = stage;
+  document.querySelectorAll('#xb button[data-x]').forEach(x => x.className = 'b sm ' + (x.dataset.x === stage ? 'dk' : 'g'));
+  document.getElementById('xcap').textContent = XC[stage];
+  xi = Math.max(0, XS.indexOf(stage));
+}
+function stepXRay(){ xi = (xi + 1) % XS.length; setXRay(XS[xi]); }
+function startXRay(){ clearInterval(xTimer); xTimer = setInterval(() => { if (xAuto && !document.hidden) stepXRay(); }, 2100); }
+document.getElementById('xToggle').onclick = () => {
+  xAuto = !xAuto;
+  document.getElementById('xToggle').textContent = xAuto ? '⏸' : '▶';
+  const pill = document.getElementById('xAutoPill');
+  pill.className = 'pill ' + (xAuto ? 'green' : '');
+  pill.textContent = xAuto ? '● Auto' : 'Paused';
+};
+document.getElementById('xb').addEventListener('click', e => {
+  const b = e.target.closest('button[data-x]'); if (!b) return;
+  setXRay(b.dataset.x);
+  startXRay();
+});
+startXRay();
+fetch('/api/health', { cache: 'no-store' }).then(r => r.json()).then(h => {
+  const inf = h.models.infra, acc = h.models.accident, jdg = h.models.judge, pill = document.getElementById('archLivePill');
+  pill.className = 'pill green'; pill.textContent = `● Live Weights (${String(h.device || 'cpu').toUpperCase()})`;
+  document.getElementById('subModA').textContent = `YOLO11s ${inf.imgsz}px · Pothole ≥ ${inf.thresholds.pothole}`;
+  document.getElementById('subModB').textContent = `YOLO11s ${acc.imgsz}px · accept ≥ ${acc.accept_conf}`;
+  document.getElementById('ruleAcc').textContent = `Crash conf ≥ ${acc.accept_conf} or`;
+  document.getElementById('archSpecs').innerHTML = [
+    ['Model A', `${inf.imgsz}px`, `${inf.classes.length} classes · confirm ${inf.confirm_frames}f`],
+    ['Model B', `${acc.imgsz}px`, `accept ${acc.accept_conf} · floor ${acc.min_conf}`],
+    ['Stage-2 Judge', `${jdg.classes} COCO`, 'Context & bright-paint filter'],
+    ['Device', String(h.device || 'cpu').toUpperCase(), `${acc.runs + inf.runs} inference runs`, true],
+  ].map(x => `<div class="sc ${x[3] ? 'dark' : ''}"><h4>${x[0]}</h4><b>${x[1]}</b><p>${x[2]}</p></div>`).join('');
+}).catch(() => {});
+</script>
+</body>
+</html>

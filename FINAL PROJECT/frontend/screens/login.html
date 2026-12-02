@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in · RoadNetra AI</title>
-  <meta name="description" content="Sign in to RoadNetra AI: choose your role, enter your officer ID and verify with a one-time code.">
+  <title>Sign in · ROADNETRA AI</title>
+  <meta name="description" content="Sign in to ROADNETRA AI: choose your role, enter your officer ID and verify with a one-time code.">
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -57,39 +57,37 @@
 <div class="min-h-screen grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
 
   <!-- ===== Visual panel (desktop) ===== -->
-  <aside class="hidden lg:flex relative flex-col justify-between overflow-hidden border-r border-line bg-panel rn-grid-bg p-10 xl:p-14" aria-label="About RoadNetra AI">
-    <div class="pointer-events-none absolute -top-40 -left-24 w-[620px] h-[620px] rounded-full bg-brand/20 blur-[120px]"></div>
-    <div class="pointer-events-none absolute bottom-[-220px] right-[-120px] w-[520px] h-[520px] rounded-full bg-cyan/10 blur-[120px]"></div>
+  <aside class="hidden lg:flex relative flex-col justify-between overflow-hidden border-r border-line bg-panel rn-grid-bg p-10 xl:p-14" aria-label="About ROADNETRA AI">
 
     <a href="../index.html" class="relative flex items-center gap-3 w-fit">
       <img src="../assets/img/logo-mark.svg" alt="" class="w-10 h-10">
-      <span class="font-display font-extrabold text-[19px] tracking-tight">RoadNetra <span class="text-brand-soft">AI</span></span>
+      <span class="font-display font-extrabold text-[19px] tracking-tight">ROADNETRA <span class="text-cyan">AI</span></span>
     </a>
 
     <div class="relative max-w-[600px] w-full mx-auto py-10">
       <div class="rn-eyebrow">Highway safety from existing CCTV</div>
       <h1 class="mt-3 font-display font-extrabold text-[40px] xl:text-[46px] leading-[1.08] tracking-tight">Every camera,<br><span class="rn-gradient-text">a first responder.</span></h1>
-      <p class="mt-4 text-[15px] text-muted max-w-[480px]">RoadNetra watches highway CCTV for severe crashes and potholes, confirms them over consecutive frames, and routes each alert to the team that can act on it.</p>
+      <p class="mt-4 text-[15px] text-muted max-w-[480px]">ROADNETRA AI watches highway CCTV for severe crashes and potholes, confirms them over consecutive frames, and routes each alert to the team that can act on it.</p>
 
       <figure class="mt-8">
         <div class="rn-feed aspect-[16/10] border border-line-strong shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
           <img src="../assets/img/model-night-incident.jpg" alt="Night road scene: an overturned car boxed in red and labelled severe accident, confidence 0.88" class="object-[50%_58%]">
           <div class="scan-line"></div>
           <div class="rn-feed-hud left-3 top-3"><span class="rn-dot rn-dot-pulse text-danger"></span>Model B · severe accident</div>
-          <div class="rn-feed-hud right-3 top-3">YOLOv8s · 640 px</div>
-          <div class="rn-feed-hud left-3 bottom-3">conf 0.88 ≥ 0.47 · frame 3 / 3 <span class="text-ok-soft">✓ alert</span></div>
+          <div class="rn-feed-hud right-3 top-3">YOLO11s · 640 px</div>
+          <div class="rn-feed-hud left-3 bottom-3">conf 0.88 ≥ 0.68 · frame 3 / 3 <span class="text-ok-soft">✓ alert</span></div>
         </div>
         <figcaption class="mt-2.5 text-[12px] text-dim">Real output of the trained accident model on a held-out test image.</figcaption>
       </figure>
 
       <ul class="mt-6 flex flex-wrap gap-2.5" aria-label="Model test-set results">
-        <li class="rn-glass rounded-xl px-3.5 py-2.5 flex items-center gap-2.5"><span class="material-symbols-rounded text-danger-soft">car_crash</span><div><div class="rn-mono font-semibold text-[15px] leading-none">83.6%</div><div class="text-[11px] text-dim mt-1">crash recall</div></div></li>
-        <li class="rn-glass rounded-xl px-3.5 py-2.5 flex items-center gap-2.5"><span class="material-symbols-rounded text-ok-soft">verified</span><div><div class="rn-mono font-semibold text-[15px] leading-none">99.5%</div><div class="text-[11px] text-dim mt-1">alert precision</div></div></li>
+        <li class="rn-glass rounded-xl px-3.5 py-2.5 flex items-center gap-2.5"><span class="material-symbols-rounded text-danger-soft">car_crash</span><div><div class="rn-mono font-semibold text-[15px] leading-none">78.2%</div><div class="text-[11px] text-dim mt-1">crash recall</div></div></li>
+        <li class="rn-glass rounded-xl px-3.5 py-2.5 flex items-center gap-2.5"><span class="material-symbols-rounded text-ok-soft">verified</span><div><div class="rn-mono font-semibold text-[15px] leading-none">98.2%</div><div class="text-[11px] text-dim mt-1">alert precision</div></div></li>
         <li class="rn-glass rounded-xl px-3.5 py-2.5 flex items-center gap-2.5"><span class="material-symbols-rounded text-cyan">filter_3</span><div><div class="rn-mono font-semibold text-[15px] leading-none">3 frames</div><div class="text-[11px] text-dim mt-1">temporal filter</div></div></li>
       </ul>
     </div>
 
-    <p class="relative text-[12px] text-dim">Model B · YOLOv8s · mAP50 0.83 on 273 held-out test images</p>
+    <p class="relative text-[12px] text-dim">Model B · YOLO11s · mAP50 0.74 on 266 held-out test images</p>
   </aside>
 
   <!-- ===== Sign-in column ===== -->
@@ -101,12 +99,12 @@
       <div class="relative px-4 sm:px-6 pt-5 pb-6">
         <a href="../index.html" class="flex items-center gap-2.5 w-fit">
           <img src="../assets/img/logo-mark.svg" alt="" class="w-9 h-9">
-          <span class="font-display font-extrabold text-[17px] tracking-tight">RoadNetra <span class="text-brand-soft">AI</span></span>
+          <span class="font-display font-extrabold text-[17px] tracking-tight">ROADNETRA <span class="text-cyan">AI</span></span>
         </a>
         <p class="mt-5 font-display font-extrabold text-[26px] leading-tight tracking-tight">Every camera, <span class="rn-gradient-text">a first responder.</span></p>
         <div class="mt-3 flex flex-wrap gap-2 text-[11.5px]">
-          <span class="rn-badge rn-p1">83.6% recall</span>
-          <span class="rn-badge rn-ok">99.5% precision</span>
+          <span class="rn-badge rn-p1">78.2% recall</span>
+          <span class="rn-badge rn-ok">98.2% precision</span>
           <span class="rn-badge rn-brand">3-frame filter</span>
         </div>
       </div>
@@ -120,7 +118,7 @@
         </div>
 
         <h2 id="signin-title" class="font-display font-bold text-[26px] tracking-tight">Sign in</h2>
-        <p class="mt-1 text-[14px] text-muted">Access the RoadNetra operations console.</p>
+        <p class="mt-1 text-[14px] text-muted">Access the ROADNETRA AI operations console.</p>
 
         <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-cyan/25 bg-cyan/[0.06] px-3.5 py-2.5 text-[13px]">
           <span class="material-symbols-rounded text-cyan text-[19px] mt-px">info</span>

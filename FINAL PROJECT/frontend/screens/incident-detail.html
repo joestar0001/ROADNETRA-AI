@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incident · RoadNetra AI</title>
-  <meta name="description" content="Evidence, temporal confirmation, response timer and journal for a RoadNetra AI incident.">
+  <title>Incident · ROADNETRA AI</title>
+  <meta name="description" content="Evidence, temporal confirmation, response timer and journal for a ROADNETRA AI incident.">
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -244,7 +244,7 @@
   let inc = (qid && INCIDENTS.find(i => i.id === qid)) || INCIDENTS.find(i => i.sev === "P1") || INCIDENTS[0];
   if (!inc) {
     $("hdr-title").textContent = qid ? `Incident ${qid} not found` : "No incidents yet";
-    $("foot-note").textContent = LIVE ? "The RoadNetra backend has no incidents to show." : "No demo incidents loaded.";
+    $("foot-note").textContent = LIVE ? "The ROADNETRA AI backend has no incidents to show." : "No demo incidents loaded.";
     return;
   }
   if (qid && inc.id !== qid) RN.toast("Incident not found", `${esc(qid)} is not in the current data · showing ${esc(inc.id)}`, "warn");
@@ -299,7 +299,7 @@
   // ---------- header + evidence + location + response ----------
   function renderHeader() {
     const sm = sevMeta(), conf = num(inc.conf, 0), detD = detectedAt();
-    document.title = `Incident ${inc.id} · RoadNetra AI`;
+    document.title = `Incident ${inc.id} · ROADNETRA AI`;
     const h1 = document.querySelector("header h1"); if (h1) h1.textContent = `Incident ${inc.id}`;
     $("hdr-sev").className = `rn-badge ${sm.cls}`;
     $("hdr-sev").innerHTML = `${inc.sev === "P1" && !isResolved() ? '<span class="rn-dot rn-dot-pulse"></span>' : ""}${esc(sm.label)}`;
@@ -324,24 +324,24 @@
     } else { img.removeAttribute("src"); img.alt = "No evidence frame stored"; }
     $("ev-hud-cam").textContent = `${has(inc.cam) ? inc.cam : "Upload"} · REC`;
     $("ev-hud-time").textContent = detD ? fmtClock(detD) : (inc.detected || "—");
-    $("ev-hud-model").textContent = isAcc() ? `Model B · ${MODEL.arch || "YOLOv8s"}` : "Model A · road infrastructure";
+    $("ev-hud-model").textContent = isAcc() ? `Model B · ${MODEL.arch || "YOLO11s"}` : "Model A · YOLO11s + Structures";
     $("ev-hud-det").textContent = `${kindOf()} ${conf.toFixed(2)}`;
     $("d-class").textContent = KIND_LABEL[kindOf()] || kindOf();
     $("d-conf").textContent = conf.toFixed(2) + (raw && raw.confidence_pct != null ? ` · ${raw.confidence_pct}%` : "");
-    $("d-thr").textContent = "≥ " + num(MODEL.pipelineConf, 0.55).toFixed(2);
+    $("d-thr").textContent = "≥ " + num(MODEL.pipelineConf, 0.68).toFixed(2);
     const frames = num(inc.frames, 1);
     $("d-frames").textContent = `${frames} frame${frames === 1 ? "" : "s"}`;
     const why = (raw && raw.judge_reason) || inc.why;
     $("ev-why").classList.toggle("hidden", !why); $("ev-why-text").textContent = why || "";
     const T = MODEL.test || {};
     $("ev-model-note").innerHTML = isAcc()
-      ? `On ${MODEL.dataset ? MODEL.dataset.test : 273} held-out test images Model B caught <span class="text-ink font-semibold">${(num(T.recall, 0.836) * 100).toFixed(1)}%</span> of crashes with <span class="text-ink font-semibold">${(num(T.precision, 0.995) * 100).toFixed(1)}%</span> precision and mAP50 <span class="text-ink font-semibold">${num(T.mAP50, 0.83).toFixed(2)}</span>. It runs every frame at ${MODEL.latency ? MODEL.latency.t4GpuMs : 2.5} ms on a GPU.`
-      : "Model A samples the feed about once a second and flags potholes and damaged road furniture. Each detection is checked by the verification step before it is routed to the road authority.";
+      ? `On ${MODEL.dataset ? MODEL.dataset.test : 266} held-out test images Model B caught <span class="text-ink font-semibold">${(num(T.recall, 0.782) * 100).toFixed(1)}%</span> of crashes with <span class="text-ink font-semibold">${(num(T.precision, 0.982) * 100).toFixed(1)}%</span> precision and mAP50 <span class="text-ink font-semibold">${num(T.mAP50, 0.735).toFixed(2)}</span>. It runs every frame at ${MODEL.latency ? MODEL.latency.t4GpuMs : 9.7} ms on a GPU.`
+      : "Model A runs YOLO11s Pothole + 4-class Infrastructure Structures every 120 ms, verified by box-level Stage-2 Judge before routing to PWD / NHAI.";
     $("ev-foot").textContent = LIVE
       ? `Annotated frame saved by the backend at detection${inc.sample ? " (seeded sample incident)" : ""}.`
       : "The image is a real Model B output on a test image. Camera, time and location are demo data.";
     $("foot-note").textContent = LIVE
-      ? "Live incident from the RoadNetra backend. Frame-strip spacing is nominal (only the peak confidence and frame count are stored); model figures are real test-set results."
+      ? "Live incident from the ROADNETRA AI backend. Frame-strip spacing is nominal (only the peak confidence and frame count are stored); model figures are real test-set results."
       : "Incident, units, timings and per-frame confidences on this screen are demo data. The evidence frame is a real Model B detection; model figures are real test-set results.";
 
     // location card
@@ -476,17 +476,17 @@
     if (!h.length) {
       const d = detectedAt();
       return [
-        { t: fmtClock(d), who: "RoadNetra dispatcher", icon: "call_split", tone: "text-cyan", text: esc(`Routed to ${inc.authority || "the responsible authority"}.`) },
+        { t: fmtClock(d), who: "ROADNETRA AI dispatcher", icon: "call_split", tone: "text-cyan", text: esc(`Routed to ${inc.authority || "the responsible authority"}.`) },
         { t: fmtClock(d), who: isAcc() ? "Model B" : "Model A", icon: typeIcon[inc.type] || "report", tone: "text-danger-soft", text: esc(`${KIND_LABEL[kindOf()] || "Incident"} detected at conf ${num(inc.conf, 0).toFixed(2)} over ${num(inc.frames, 1)} frame(s). ${sevMeta().label} assigned.`) },
       ];
     }
     return h.slice().reverse().map(x => {
       const a = String(x.action || ""), m = /^([^:]{2,60}):\s+(.*)$/.exec(a);
-      let who = "RoadNetra", text = a, icon = "bolt", tone = "text-brand-soft";
+      let who = "ROADNETRA AI", text = a, icon = "bolt", tone = "text-brand-soft";
       if (/^Model [AB]/.test(a)) { who = a.startsWith("Model B") ? "Model B" : "Model A"; icon = typeIcon[inc.type] || "report"; tone = "text-danger-soft"; }
       else if (m) { who = m[1]; text = m[2]; }
       if (/^Judge/i.test(who)) { icon = "gavel"; tone = "text-cyan"; }
-      else if (/routed to/i.test(a)) { who = "RoadNetra dispatcher"; icon = "call_split"; tone = "text-cyan"; }
+      else if (/routed to/i.test(a)) { who = "ROADNETRA AI dispatcher"; icon = "call_split"; tone = "text-cyan"; }
       else if (/hospital|108|emergency/i.test(who)) { icon = "local_hospital"; tone = "text-danger-soft"; }
       else if (/police/i.test(who)) { icon = "local_police"; tone = "text-muted"; }
       else if (/nhai|pwd/i.test(who)) { icon = "engineering"; tone = "text-warn-soft"; }
@@ -571,7 +571,7 @@
     if (r.ambulance_eta_mins) inc.eta = r.ambulance_eta_mins + " min";
   }
   async function act(body, onOk) {
-    if (!LIVE) { RN.toast("Not saved", "Demo data · start the RoadNetra backend to update incidents", "warn"); return false; }
+    if (!LIVE) { RN.toast("Not saved", "Demo data · start the ROADNETRA AI backend to update incidents", "warn"); return false; }
     if (busy) return false;
     busy = true; renderSteps();
     try {
@@ -629,7 +629,7 @@
     const road = has(inc.road) ? inc.road : cam && cam.road;
     const route = CAMERAS.filter(c => road && c.road === road && !isNaN(parseFloat(c.km)) && has(c.lat) && has(c.lng))
       .sort((a, b) => parseFloat(a.km) - parseFloat(b.km)).map(c => [c.lat, c.lng]);
-    if (route.length >= 2) L.polyline(route, { color: "#3B82F6", weight: 5, opacity: .5 }).addTo(map);
+    if (route.length >= 2) L.polyline(route, { color: "#35526B", weight: 5, opacity: .65 }).addTo(map);
     L.circle([lat, lng], { radius: 400, color, weight: 1, fillColor: color, fillOpacity: .08 }).addTo(map);
     if (cam && has(cam.lat) && has(cam.lng)) {
       const same = Math.abs(cam.lat - lat) < 1e-4 && Math.abs(cam.lng - lng) < 1e-4;   // offset so both pins show
@@ -646,13 +646,19 @@
   renderAll();
   setInterval(tick, 1000);
 
-  // ---------- live: full backend record (authorities, history, exact times) ----------
-  if (LIVE && window.fetch) {
+  // ---------- live: full backend record (authorities, history, exact times) + realtime updates ----------
+  function refreshDetailFromBackend() {
+    if (!LIVE || !window.fetch) return;
     fetch("/api/incidents/" + encodeURIComponent(inc.id), { cache: "no-store" })
       .then(r => (r.ok ? r.json() : null))
       .then(r => { if (r && r.id) { applyRaw(r); renderAll(); } })
       .catch(() => { /* keep RN_DATA values */ });
   }
+  refreshDetailFromBackend();
+  window.addEventListener("rn:sync", ev => {
+    const match = Array.isArray(ev.detail) && ev.detail.find(x => x.id === inc.id);
+    if (match) refreshDetailFromBackend();
+  });
 })();
 </script>
 </body>

@@ -77,9 +77,9 @@
         attribution: '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> ' + OSM_ATTR }).addTo(map);
     }
     if (provider === "mapbox" && key) {
-      const v = { dark: "dark-v11", light: "light-v11", streets: "streets-v12", satellite: "satellite-streets-v12" }[style] || "dark-v11";
-      return L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/${v}/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(key)}`, {
-        tileSize: 512, zoomOffset: -1, maxZoom: 20, attribution: "&copy; Mapbox " + OSM_ATTR }).addTo(map);
+      const v = { dark: "navigation-night-v1", light: "light-v11", streets: "streets-v12", satellite: "satellite-streets-v12" }[style] || "navigation-night-v1";
+      return L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/${v}/tiles/256/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(key)}`, {
+        tileSize: 256, maxZoom: 20, attribution: "&copy; Mapbox " + OSM_ATTR }).addTo(map);
     }
     if (provider === "google" && key) {
       const fallback = esri(map, style);
@@ -101,14 +101,24 @@
     return { provider: p, label: PROVIDER_LABEL[p] || p, keyLoaded: !!CFG.apiKey, ready: !needsKey || !!CFG.apiKey };
   }
 
-  /* Detailed map: streets by default, with a Streets / Satellite / Dark switcher and a scale bar.
-     The provider from frontend/.env draws the starting style; the other styles use free Esri tiles. */
-  const STYLES = { Streets: "streets", Satellite: "satellite", Dark: "dark" };
+  /* Detailed map: dark Navigation Night by default, with a Navigation Night / Streets / Satellite switcher and a scale bar.
+     The provider from frontend/.env draws the starting style cleanly. */
+  function layerFor(style) {
+    const provider = CFG.provider || "esri";
+    const key = CFG.apiKey || "";
+    if (provider === "mapbox" && key) {
+      const v = { dark: "navigation-night-v1", light: "light-v11", streets: "streets-v12", satellite: "satellite-streets-v12" }[style] || "navigation-night-v1";
+      return L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/${v}/tiles/256/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(key)}`, {
+        tileSize: 256, maxZoom: 20, attribution: "&copy; Mapbox " + OSM_ATTR });
+    }
+    return esriLayer(style);
+  }
+  const STYLES = { Dark: "dark", Streets: "streets", Satellite: "satellite" };
   function addDetailed(map, start) {
-    start = start || "streets";
+    start = start || "dark";
     const current = addTiles(map, start);
     const bases = {};
-    Object.entries(STYLES).forEach(([name, style]) => { bases[name] = style === start ? current : esriLayer(style); });
+    Object.entries(STYLES).forEach(([name, style]) => { bases[name] = style === start ? current : layerFor(style); });
     L.control.layers(bases, null, { position: "topright", collapsed: true }).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
     return current;

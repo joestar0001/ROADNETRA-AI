@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How It Works — ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="rn-sentra-wrap rn-page-enter">
+<div class="rn-frame"><div class="rn-frame-pad">
+  <div class="rn-sub-stage">
+    <div class="rn-notch">
+      <svg viewBox="0 0 430 84"><path d="M0 30H20C48 30 54 34 70 50L86 66Q96 78 116 78H314Q334 78 344 66L360 50C376 34 382 30 410 30H430V0H0Z"/></svg>
+      <a href="/">ROADNETRA AI</a>
+    </div>
+    <nav class="rn-vexo-nav" aria-label="Primary">
+      <div class="rn-nav-side hide-sm">
+        <a href="/static/how-it-works.html" class="on">How It Works</a>
+        <a href="/static/architecture.html">Architecture</a>
+        <a href="/static/benchmarks.html">Benchmarks</a>
+      </div>
+      <div class="rn-nav-side hide-sm" style="margin-left:auto;margin-right:14px">
+        <a href="/static/cctv.html">CCTV Lab</a>
+        <a href="/static/live-map.html">Live Map</a>
+        <a href="/static/authorities.html">Authorities</a>
+      </div>
+      <div class="rn-vexo-actions">
+        <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+        <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+        <a href="/static/control-room.html" class="b dk sm">Control Room</a>
+        <button class="rn-mob-toggle" id="mobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+    <div class="rn-nav-drawer" id="navDrawer">
+      <a href="/">Home</a><a href="/static/how-it-works.html" class="on">How It Works</a><a href="/static/architecture.html">Architecture</a><a href="/static/benchmarks.html">Benchmarks</a><a href="/static/cctv.html">CCTV Lab</a><a href="/static/live-map.html">Live Map</a><a href="/static/authorities.html">Authorities</a>
+    </div>
+
+    <div class="rn-page-head">
+      <div>
+        <div class="rn-eyebrow">7-Stage Pipeline</div>
+        <h1>How ROADNETRA AI Works</h1>
+        <p>Select a step below or switch between CCTV and Citizen Mobile flows.</p>
+      </div>
+      <div style="display:flex;gap:6px" id="modeToggle">
+        <button class="b dk sm" data-m="cctv">CCTV Flow</button>
+        <button class="b g sm" data-m="mob">Mobile Flow</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rn-step7-track" id="stepTrack"></div>
+
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="pill orange" id="detStage">STEP 01</span>
+      <span class="mono" style="font-size:11.5px;color:var(--dim)" id="detEndpoint">/api/stream/start</span>
+    </div>
+    <h2 style="margin:10px 0 6px;font-size:20px" id="detTitle">Camera / Media Input</h2>
+    <p style="font-size:13.5px;max-width:680px;margin:0" id="detBody"></p>
+    <div class="row" style="margin-top:14px;margin-bottom:0">
+      <a href="/static/cctv.html" class="b sm">Open CCTV Lab</a>
+      <a href="/static/architecture.html" class="b g sm">Inspect Architecture</a>
+    </div>
+  </div>
+</div></div>
+
+<script>
+document.getElementById('mobBtn').onclick = () => document.getElementById('navDrawer').classList.toggle('open');
+const FLOWS = {
+  cctv: [
+    ['Media Input', 'Camera or video uploaded.', '/api/stream/start · /api/upload_video', 'Select corridor camera, upload MP4/photo, or enable device webcam in CCTV Lab.'],
+    ['AI Detection', 'Model A & B scan frames.', '/api/detect/accident · /api/detect/infra', 'Model B checks crashes (640px); Model A checks potholes & signs (960px).'],
+    ['Unified Judge', 'Context rules filter noise.', 'judge.py · Multi-frame tracker', 'YOLOv8n COCO overlap checks reject traffic false alarms; crashes require 3/6 frames.'],
+    ['Incident Saved', 'Single SQLite WAL entry.', 'dispatcher.py · static/evidence/', 'Persists coordinates, severity P1–P4, SLA timer, and annotated crop once.'],
+    ['Authority Routed', 'Sent to matching agencies.', '/api/operations · /api/notifications', 'Collisions alert 108 Trauma, Police, and NHAI; defects route to PWD/NHAI/Police.'],
+    ['Live Map Sync', 'SSE pushes pin to mobile.', '/api/events · /api/public/hazards', 'Live hazard pin and proximity alerts update across web and mobile without reload.'],
+    ['Resolution', 'Crew action updates all UIs.', '/api/incidents/<id>/action', 'Authorities advance Notified → Resolved; mobile & command room update live.']
+  ],
+  mob: [
+    ['Mobile Report', 'Citizen captures & pins GPS.', '/api/public/report (X-Idempotency-Key)', 'Mobile web app attaches EXIF-fixed photo/video, road class, and GPS coordinate.'],
+    ['AI Verification', 'Backend scans uploaded clip.', 'pipelines.py · _analyze_mobile_video', 'Frames run through loaded YOLO11s detectors before any ticket is logged.'],
+    ['Judge Filter', 'Clean frames are rejected.', 'judge.py · RoadNetraJudge', 'Unverified uploads return the Judge reason instead of raising false alerts.'],
+    ['Ledger Write', 'Idempotency prevents dupes.', 'dispatcher.py · SQLite WAL', 'Verified report merges within geo-window or saves new ID to central database.'],
+    ['Portal Dispatch', 'Desktop & agencies alerted.', '/api/operations?portal=pwd|police|hospital', 'Mobile origin tag and evidence photo populate Control Room & Authority queues immediately.'],
+    ['Public Map Sync', 'Pinned live for nearby cars.', '/api/public/hazards · SSE', 'All nearby mobile users see active pin and safety alert via SSE.'],
+    ['Completion', 'Repair marks mobile fixed.', '/api/events (incident.resolved)', 'Department resolution closes the incident across portals and public mobile maps.']
+  ]
+};
+let mode = 'cctv', activeIdx = 0;
+function render(){
+  const list = FLOWS[mode];
+  document.getElementById('stepTrack').innerHTML = list.map((s, i) => `
+    <button class="rn-step7-node ${i === activeIdx ? 'active' : ''}" data-idx="${i}">
+      <span class="num">0${i + 1}</span>
+      <h3 style="font-size:14px;margin:0 0 4px;color:inherit">${s[0]}</h3>
+      <p style="font-size:11.5px;margin:0;line-height:1.35">${s[1]}</p>
+    </button>
+  `).join('');
+  const cur = list[activeIdx];
+  document.getElementById('detStage').textContent = `STEP 0${activeIdx + 1} · ${mode.toUpperCase()}`;
+  document.getElementById('detEndpoint').textContent = cur[2];
+  document.getElementById('detTitle').textContent = cur[0];
+  document.getElementById('detBody').textContent = cur[3];
+}
+document.getElementById('stepTrack').onclick = e => { const b = e.target.closest('[data-idx]'); if (b) { activeIdx = +b.dataset.idx; render(); } };
+document.getElementById('modeToggle').onclick = e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  mode = b.dataset.m;
+  document.querySelectorAll('#modeToggle button').forEach(x => x.className = 'b sm ' + (x === b ? 'dk' : 'g'));
+  render();
+};
+render();
+</script>
+</body>
+</html>

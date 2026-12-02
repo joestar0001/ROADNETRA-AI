@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Command Center · RoadNetra AI</title>
-  <meta name="description" content="Live corridor map, incident feed and dispatch queue for RoadNetra AI.">
+  <title>Command Center · ROADNETRA AI</title>
+  <meta name="description" content="Live corridor map, incident feed and dispatch queue for ROADNETRA AI.">
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -117,15 +117,15 @@
         <div class="mt-4 space-y-3">
           <div class="rounded-xl border border-danger/25 bg-danger/[0.06] p-4">
             <div class="flex items-center gap-2"><span class="material-symbols-rounded text-danger-soft">car_crash</span><span class="font-semibold text-[14px]">Model B · Severe accidents</span><span class="ml-auto rn-mono text-[12.5px] text-danger-soft">30 FPS</span></div>
-            <div class="mt-2 text-[12.5px] text-muted">Every frame · YOLOv8s · alert after <span class="text-ink">3 consecutive frames</span> at conf ≥ 0.47</div>
+            <div class="mt-2 text-[12.5px] text-muted">Every frame · YOLO11s · alert after <span class="text-ink">3 consecutive frames</span> at conf ≥ 0.68</div>
           </div>
           <div class="rounded-xl border border-warn/25 bg-warn/[0.06] p-4">
-            <div class="flex items-center gap-2"><span class="material-symbols-rounded text-warn-soft">add_road</span><span class="font-semibold text-[14px]">Model A · Potholes &amp; road damage</span><span class="ml-auto rn-mono text-[12.5px] text-warn-soft">1 FPS</span></div>
-            <div class="mt-2 text-[12.5px] text-muted">Every 30th frame on a background worker · boxes cached for 30 frames</div>
+            <div class="flex items-center gap-2"><span class="material-symbols-rounded text-warn-soft">add_road</span><span class="font-semibold text-[14px]">Model A · Potholes &amp; road damage</span><span class="ml-auto rn-mono text-[12.5px] text-warn-soft">~8 FPS</span></div>
+            <div class="mt-2 text-[12.5px] text-muted">Every 120 ms on a background worker · YOLO11s + Structure Hybrid</div>
           </div>
           <div class="grid grid-cols-3 gap-3 pt-1">
-            <div class="rounded-xl border border-line bg-canvas/50 p-3 text-center"><div class="rn-mono font-semibold text-[15px]">83.6%</div><div class="text-[11px] text-dim mt-0.5">crash recall</div></div>
-            <div class="rounded-xl border border-line bg-canvas/50 p-3 text-center"><div class="rn-mono font-semibold text-[15px]">99.5%</div><div class="text-[11px] text-dim mt-0.5">alert precision</div></div>
+            <div class="rounded-xl border border-line bg-canvas/50 p-3 text-center"><div class="rn-mono font-semibold text-[15px]">78.2%</div><div class="text-[11px] text-dim mt-0.5">crash recall</div></div>
+            <div class="rounded-xl border border-line bg-canvas/50 p-3 text-center"><div class="rn-mono font-semibold text-[15px]">98.2%</div><div class="text-[11px] text-dim mt-0.5">alert precision</div></div>
             <div class="rounded-xl border border-line bg-canvas/50 p-3 text-center"><div class="rn-mono font-semibold text-[15px]">2.5 ms</div><div class="text-[11px] text-dim mt-0.5">GPU / frame</div></div>
           </div>
         </div>
@@ -177,7 +177,7 @@
   if (LIVE) {
     const hourAgo = INCIDENTS.filter(i => /just now|^\d+ min$/.test(i.ago || "")).length;
     document.getElementById("kpi-open-d").textContent = hourAgo ? `+${hourAgo} last hour` : "";
-    document.getElementById("kpi-p1-sub").textContent = `${INCIDENTS.filter(i => i.sev === "P1" && !isOpen(i)).length} resolved · routed by the RoadNetra dispatcher`;
+    document.getElementById("kpi-p1-sub").textContent = `${INCIDENTS.filter(i => i.sev === "P1" && !isOpen(i)).length} resolved · routed by the ROADNETRA AI dispatcher`;
   } else document.getElementById("kpi-open-d").textContent = "+2 last hour";
   document.getElementById("kpi-p1").textContent = open.filter(i => i.sev === "P1").length;
   const camOn = CAMERAS.filter(c => c.status === "online"), camOff = CAMERAS.filter(c => c.status !== "online");
@@ -189,7 +189,7 @@
     document.getElementById("cc-alert-title").textContent = `${camOff.length} camera${camOff.length > 1 ? "s" : ""} offline`;
     document.getElementById("cc-alert-text").textContent = " · " + camOff.slice(0, 3).map(c => `${c.id} (${c.road} KM ${c.km})`).join(", ") + (camOff.length > 3 ? ` and ${camOff.length - 3} more` : "") + " not sending frames. Coverage gap flagged to the field team.";
   } else document.getElementById("cc-alert").remove();
-  if (LIVE) document.getElementById("cc-foot").textContent = "Incidents and cameras on this screen are live data from the RoadNetra backend. Units and ETAs come from dispatch updates; model figures are real test-set results.";
+  if (LIVE) document.getElementById("cc-foot").textContent = "Incidents and cameras on this screen are live data from the ROADNETRA AI backend. Units and ETAs come from dispatch updates; model figures are real test-set results.";
 
   // ---------- map ----------
   const start = (window.RNMap && window.RNMap.center) || [28.33, 76.92];
@@ -198,8 +198,8 @@
   // corridor polyline through camera points (sorted by KM)
   const route = CAMERAS.filter(c => c.road === "NH-48" && !isNaN(kmNum(c.km))).sort((a, b) => kmNum(a.km) - kmNum(b.km)).map(c => [c.lat, c.lng]);
   if (route.length >= 2) {
-    L.polyline(route, { color: "#3B82F6", weight: 5, opacity: .55 }).addTo(map);
-    L.polyline(route, { color: "#93C5FD", weight: 1.5, opacity: .9, dashArray: "6 8" }).addTo(map);
+    L.polyline(route, { color: "#35526B", weight: 5, opacity: .65 }).addTo(map);
+    L.polyline(route, { color: "#D98218", weight: 1.5, opacity: .9, dashArray: "6 8" }).addTo(map);
   }
 
   const camLayer = L.layerGroup(CAMERAS.map(c => L.marker([c.lat, c.lng], {
@@ -264,13 +264,13 @@
   function select(id, pan) {
     const i = INCIDENTS.find(x => x.id === id);
     if (!i) {
-      document.getElementById("cc-selected").innerHTML = `<div class="md:col-span-2 text-center text-muted text-[13.5px] py-10">${LIVE ? "No incidents reported by the RoadNetra backend yet." : "No incidents in the demo data."}</div>`;
+      document.getElementById("cc-selected").innerHTML = `<div class="md:col-span-2 text-center text-muted text-[13.5px] py-10">${LIVE ? "No incidents reported by the ROADNETRA AI backend yet." : "No incidents in the demo data."}</div>`;
       return;
     }
     current = id; renderFeed();
     if (pan && markers[id]) { map.flyTo([i.lat, i.lng], 13, { duration: .8 }); markers[id].openPopup(); }
     const isAccident = i.type === "accident";
-    const thumb = i.crop || i.img;
+    const thumb = i.img || i.crop;
     document.getElementById("cc-selected").innerHTML = `
       <div class="rn-feed aspect-[4/3] md:aspect-auto md:h-full min-h-[200px]">
         ${thumb ? `<img src="${esc(thumb)}" alt="${esc(i.title)} captured by ${esc(i.cam)}">` : ""}
@@ -299,25 +299,98 @@
         </div>
       </div>`;
     const act = document.querySelector("#cc-selected [data-act]");
-    act.addEventListener("click", () => act.dataset.act === "dispatch"
-      ? RN.toast("Backup dispatched", `${esc(i.id)} · nearest highway patrol notified (prototype)`, "danger")
-      : RN.toast("Work order issued", `${esc(i.id)} · PDF sent to ${esc(i.authority)} (prototype)`, "ok"));
+    if (act) act.addEventListener("click", async () => {
+      if (!LIVE) {
+        RN.toast(act.dataset.act === "dispatch" ? "Backup dispatched (demo)" : "Work order issued (demo)", `${esc(i.id)}`, "info");
+        return;
+      }
+      act.disabled = true;
+      try {
+        if (act.dataset.act === "dispatch") {
+          const r = await fetch(`/api/incidents/${encodeURIComponent(i.id)}/action`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "In Progress", note: "Emergency response dispatched via Command Center" })
+          });
+          const d = await r.json();
+          if (r.ok && d.success) RN.toast("Backup dispatched", `${esc(i.id)} · ${esc(d.status)}`, "danger");
+          else throw new Error(d.error || "Dispatch failed");
+        } else {
+          const r = await fetch(`/api/incidents/${encodeURIComponent(i.id)}/action`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ authority: "pwd,nhai", step: 1, note: "Work order issued via Command Center" })
+          });
+          const d = await r.json();
+          if (r.ok && d.success) RN.toast("Work order issued", `${esc(i.id)} · sent to ${esc(i.authority)}`, "ok");
+          else throw new Error(d.error || "Failed");
+        }
+        window.dispatchEvent(new Event("rn:force-poll"));
+      } catch (e) {
+        RN.toast("Action failed", esc(e.message || e), "danger");
+      } finally {
+        act.disabled = false;
+      }
+    });
   }
 
-  // ---------- dispatch table ----------
-  document.getElementById("cc-dispatch").innerHTML = INCIDENTS.map(i => `
-    <tr class="cursor-pointer" data-id="${esc(i.id)}">
-      <td><div class="flex items-center gap-2.5"><span class="rn-badge ${sevOf(i).cls}">${esc(i.sev)}</span><div class="min-w-0"><div class="font-medium truncate"><a href="${detailHref(i.id)}" class="hover:underline" data-detail>${esc(i.title)}</a></div><div class="rn-mono text-[11.5px] text-dim">${esc(i.id)}</div></div></div></td>
-      <td class="text-muted text-[13px]">${esc(i.authority).split(" · ").join("<br>")}</td>
-      <td class="whitespace-nowrap"><div class="font-medium text-[13px]">${esc(i.unit)}</div><div class="rn-mono text-[11.5px] text-dim">${esc(i.eta)}</div></td>
-      <td><span class="rn-badge ${statusTone(i.status)}">${esc(i.status)}</span></td>
-    </tr>`).join("") || `<tr><td colspan="4" class="text-center text-muted py-8">No incidents to dispatch.</td></tr>`;
-  document.querySelectorAll("#cc-dispatch tr[data-id]").forEach(r => r.addEventListener("click", e => {
-    if (e.target.closest("[data-detail]")) return;   // title link opens the incident page
-    select(r.dataset.id, true); window.scrollTo({ top: 0, behavior: "smooth" });
-  }));
+  // ---------- dispatch table + KPIs + markers live updater ----------
+  function mapBackendIncident(x) {
+    const first = (x.authorities || ["pwd"])[0];
+    const acting = (x.authority_status || {})[first] >= 2;
+    const statusUnit = { hosp: "AMB-108", pol: "PCR-12", nhai: "NHAI PIU", pwd: "PWD Gang-4" };
+    return {
+      id: x.id, sev: x.priority || "P3", type: x.category || "damage", kind: x.type,
+      title: String(x.title || "").replace("[Sample] ", ""), road: x.road || "—", km: x.km || "—",
+      place: x.place || x.location_name || "", lat: x.lat ?? (x.gps || [])[0], lng: x.lng ?? (x.gps || [])[1],
+      conf: x.confidence || 0, frames: x.frames_confirmed || 1, cam: x.camera_id || "—",
+      authority: x.assigned_agency || "", unit: acting ? (statusUnit[first] || "Queued") : "Awaiting",
+      eta: x.ambulance_eta_mins ? `${x.ambulance_eta_mins} min` : (x.type === "severe_accident" ? "Awaiting" : `${x.sla_hours || 72} h SLA`),
+      status: x.status || "Dispatched", detected: (x.detected_at || "").slice(11, 19), ago: "live",
+      img: x.image_url, crop: x.crop_url, why: x.judge_reason || "", sample: x.source === "seed",
+      severity: x.severity, score: x.severity_score, slaDue: x.sla_due
+    };
+  }
 
-  renderFeed(); select(current, false);
+  function renderAllLive() {
+    const openList = INCIDENTS.filter(isOpen);
+    document.getElementById("kpi-open").textContent = openList.length;
+    document.getElementById("kpi-open-sub").textContent = `${openList.filter(i => i.type === "accident").length} accidents · ${openList.filter(i => i.type === "pothole").length} potholes · ${openList.filter(i => i.type === "damage").length} road damage`;
+    document.getElementById("kpi-p1").textContent = openList.filter(i => i.sev === "P1").length;
+    ["all", "P1", "P2", "P3"].forEach(s => {
+      document.querySelector(`[data-count="${s}"]`).textContent = INCIDENTS.filter(i => s === "all" || i.sev === s || (s === "P3" && i.sev === "P4")).length;
+    });
+    incLayer.clearLayers();
+    Object.keys(markers).forEach(k => delete markers[k]);
+    INCIDENTS.filter(i => i.lat != null && i.lng != null).forEach(i => {
+      const m = L.marker([i.lat, i.lng], {
+        icon: L.divIcon({ className: "", html: `<div class="rn-pin ${String(i.sev || "p4").toLowerCase()}"></div>`, iconSize: [18, 18] }), zIndexOffset: 1000,
+      }).bindPopup(`<b>${esc(i.title)}</b><br><span style="color:#94A3B8">${esc(where(i))} · ${esc(sevOf(i).label)} · ${esc(i.status)}</span><br><a href="${detailHref(i.id)}">Open incident</a>`);
+      m.on("click", () => select(i.id, false));
+      markers[i.id] = m;
+      incLayer.addLayer(m);
+    });
+    document.getElementById("cc-dispatch").innerHTML = INCIDENTS.map(i => `
+      <tr class="cursor-pointer" data-id="${esc(i.id)}">
+        <td><div class="flex items-center gap-2.5"><span class="rn-badge ${sevOf(i).cls}">${esc(i.sev)}</span><div class="min-w-0"><div class="font-medium truncate"><a href="${detailHref(i.id)}" class="hover:underline" data-detail>${esc(i.title)}</a></div><div class="rn-mono text-[11.5px] text-dim">${esc(i.id)}</div></div></div></td>
+        <td class="text-muted text-[13px]">${esc(i.authority).split(" · ").join("<br>")}</td>
+        <td class="whitespace-nowrap"><div class="font-medium text-[13px]">${esc(i.unit)}</div><div class="rn-mono text-[11.5px] text-dim">${esc(i.eta)}</div></td>
+        <td><span class="rn-badge ${statusTone(i.status)}">${esc(i.status)}</span></td>
+      </tr>`).join("") || `<tr><td colspan="4" class="text-center text-muted py-8">No incidents to dispatch.</td></tr>`;
+    document.querySelectorAll("#cc-dispatch tr[data-id]").forEach(r => r.addEventListener("click", e => {
+      if (e.target.closest("[data-detail]")) return;
+      select(r.dataset.id, true); window.scrollTo({ top: 0, behavior: "smooth" });
+    }));
+    if (!INCIDENTS.some(i => i.id === current)) current = INCIDENTS.length ? INCIDENTS[0].id : null;
+    renderFeed();
+    select(current, false);
+  }
+
+  renderAllLive();
+  window.addEventListener("rn:sync", ev => {
+    if (!Array.isArray(ev.detail)) return;
+    INCIDENTS.length = 0;
+    ev.detail.map(mapBackendIncident).forEach(x => INCIDENTS.push(x));
+    renderAllLive();
+  });
   // demo only: one scripted alert so the offline prototype shows the toast; live alerts come from shell.js polling
   if (!LIVE) {
     const demoNew = INCIDENTS.find(i => i.status === "New");

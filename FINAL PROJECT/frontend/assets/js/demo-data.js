@@ -1,22 +1,22 @@
-/* Shared demo data for every RoadNetra screen. Incidents, cameras and units are SAMPLE data for the
+/* Shared demo data for every ROADNETRA AI screen. Incidents, cameras and units are SAMPLE data for the
  * hackathon demo. MODEL holds the real test-set results of the trained accident model (Model B). */
 window.RN_DATA = (function () {
   const IMG = "../assets/img/";
 
-  // Real results of models/accident_best.pt on the 273 held-out test images (see training/colab_model_b.py).
+  // Real results of YOLO11s models/accident_best.pt on the 266 held-out test images (see training/colab_model_b.py).
   const MODEL = {
     name: "Model B · Severe Accident",
-    arch: "YOLOv8s",
+    arch: "YOLO11s",
     imgsz: 640,
-    epochs: 100,
-    bestEpoch: 90,
-    bestConf: 0.47,
-    pipelineConf: 0.55,
+    epochs: 55,
+    bestEpoch: 53,
+    bestConf: 0.496,
+    pipelineConf: 0.68,
     temporalFrames: 3,
-    dataset: { total: 1815, train: 1270, val: 272, test: 273, accident: 1585, negative: 230 },
-    test: { mAP50: 0.830, mAP5095: 0.502, precision: 0.995, recall: 0.836, specificity: 0.966, accuracy: 0.850, f1: 0.909,
-            falseAlarm: 0.034, TP: 204, FP: 1, FN: 40, TN: 28 },
-    latency: { t4GpuMs: 2.5, laptopCpuMs: 189 },
+    dataset: { total: 1777, train: 1244, val: 267, test: 266, accident: 1347, negative: 430 },
+    test: { mAP50: 0.735, mAP5095: 0.421, precision: 0.982, recall: 0.782, specificity: 0.946, accuracy: 0.816, f1: 0.871,
+            falseAlarm: 0.054, TP: 165, FP: 3, FN: 46, TN: 52 },
+    latency: { t4GpuMs: 9.7, laptopCpuMs: 161.2 },
   };
 
   const SEVERITY = {

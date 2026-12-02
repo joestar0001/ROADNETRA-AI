@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Benchmarks — ROADNETRA AI</title>
+<link rel="icon" href="/frontend/assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/rr-theme.css">
+<script src="/static/rn-global.js"></script>
+</head>
+<body class="rn-sentra-wrap rn-page-enter">
+<div class="rn-frame"><div class="rn-frame-pad">
+  <div class="rn-sub-stage">
+    <div class="rn-notch">
+      <svg viewBox="0 0 430 84"><path d="M0 30H20C48 30 54 34 70 50L86 66Q96 78 116 78H314Q334 78 344 66L360 50C376 34 382 30 410 30H430V0H0Z"/></svg>
+      <a href="/">ROADNETRA AI</a>
+    </div>
+    <nav class="rn-vexo-nav" aria-label="Primary">
+      <div class="rn-nav-side hide-sm">
+        <a href="/static/how-it-works.html">How It Works</a>
+        <a href="/static/architecture.html">Architecture</a>
+        <a href="/static/benchmarks.html" class="on">Benchmarks</a>
+      </div>
+      <div class="rn-nav-side hide-sm" style="margin-left:auto;margin-right:14px">
+        <a href="/static/cctv.html">CCTV Lab</a>
+        <a href="/static/live-map.html">Live Map</a>
+        <a href="/static/authorities.html">Authorities</a>
+      </div>
+      <div class="rn-vexo-actions">
+        <button class="b g sm" onclick="window.toggleRnTheme()" aria-label="Toggle theme" title="Toggle dark/light mode">◐</button>
+        <button class="b g sm" onclick="window.resetAllIncidents(this)" aria-label="Reset all incidents" title="Clear all pothole &amp; accident data">↻</button>
+        <a href="/static/control-room.html" class="b dk sm">Control Room</a>
+        <button class="rn-mob-toggle" id="mobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+    <div class="rn-nav-drawer" id="navDrawer">
+      <a href="/">Home</a><a href="/static/how-it-works.html">How It Works</a><a href="/static/architecture.html">Architecture</a><a href="/static/benchmarks.html" class="on">Benchmarks</a><a href="/static/cctv.html">CCTV Lab</a><a href="/static/live-map.html">Live Map</a><a href="/static/authorities.html">Authorities</a>
+    </div>
+
+    <div class="rn-page-head">
+      <div>
+        <div class="rn-eyebrow">Verified Evaluation Only</div>
+        <h1>AI Model Benchmarks</h1>
+        <p>Measured results from `/config.js` paired with live server latency from `/api/health`. Pending classes are marked explicitly.</p>
+      </div>
+      <span class="pill green" id="bmLiveBadge">Held-out Test Evaluation</span>
+    </div>
+  </div>
+
+  <div class="g4" id="bmKpi"></div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Model B · Confusion Matrix (266 Images)</h3>
+      <p style="font-size:12px">Held-out `accident_best.pt` (@ 640px) evaluation.</p>
+      <div class="g2" id="confGrid" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>Runtime Latency</h3>
+      <p style="font-size:12px">Live EMA latency vs recorded hardware baselines.</p>
+      <div id="latRows" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Detector Evaluation Scope</h3>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Model / Class</th><th>Scope</th><th>Precision</th><th>Recall</th><th>mAP@50</th><th>Status</th></tr></thead>
+        <tbody id="bmTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div></div>
+
+<script src="/config.js"></script>
+<script>
+document.getElementById('mobBtn').onclick = () => document.getElementById('navDrawer').classList.toggle('open');
+const CFG = window.RN_CONFIG || {}, MA = CFG.modelA || null, MB = CFG.modelB || null, pc = v => v != null ? (v * 100).toFixed(1) + '%' : 'Pending';
+function ticks(pct, tone = '') {
+  const n = Math.round(Math.max(0, Math.min(1, pct)) * 24);
+  return '<div class="rn-tickbar">' + Array.from({ length: 24 }, (_, i) => `<span class="rn-tick ${i < n ? 'on ' + tone : ''}"></span>`).join('') + '</div>';
+}
+const TB = MB && MB.test, TA = MA && MA.test;
+document.getElementById('bmKpi').innerHTML = [
+  ['Model B Precision', TB ? pc(TB.precision) : '—', '266 test images · 3 FP', TB ? TB.precision : 0, 'grn', false],
+  ['Model B Recall', TB ? pc(TB.recall) : '—', '165 TP / 46 FN', TB ? TB.recall : 0, 'org', false],
+  ['Pothole mAP50', TA ? pc(TA.mAP50) : '—', '1,365 potholes @ 960px', TA ? TA.mAP50 : 0, 'steel', false],
+  ['Model B F1 Score', TB ? pc(TB.f1) : '—', TB ? `Spec ${pc(TB.specificity)} · Acc ${pc(TB.accuracy)}` : '—', TB ? TB.f1 : 0, 'org', true],
+].map(x => `<div class="sc ${x[5] ? 'dark' : ''}"><h4>${x[0]}</h4><b>${x[1]}</b><p>${x[2]}</p>${ticks(x[3], x[4])}</div>`).join('');
+
+if (TB) {
+  document.getElementById('confGrid').innerHTML = [
+    ['True Positives', TB.TP], ['True Negatives', TB.TN], ['False Negatives', TB.FN], ['False Positives', TB.FP]
+  ].map(c => `<div class="sc" style="background:var(--panel)"><h4>${c[0]}</h4><b>${c[1]}</b><p>of ${MB.dataset.test}</p></div>`).join('');
+}
+
+document.getElementById('bmTable').innerHTML = `
+  <tr><td><b>Model B · Accident</b></td><td>${MB ? MB.dataset.test + ' test' : '—'}</td><td class="mono">${pc(TB && TB.precision)}</td><td class="mono">${pc(TB && TB.recall)}</td><td class="mono">${pc(TB && TB.mAP50)}</td><td><span class="pill green">Measured</span></td></tr>
+  <tr><td><b>Model A · Pothole</b></td><td>${MA ? MA.dataset.potholeUnique + ' unique' : '—'}</td><td class="mono">${pc(TA && TA.precision)}</td><td class="mono">${pc(TA && TA.recall)}</td><td class="mono">${pc(TA && TA.mAP50)}</td><td><span class="pill green">Measured</span></td></tr>
+  <tr><td><b>Model A · Damaged Sign</b></td><td>Thresh 0.30</td><td class="mono">Pending</td><td class="mono">Pending</td><td class="mono">Pending</td><td><span class="pill">Not benchmarked</span></td></tr>
+  <tr><td><b>Model A · Damaged Divider</b></td><td>Thresh 0.25</td><td class="mono">Pending</td><td class="mono">Pending</td><td class="mono">Pending</td><td><span class="pill">Not benchmarked</span></td></tr>
+  <tr><td><b>Model A · Zebra Crossing</b></td><td>Thresh 0.25</td><td class="mono">Pending</td><td class="mono">Pending</td><td class="mono">Pending</td><td><span class="pill">Not benchmarked</span></td></tr>
+`;
+
+function renderLatency(h) {
+  const a = h && h.models && h.models.accident, b = h && h.models && h.models.infra;
+  document.getElementById('latRows').innerHTML = [
+    ['Model B · 640px', MB ? `${MB.latency.t4GpuMs} ms T4 · ${MB.latency.laptopCpuMs} ms CPU` : '', a && a.avg_ms],
+    ['Model A · 960px', MA ? `${MA.latency.t4GpuMs} ms T4 · ${MA.latency.laptopCpuMs} ms CPU` : '', b && b.avg_ms],
+    ['Stage-2 Judge', 'Cached YOLOv8n COCO', null],
+  ].map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${r[0]}</b><span class="mono">${r[2] ? Math.round(r[2]) + ' ms' : 'idle'}</span></div><small style="color:var(--mut)">${r[1]}</small></div>`).join('');
+  if (h && h.ok) document.getElementById('bmLiveBadge').textContent = `● Live Server (${String(h.device || 'cpu').toUpperCase()})`;
+}
+renderLatency(null);
+fetch('/api/health', { cache: 'no-store' }).then(r => r.json()).then(renderLatency).catch(() => {});
+</script>
+</body>
+</html>

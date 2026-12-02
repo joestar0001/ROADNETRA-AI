@@ -1,41 +1,50 @@
-// Shared Tailwind (CDN) theme for every RoadNetra page. Load right after cdn.tailwindcss.com.
+// Sync persisted theme across all ROADNETRA AI pages before paint
+try {
+  var _t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("rn_theme");
+  if (_t === "dark" || _t === "light") {
+    localStorage.setItem("rn_theme", _t);
+    document.documentElement.dataset.theme = _t;
+    document.documentElement.classList.toggle("dark", _t === "dark");
+  }
+} catch (e) {}
+// Shared Tailwind (CDN) theme for ROADNETRA AI web suite — SENTRA Mist Stone & Apple SF Pro edition.
 tailwind.config = {
   darkMode: "class",
   theme: {
     extend: {
       colors: {
-        canvas: "#060A13",   // page background
-        panel: "#0B1120",    // sidebars, top bar
-        card: "#0F172A",     // cards
-        raised: "#16203A",   // hovered / nested surfaces
-        line: "rgba(148,163,184,0.14)",
-        "line-strong": "rgba(148,163,184,0.26)",
-        ink: "#E6EBF5",      // primary text
-        muted: "#94A3B8",    // secondary text
-        dim: "#64748B",      // tertiary text
-        brand: { DEFAULT: "#3B82F6", strong: "#2563EB", soft: "#93C5FD" },
-        cyan: { DEFAULT: "#22D3EE", soft: "#A5F3FC" },
-        danger: { DEFAULT: "#EF4444", soft: "#FCA5A5" },
-        warn: { DEFAULT: "#F59E0B", soft: "#FCD34D" },
-        ok: { DEFAULT: "#10B981", soft: "#6EE7B7" },
-        info: { DEFAULT: "#0EA5E9", soft: "#7DD3FC" },
+        canvas: "#d3dbde",
+        panel: "#eeeff1",
+        card: "#ffffff",
+        raised: "#e3e6e9",
+        line: "rgba(10, 10, 10, 0.09)",
+        "line-strong": "rgba(10, 10, 10, 0.18)",
+        ink: "#0a0a0a",
+        muted: "#6b6f76",
+        dim: "#8a8f96",
+        brand: { DEFAULT: "#161616", strong: "#000000", soft: "#374151" },
+        cyan: { DEFAULT: "#d97706", soft: "#b45309" },
+        danger: { DEFAULT: "#b91c1c", soft: "#b91c1c" },
+        warn: { DEFAULT: "#c2610c", soft: "#92400e" },
+        ok: { DEFAULT: "#15803d", soft: "#15803d" },
+        info: { DEFAULT: "#2563eb", soft: "#1d4ed8" },
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', "Inter", "system-ui", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ['"-apple-system"', '"BlinkMacSystemFont"', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', "Arial", "sans-serif"],
+        sans: ['"-apple-system"', '"BlinkMacSystemFont"', '"SF Pro Text"', '"SF Pro Display"', '"Helvetica Neue"', "Arial", "sans-serif"],
+        mono: ['"SF Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 0 0 rgba(255,255,255,0.04) inset, 0 10px 30px -12px rgba(0,0,0,0.6)",
-        glow: "0 0 0 1px rgba(59,130,246,0.35), 0 12px 40px -10px rgba(59,130,246,0.45)",
-        "glow-red": "0 0 0 1px rgba(239,68,68,0.4), 0 12px 40px -10px rgba(239,68,68,0.45)",
+        card: "0 1px 0 rgba(255,255,255,0.85) inset, 0 10px 28px -12px rgba(10,10,10,0.08)",
+        glow: "0 0 0 1px rgba(10,10,10,0.08), 0 18px 42px -14px rgba(10,10,10,0.14)",
+        "glow-red": "0 0 0 1px rgba(185,28,28,0.22), 0 14px 34px -14px rgba(185,28,28,0.16)",
       },
-      borderRadius: { xl: "0.875rem", "2xl": "1.125rem" },
+      borderRadius: { xl: "1rem", "2xl": "1.5rem" },
       keyframes: {
         "fade-up": { "0%": { opacity: 0, transform: "translateY(8px)" }, "100%": { opacity: 1, transform: "none" } },
         scan: { "0%": { transform: "translateY(-100%)" }, "100%": { transform: "translateY(100%)" } },
       },
-      animation: { "fade-up": "fade-up .5s ease both", scan: "scan 4s linear infinite" },
+      animation: { "fade-up": "fade-up .45s cubic-bezier(.22,1,.36,1) both", scan: "scan 4s linear infinite" },
     },
   },
 };

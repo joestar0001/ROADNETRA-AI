@@ -180,16 +180,18 @@ def latency(model, imgsz):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(ROOT / "data" / "accident_dataset" / "data.yaml"))
-    ap.add_argument("--model", default="yolov8n.pt")
-    ap.add_argument("--epochs", type=int, default=40)
-    ap.add_argument("--patience", type=int, default=10)
+    ap.add_argument("--model", default="yolo11s.pt")
+    ap.add_argument("--epochs", type=int, default=60)
+    ap.add_argument("--patience", type=int, default=12)
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--weather", type=float, default=0.25)
+    ap.add_argument("--hard-negatives-dir", default="", help="Optional folder of false-alarm normal-traffic images (empty labels added to train)")
+    ap.add_argument("--export-onnx", action="store_true", help="Also export models/accident_best.onnx for faster CPU inference")
     ap.add_argument("--project", default=str(ROOT / "runs"))
-    ap.add_argument("--name", default="accident_yolov8n_local")
+    ap.add_argument("--name", default="accident_yolo11s_local")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--eval-only", action="store_true", help="skip training; evaluate the existing best.pt")
     ap.add_argument("--seed", type=int, default=0)
@@ -207,10 +209,25 @@ def main():
         YOLO(str(run_dir / "weights" / "last.pt")).train(resume=True)
     else:
         add_weather_copies(data_dir, a.weather, a.seed)
+        if a.hard_negatives_dir:
+            hn_dir = Path(a.hard_negatives_dir)
+            copied = 0
+            for img in sorted(hn_dir.glob("*")):
+                if img.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+                    continue
+                dst_img = data_dir / "images" / "train" / f"hn_{img.stem}.jpg"
+                dst_lbl = data_dir / "labels" / "train" / f"hn_{img.stem}.txt"
+                if not dst_img.exists():
+                    bgr = cv2.imread(str(img))
+                    if bgr is not None:
+                        cv2.imwrite(str(dst_img), bgr)
+                        dst_lbl.write_text("", encoding="utf-8")
+                        copied += 1
+            log(f"Hard-negative normal traffic frames added to train: {copied}")
         log(f"Training {a.model} on {a.device}: up to {a.epochs} epochs, patience {a.patience}, imgsz {a.imgsz}")
         YOLO(a.model).train(
             data=str(data_yaml), epochs=a.epochs, patience=a.patience, imgsz=a.imgsz, batch=a.batch,
-            device=a.device, workers=a.workers, seed=a.seed, cos_lr=True, close_mosaic=10,
+            device=a.device, workers=a.workers, seed=a.seed, cos_lr=True, close_mosaic=15,
             hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, degrees=10.0, translate=0.1, scale=0.5,
             perspective=0.0005, fliplr=0.5, mosaic=1.0, mixup=0.15,
             project=a.project, name=a.name, exist_ok=True,
@@ -231,8 +248,12 @@ def main():
 
     (run_dir / "summary_metrics.json").write_text(json.dumps(summary, indent=2))
     (ROOT / "models").mkdir(exist_ok=True)
-    shutil.copy(run_dir / "weights" / "best.pt", ROOT / "models" / "accident_best.pt")
-    log(f"Saved {ROOT / 'models' / 'accident_best.pt'} and {run_dir / 'summary_metrics.json'}")
+    target_pt = ROOT / "models" / "accident_best.pt"
+    shutil.copy(run_dir / "weights" / "best.pt", target_pt)
+    if a.export_onnx:
+        onnx_file = YOLO(str(target_pt)).export(format="onnx", imgsz=a.imgsz, simplify=True)
+        log(f"Exported ONNX: {onnx_file}")
+    log(f"Saved {target_pt} and {run_dir / 'summary_metrics.json'}")
     print(json.dumps(summary, indent=2))
     log("ALL DONE")
 

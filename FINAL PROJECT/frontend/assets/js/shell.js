@@ -1,4 +1,4 @@
-/* RoadNetra AI app shell: sidebar + top bar shared by every screen in /screens.
+/* ROADNETRA AI app shell: sidebar + top bar shared by every screen in /screens.
  *
  * Usage in a page:
  *   <body data-page="cameras" data-title="Camera Grid" data-crumb="Operations">
@@ -8,6 +8,11 @@
  * Exposes window.RN.toast(title, body, kind) where kind is "info" | "ok" | "warn" | "danger".
  */
 (function () {
+  if (!window.toggleRnTheme) {
+    var s = document.createElement("script");
+    s.src = "/static/rn-global.js";
+    document.head.appendChild(s);
+  }
   const D = window.RN_DATA;  // /api/rn-data.js (live) or assets/js/demo-data.js (offline fallback), loaded before this file
   const LIVE = !!(D && D.LIVE);
   const INC = (D && D.INCIDENTS) || [];
@@ -54,7 +59,7 @@
     <a href="../index.html" class="flex items-center gap-3 h-16 px-5 border-b border-line shrink-0">
       <img src="../assets/img/logo-mark.svg" alt="" class="w-9 h-9">
       <div class="leading-tight">
-        <div class="font-display font-bold text-[15px] tracking-tight">RoadNetra <span class="text-cyan">AI</span></div>
+        <div class="font-display font-bold text-[15px] tracking-tight">ROADNETRA <span class="text-cyan">AI</span></div>
         <div class="text-[11px] text-dim font-medium">Highway Command</div>
       </div>
     </a>
@@ -65,10 +70,10 @@
           <span class="rn-label">Model B · Accident</span>
           <span class="rn-badge rn-ok"><span class="rn-dot rn-dot-pulse"></span>Online</span>
         </div>
-        <div class="mt-2 text-[12.5px] text-muted">YOLOv8s · trained on 1,815 images</div>
+        <div class="mt-2 text-[12.5px] text-muted">YOLO11s · trained on 1,777 images</div>
         <div class="mt-2 grid grid-cols-2 gap-2 text-center">
-          <div class="rounded-lg bg-canvas/60 border border-line py-1.5"><div class="rn-mono text-[13px] font-semibold text-ok-soft">83.6%</div><div class="text-[10.5px] text-dim">recall</div></div>
-          <div class="rounded-lg bg-canvas/60 border border-line py-1.5"><div class="rn-mono text-[13px] font-semibold text-brand-soft">99.5%</div><div class="text-[10.5px] text-dim">precision</div></div>
+          <div class="rounded-lg bg-canvas/60 border border-line py-1.5"><div class="rn-mono text-[13px] font-semibold text-ok-soft">78.2%</div><div class="text-[10.5px] text-dim">recall</div></div>
+          <div class="rounded-lg bg-canvas/60 border border-line py-1.5"><div class="rn-mono text-[13px] font-semibold text-brand-soft">98.2%</div><div class="text-[10.5px] text-dim">precision</div></div>
         </div>
       </div>
       <div class="flex gap-2">
@@ -100,7 +105,7 @@
       <span class="material-symbols-rounded absolute left-3 top-1/2 -translate-y-1/2 text-dim text-[19px]">search</span>
       <input class="rn-input !h-[38px] pl-10 text-[13.5px]" placeholder="Search incidents, cameras, KM…" aria-label="Search">
     </label>
-    ${LIVE ? `<span class="hidden xl:inline-flex rn-badge rn-ok" id="rn-data-badge" title="Synced with the RoadNetra backend">
+    ${LIVE ? `<span class="hidden xl:inline-flex rn-badge rn-ok" id="rn-data-badge" title="Synced with the ROADNETRA AI backend">
       <span class="rn-dot rn-dot-pulse"></span>Live data
     </span>` : `<span class="hidden xl:inline-flex rn-badge rn-p2" id="rn-data-badge" title="Dashboard values are sample data for the hackathon demo">
       <span class="material-symbols-rounded text-[14px]">science</span>Demo data
@@ -110,12 +115,14 @@
       <span class="rn-mono text-[12.5px] text-muted" id="rn-clock">--:--:--</span>
       <span class="text-[11px] text-dim">IST</span>
     </div>
+    <button class="rn-icon-btn" id="rn-theme-btn" title="Toggle dark/light mode" aria-label="Toggle theme" onclick="window.toggleRnTheme&&window.toggleRnTheme()">◐</button>
+    <button class="rn-icon-btn" id="rn-reset-btn" title="Reset all hazard data" aria-label="Reset data" onclick="window.resetAllIncidents&&window.resetAllIncidents(this)">↻</button>
     <button class="rn-icon-btn relative" id="rn-bell" aria-label="Notifications">
       <span class="material-symbols-rounded">notifications</span>
       <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-danger ring-2 ring-panel"></span>
     </button>
     <div class="hidden sm:flex items-center gap-2.5 pl-1">
-      <div class="w-9 h-9 rounded-full grid place-items-center font-display font-bold text-[13px] text-white bg-gradient-to-br from-brand to-cyan">CR</div>
+      <div class="w-9 h-9 rounded-lg grid place-items-center font-display font-bold text-[13px] text-white bg-brand border border-line-strong">CR</div>
       <div class="leading-tight hidden xl:block">
         <div class="text-[13px] font-semibold">Control Room</div>
         <div class="text-[11px] text-dim">Duty operator · Desk 04</div>
@@ -171,7 +178,7 @@
   document.getElementById("rn-bell").addEventListener("click", () => {
     const list = INC.filter(i => i.sev === "P1" || i.sev === "P2");
     const i = list.find(isOpen) || list[0];
-    if (!i) { toast("No P1 / P2 incidents", LIVE ? "Nothing urgent from the RoadNetra backend right now" : "Nothing urgent in the demo data", "ok"); return; }
+    if (!i) { toast("No P1 / P2 incidents", LIVE ? "Nothing urgent from the ROADNETRA AI backend right now" : "Nothing urgent in the demo data", "ok"); return; }
     const where = [i.road && i.road !== "—" ? i.road + (i.km && i.km !== "—" ? " KM " + i.km : "") : "", i.place].filter(Boolean).join(" · ");
     toast(`${esc(i.sev)} · ${esc(i.title)}`, `${esc(where)} · conf ${pct(i.conf)} · ${esc(i.status)}`,
       i.sev === "P1" ? "danger" : "warn", 8000, { href: detailHref(i.id) });
@@ -181,15 +188,15 @@
   function darkTiles(map) {
     if (window.RNMap && typeof window.RNMap.addTiles === "function") return window.RNMap.addTiles(map);
     const base = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
-    L.tileLayer(base + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    L.tileLayer(base + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 16, attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
     }).addTo(map);
-    L.tileLayer(base + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, opacity: 0.85 }).addTo(map);
+    L.tileLayer(base + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, opacity: 0.85 }).addTo(map);
   }
 
   window.RN = Object.assign(window.RN || {}, { toast, darkTiles });
 
-  // ---------- live sync with the RoadNetra backend (only when RN_DATA came from /api/rn-data.js) ----------
+  // ---------- live sync with the ROADNETRA AI backend (only when RN_DATA came from /api/rn-data.js) ----------
   const NEW_KEY = "rn-new-incident-toasts";
   try {  // re-show the "New incident" toasts once after a soft reload
     const pending = JSON.parse(sessionStorage.getItem(NEW_KEY) || "[]");
@@ -198,13 +205,13 @@
   } catch (e) { /* storage unavailable */ }
   if (!LIVE || !window.fetch) return;
 
-  const NO_RELOAD = ["incident-detail", "field-officer", "settings"].includes(page);
+  const NO_RELOAD = ["incident-detail", "field-officer", "settings", "command-center"].includes(page);
   const POLL_MS = (window.RN_CONFIG && window.RN_CONFIG.stream && +window.RN_CONFIG.stream.incidentPollMs) || 3000;
   const KIND_LABEL = { severe_accident: "Severe accident", pothole: "Pothole", damaged_sign: "Damaged traffic sign",
     damaged_divider: "Damaged divider", faded_zebra_crossing: "Faded zebra crossing" };
-  const sigOf = list => list.map(i => i.id + ":" + i.status).sort().join("|");
+  const sigOf = list => list.map(i => `${i.id}:${i.status}:${i.updated_at || i.last_seen || ""}`).sort().join("|");
   const known = new Set(INC.map(i => i.id));
-  let signature = sigOf(INC);
+  let signature = sigOf(INC), pollSeq = 0;
   let reloadPending = false, staleToast = null, lastInteraction = 0;
   ["pointerdown", "keydown", "scroll", "wheel", "touchstart"].forEach(ev =>
     window.addEventListener(ev, () => { lastInteraction = Date.now(); }, { passive: true, capture: true }));
@@ -227,15 +234,23 @@
     const el = document.querySelector('[data-nav-count="command-center"]');
     if (el) el.textContent = String(n);
   }
+  function setOnlineBadge(online) {
+    const b = document.getElementById("rn-data-badge");
+    if (!b) return;
+    b.className = `hidden xl:inline-flex rn-badge ${online ? "rn-ok" : "rn-p1"}`;
+    b.innerHTML = `<span class="rn-dot ${online ? "rn-dot-pulse" : ""}"></span>${online ? "Live data" : "Reconnecting"}`;
+  }
   async function poll() {
     if (document.hidden) return;
+    const mySeq = ++pollSeq;
     let list;
     try {
       const r = await fetch("/api/incidents", { cache: "no-store" });
-      if (!r.ok) return;
+      if (!r.ok) { setOnlineBadge(false); return; }
       list = await r.json();
-    } catch (e) { return; }
-    if (!Array.isArray(list)) return;
+    } catch (e) { setOnlineBadge(false); return; }
+    if (!Array.isArray(list) || mySeq !== pollSeq) return;
+    setOnlineBadge(true);
     setP1(list.filter(i => i.priority === "P1" && isOpen(i)).length);
     const fresh = list.filter(i => i.id && !known.has(i.id));
     const notes = fresh.slice(0, 3).map(i => ({
@@ -244,10 +259,12 @@
       b: esc(`${i.location_name || i.place || "Unknown location"} · ${i.confidence_pct != null ? Math.round(i.confidence_pct) : Math.round((i.confidence || 0) * 100)}% · ${i.assigned_agency || "Routing"}`),
     }));
     notes.forEach(n => toast(n.t, n.b, n.kind, 9000, { href: detailHref(n.id) }));
-    fresh.forEach(i => known.add(i.id));
+    if (list.length === 0) known.clear();
+    else fresh.forEach(i => known.add(i.id));
     const sig = sigOf(list);
     if (sig === signature) return;
     signature = sig;
+    window.dispatchEvent(new CustomEvent("rn:sync", { detail: list }));
     if (NO_RELOAD) return;
     if (notes.length) {
       try {
@@ -263,4 +280,14 @@
     tryReload();
   }
   setInterval(poll, Math.max(1000, POLL_MS));
+  window.addEventListener("rn:force-poll", poll);
+  if (typeof EventSource !== "undefined") {
+    try {
+      const es = new EventSource("/api/events");
+      es.addEventListener("connected", () => { setOnlineBadge(true); poll(); });
+      ["incident.created", "incident.merged", "incident.updated", "incident.resolved", "incidents.reset"]
+        .forEach(ev => es.addEventListener(ev, () => poll()));
+      es.onerror = () => setOnlineBadge(false);
+    } catch (e) { /* polling fallback */ }
+  }
 })();

@@ -79,7 +79,7 @@ class DefectTracker:
         self.confirmed_defects = {}  # track_id -> TrackedDefect
         self.next_id = 1
 
-    def update(self, detections, frame_idx):
+    def update(self, detections, frame_idx, frame_size=None):
         """
         detections: list of dicts:
           [
@@ -97,6 +97,7 @@ class DefectTracker:
         for t in self.tracks:
             t.time_since_update += 1
 
+        frame_w = float(frame_size[0]) if frame_size and frame_size[0] else 640.0
         matched_track_indices = set()
         matched_det_indices = set()
         matched_results = []
@@ -115,12 +116,12 @@ class DefectTracker:
                 iou = compute_iou(track.last_box, det['box'])
                 dist = centroid_distance(track.last_box, det['box'])
                 
-                # Check spatial continuity
+                # Allow camera panning / forward vehicle motion across sampled frames
                 diag = math.sqrt((det['box'][2] - det['box'][0])**2 + (det['box'][3] - det['box'][1])**2)
-                allowed_dist = max(self.max_dist, diag * 0.75)
+                allowed_dist = max(self.max_dist, diag * 1.15, frame_w * 0.22)
 
                 if iou >= self.iou_thresh or dist <= allowed_dist:
-                    score = iou + max(0.0, 1.0 - (dist / allowed_dist))
+                    score = iou + max(0.0, 1.0 - (dist / max(1.0, allowed_dist)))
                     if score > best_score:
                         best_score = score
                         best_t_idx = t_idx

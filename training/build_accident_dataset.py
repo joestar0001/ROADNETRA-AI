@@ -37,14 +37,14 @@ SOURCES = {
         kaggle="amedeograndi/accidents-detection-dataset",
         names={0: "moderate", 1: "severe"},
         pos={1}, conflict={0}, negative=set(),
-        quota_pos=1100, quota_neg=0,
+        quota_pos=850, quota_neg=0,
     ),
     "marsl": dict(
         kaggle="marslanarshad/car-accidents-and-deformation-datasetannotated",
         names={0: "no_accident", 1: "minor", 2: "moderate", 3: "severe", 4: "totaled_fire_flipped"},
         # its no_accident frames include pre/post-crash video frames, so they are not used as negatives
         pos={3, 4}, conflict={1, 2}, negative=set(),
-        quota_pos=450, quota_neg=0,
+        quota_pos=350, quota_neg=0,
     ),
     "mehwish": dict(
         kaggle="mehwishtahir722/accident-and-nonaccident-dataset-for-yolo",
@@ -52,7 +52,7 @@ SOURCES = {
         # simulated CCTV; the only clean negatives found, so pos is matched to stop
         # "synthetic look = no accident" becoming a shortcut
         pos={0}, conflict=set(), negative={1},
-        quota_pos=200, quota_neg=210,
+        quota_pos=200, quota_neg=250,
     ),
     "sg": dict(
         # real Singapore LTA traffic cameras, hand-labelled by density; heavy traffic / jams are the
@@ -61,7 +61,7 @@ SOURCES = {
         names={}, pos=set(), conflict=set(), negative=set(),
         negative_folders={"Medium", "High", "Traffic Jam"},
         camera_sim=0.85,   # fixed cameras: group each camera's shots so a camera never spans two splits
-        quota_pos=0, quota_neg=150,
+        quota_pos=0, quota_neg=350,
     ),
 }
 
@@ -77,9 +77,18 @@ SCENE_SIM = 0.95          # thumbnail cosine similarity at/above which two image
 def download(slug, dst):
     if dst.exists() and zipfile.is_zipfile(dst):
         return dst
-    print(f"Downloading {slug} ...")
+    try:
+        import kagglehub
+        print(f"Downloading {slug} via kagglehub ...")
+        dl_dir = Path(kagglehub.dataset_download(slug))
+        base = str(dst.with_suffix(""))
+        shutil.make_archive(base, "zip", dl_dir)
+        return dst
+    except Exception as e:
+        print(f"  kagglehub fallback for {slug} ({e})")
+    print(f"Downloading {slug} via URL ...")
     req = urllib.request.Request(KAGGLE_URL.format(slug), headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req) as r, open(dst, "wb") as f:
+    with urllib.request.urlopen(req, timeout=240) as r, open(dst, "wb") as f:
         shutil.copyfileobj(r, f, length=1 << 20)
     return dst
 
@@ -299,8 +308,13 @@ def build(out, raw, seed=0):
 
     records = []
     for tag, cfg in SOURCES.items():
-        zpath = download(cfg["kaggle"], raw / (cfg["kaggle"].replace("/", "_") + ".zip"))
-        records += scan_source(tag, cfg, zpath, report)
+        try:
+            zpath = download(cfg["kaggle"], raw / (cfg["kaggle"].replace("/", "_") + ".zip"))
+            records += scan_source(tag, cfg, zpath, report)
+        except Exception as e:
+            print(f"[WARN] Skipping source {tag} ({cfg['kaggle']}): {e}")
+    if not records:
+        raise RuntimeError("No dataset sources could be downloaded.")
 
     print(f"De-duplicating {len(records)} candidates ...")
     # 1. exact copies (incl. flips / rotations / greyscale): keep the most colourful one
