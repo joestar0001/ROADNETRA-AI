@@ -107,7 +107,7 @@
     </label>
     ${LIVE ? `<span class="hidden xl:inline-flex rn-badge rn-ok" id="rn-data-badge" title="Synced with the ROADNETRA AI backend">
       <span class="rn-dot rn-dot-pulse"></span>Live data
-    </span>` : `<span class="hidden xl:inline-flex rn-badge rn-p2" id="rn-data-badge" title="Dashboard values are sample data for the hackathon demo">
+    </span>` : `<span class="hidden xl:inline-flex rn-badge rn-p2" id="rn-data-badge" title="Dashboard values are sample data for offline preview">
       <span class="material-symbols-rounded text-[14px]">science</span>Demo data
     </span>`}
     <div class="hidden sm:flex items-center gap-2 h-[38px] px-3 rounded-[10px] border border-line bg-card/60">

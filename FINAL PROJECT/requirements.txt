@@ -1,5 +1,4 @@
 # ROADNETRA AI - Multi-Portal Road Safety & Infrastructure Defect Intelligence
-# IEEE Hackathon 2026 - Problem Statement 03.1 (Team ESPADA)
 
 flask>=2.3.0
 ultralytics>=8.1.0

@@ -1,7 +1,6 @@
 # 🛣️ RoadNetra AI — Autonomous Road Safety & Multi-Agency Dispatch Platform
 
-> **IEEE Hackathon 2026 — Problem Statement 03.1**  
-> **Team ESPADA** · *Apple Human Interface System · Two-Stage Cascaded Edge Vision · Automated Multi-Agency ICCC*
+> *Apple Human Interface System · Two-Stage Cascaded Edge Vision · Automated Multi-Agency ICCC*
 
 ---
 
@@ -165,6 +164,6 @@ The primary hazard detector was trained on a curated infrastructure dataset unde
 
 ---
 
-## 👥 Team ESPADA
+## ROADNETRA AI
 
-Developed with ❤️ for the **IEEE Hackathon 2026** by Team ESPADA.
+Autonomous road safety intelligence and multi-agency dispatch platform.

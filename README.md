@@ -10,7 +10,6 @@
 [![YOLOv11s & YOLOv8n](https://img.shields.io/badge/Vision-YOLO11s%20%2B%20YOLOv8n-0F172A?style=for-the-badge&logo=pytorch&logoColor=white)](FINAL%20PROJECT/pipelines.py)
 [![Flask + SQLite WAL + SSE](https://img.shields.io/badge/Sync-Flask%20%C2%B7%20SQLite%20WAL%20%C2%B7%20SSE-10B981?style=for-the-badge)](FINAL%20PROJECT/dispatcher.py)
 [![Mapbox Navigation Night](https://img.shields.io/badge/GIS-Mapbox%20Navigation%20Night-1D4ED8?style=for-the-badge&logo=mapbox&logoColor=white)](FINAL%20PROJECT/static/rn-map.js)
-[![IEEE Hackathon 2026](https://img.shields.io/badge/IEEE%20Hackathon%202026-Team%20ESPADA-EA580C?style=for-the-badge)](#team--credits)
 
 *Every road camera, verified safety action.*  
 Dual-model **YOLO11s** road vision gated by a **Two-Stage Unified Judge Engine**, synchronized in real time via **SQLite WAL + Server-Sent Events (SSE)** across **4 Government Authority Portals** and a **Mapbox Navigation Night Citizen Mobile PWA**.
@@ -332,7 +331,7 @@ pytest tests/test_accident_dataset.py
 
 ---
 
-## Team & Credits
+## Repository
 
-**IEEE Hackathon 2026 — Problem Statement 03.1 · Team ESPADA**  
+**ROADNETRA AI** — Autonomous Road Safety, Hazard Vision & Multi-Agency ICCC Platform  
 Repository: [`joestar0001/ROADNETRA-AI`](https://github.com/joestar0001/ROADNETRA-AI)

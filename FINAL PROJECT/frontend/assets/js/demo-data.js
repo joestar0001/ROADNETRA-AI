@@ -1,5 +1,5 @@
-/* Shared demo data for every ROADNETRA AI screen. Incidents, cameras and units are SAMPLE data for the
- * hackathon demo. MODEL holds the real test-set results of the trained accident model (Model B). */
+/* Shared demo data for every ROADNETRA AI screen. Incidents, cameras and units are SAMPLE data for offline
+ * preview. MODEL holds the real test-set results of the trained accident model (Model B). */
 window.RN_DATA = (function () {
   const IMG = "../assets/img/";
 

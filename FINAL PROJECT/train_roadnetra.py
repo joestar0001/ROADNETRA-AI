@@ -1,6 +1,6 @@
 """
 ROADNETRA AI - Multi-Class Road Infrastructure & Defect Model Training (Model A)
-Problem Statement 03.1: Vision in the Wild (IEEE Hackathon 2026)
+Field-robust road defect & infrastructure training pipeline
 
 Upgraded for YOLO11 + 960px alignment (matching POTHOLE_IMGSZ=960) + optional ONNX export.
 

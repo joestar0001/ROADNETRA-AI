@@ -11,7 +11,7 @@ short_description: CCTV road-hazard and accident detection with live portals
 
 # RoadNetra AI
 
-AI-powered CCTV road-hazard and accident detection (IEEE Hackathon 2026, Team ESPADA).
+AI-powered CCTV road-hazard and accident detection with real-time multi-agency dispatch.
 
 - `/` command center and Live Lab
 - `/pwd`, `/hospital`, `/police` authority portals

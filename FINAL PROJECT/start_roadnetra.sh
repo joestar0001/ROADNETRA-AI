@@ -5,7 +5,6 @@ chmod +x "$0" 2>/dev/null
 
 echo "=========================================================="
 echo "🚀 Starting ROADNETRA AI - Professional Multi-Portal Platform"
-echo "IEEE Hackathon 2026 - Problem Statement 03.1 (Team ESPADA)"
 echo "Apple Design System · Live Edge Vision · Multi-Agency ICCC"
 echo "=========================================================="
 echo ""
